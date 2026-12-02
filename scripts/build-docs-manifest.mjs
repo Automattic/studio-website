@@ -74,6 +74,12 @@ const PAGES = [
 
 	{ src: "developer-tools/studio/agent-skills-wordpress-studio.md", route: "agent-skills-wordpress-studio", old: "agent-skills-wordpress-studio", label: "Agent skills", group: "build-with-ai" },
 	{ src: "developer-tools/studio/mcp-on-studio.md", route: "mcp-on-studio", old: "mcp-on-studio", label: "MCP server", group: "build-with-ai" },
+	{ src: "developer-tools/studio/mcp-on-studio/claude-code.md", route: "mcp-on-studio/claude-code", old: null, label: "Claude Code", group: "build-with-ai" },
+	{ src: "developer-tools/studio/mcp-on-studio/codex.md", route: "mcp-on-studio/codex", old: null, label: "Codex", group: "build-with-ai" },
+	{ src: "developer-tools/studio/mcp-on-studio/cursor.md", route: "mcp-on-studio/cursor", old: null, label: "Cursor", group: "build-with-ai" },
+	{ src: "developer-tools/studio/mcp-on-studio/grok-build.md", route: "mcp-on-studio/grok-build", old: null, label: "Grok Build", group: "build-with-ai" },
+	{ src: "developer-tools/studio/mcp-on-studio/antigravity.md", route: "mcp-on-studio/antigravity", old: null, label: "Google Antigravity", group: "build-with-ai" },
+	{ src: "developer-tools/studio/mcp-on-studio/other-agents.md", route: "mcp-on-studio/other-agents", old: null, label: "Other agents", group: "build-with-ai" },
 	{ src: "developer-tools/studio/studio-code/index.md", route: "studio-code", old: "studio-code", group: "build-with-ai", heading: "Studio Code" },
 	{ src: "developer-tools/studio/studio-code/ai-credits-guidelines.md", route: "studio-code/ai-credits-guidelines", old: "studio-code/ai-credits-guidelines", label: "AI credits", group: "build-with-ai" },
 	{ src: "developer-tools/studio/studio-code/image-generation.md", route: "studio-code/image-generation", old: "studio-code/image-generation", group: "build-with-ai" },
