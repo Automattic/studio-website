@@ -93,6 +93,7 @@ const PAGES = [
 	{ src: "developer-tools/studio/xdebug.md", route: "xdebug", old: "xdebug", label: "Xdebug", group: "developer-tools" },
 
 	{ src: "developer-tools/studio/frequently-asked-questions.md", route: "frequently-asked-questions", old: "frequently-asked-questions", label: "FAQ", group: "help" },
+	{ src: "developer-tools/studio/telemetry.md", route: "telemetry", old: null, label: "Telemetry", group: "help" },
 	{ src: "developer-tools/studio/changelog.md", route: "changelog", old: "changelog", label: "Changelog", group: "help" },
 	{ src: "developer-tools/studio/feedback/index.md", route: "feedback", old: "feedback", label: "Feedback", group: "help" },
 ];
