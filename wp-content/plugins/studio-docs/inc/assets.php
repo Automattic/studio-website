@@ -49,6 +49,7 @@ function setup() {
 	add_action( 'wp_enqueue_scripts', __NAMESPACE__ . '\\enqueue' );
 	add_action( 'wp_head', __NAMESPACE__ . '\\head', 2 );
 	add_filter( 'body_class', __NAMESPACE__ . '\\body_class' );
+	add_filter( 'language_attributes', __NAMESPACE__ . '\\scheme_attribute' );
 	add_filter( 'document_title_parts', __NAMESPACE__ . '\\title_parts' );
 	add_filter( 'document_title_separator', static fn() => '-' );
 	add_filter( 'document_title', static fn( $title ) => str_replace( ' &#8211; ', ' - ', $title ) );
@@ -99,9 +100,31 @@ function editor_styles( $settings, $context ) {
 }
 
 /**
- * The font preload. The favicons come from the theme, the same set on every page.
+ * The color scheme a docs page starts in, before the visitor chooses one with the theme toggle.
+ *
+ * @return string `light` or `dark`.
+ */
+function default_scheme() {
+	return 'light' === apply_filters( 'studio_docs_default_scheme', 'dark' ) ? 'light' : 'dark';
+}
+
+/**
+ * The default scheme on the root element, so a page without scripts has one too.
+ *
+ * @param string $output The `<html>` attributes.
+ * @return string
+ */
+function scheme_attribute( $output ) {
+	return $output . ' data-theme="' . esc_attr( default_scheme() ) . '"';
+}
+
+/**
+ * The visitor's stored scheme, applied before the first paint, and the font preload. The favicons come
+ * from the theme, the same set on every page. `studio-theme` is the storage key of the theme toggle
+ * (blocks/theme-toggle).
  */
 function head() {
+	echo "<script>try{var t=localStorage.getItem('studio-theme');if('light'===t||'dark'===t)document.documentElement.dataset.theme=t}catch(e){}</script>\n";
 	echo '<link rel="preload" href="' . esc_url( get_theme_file_uri( 'assets/fonts/inter/inter-400-700-latin.woff2' ) ) . '" as="font" type="font/woff2" crossorigin>' . "\n";
 }
 

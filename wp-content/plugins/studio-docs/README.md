@@ -135,6 +135,7 @@ previews the docs home when no page is in context):
 | Block | |
 |---|---|
 | `menu-toggle` | the button that opens the sidebar drawer below 64rem |
+| `theme-toggle` | the button that switches between the light and the dark scheme and stores the choice |
 | `search` | the search button and dialog: loads `/docs/search-index.json` on first open, scores title, headings, description and content, filters by section, previews the selected result; ⌘K / Ctrl K and `/` open it, ⌘J toggles the preview. The placeholder is a setting. |
 | `sidebar` | a container: the drawer below 64rem (inert page behind it, Escape closes, focus returns), a sticky column above; the current page scrolled into view |
 | `navigation` | the page tree: Overview, a heading per group, a sub-heading for a page with children, the current page marked |

@@ -54,6 +54,10 @@
 	[data-docs-nav-open] .studio-docs-sidebar-backdrop {
 		display: none;
 	}
+	/* The featured links are the site's sections, which the header shows at this width. */
+	.wp-block-studio-docs-sidebar .studio-docs-sidebar__featured {
+		display: none;
+	}
 }
 @media print {
 	.wp-block-studio-docs-sidebar {
@@ -95,6 +99,9 @@
 }
 
 /* In the editor the sidebar is just a box. */
+.editor-styles-wrapper .wp-block-studio-docs-sidebar .studio-docs-sidebar__featured {
+	display: block;
+}
 .editor-styles-wrapper .wp-block-studio-docs-sidebar {
 	position: static;
 	width: auto;

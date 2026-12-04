@@ -93,8 +93,8 @@
 .wp-block-studio-docs-page-actions.is-header .studio-docs-page-actions__dropdown {
 	width: min(14rem, calc(100vw - 3rem));
 }
-@media (prefers-color-scheme: dark) {
-	.wp-block-studio-docs-page-actions .studio-docs-page-actions__dropdown {
+@media screen {
+	[data-theme="dark"] .wp-block-studio-docs-page-actions .studio-docs-page-actions__dropdown {
 		box-shadow: 0 20px 25px -5px color-mix(in srgb, var(--docs-background) 80%, transparent), 0 8px 10px -6px color-mix(in srgb, var(--docs-background) 80%, transparent);
 	}
 }
