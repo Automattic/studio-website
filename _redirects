@@ -12,3 +12,6 @@
 # ChatGPT and Codex share one page: the plugin installs in Codex, which ChatGPT includes.
 /agents/chatgpt   https://wordpress.studio/agents/codex/  301
 /agents/chatgpt/  https://wordpress.studio/agents/codex/  301
+
+# Studio invite links. WordPress.com remembers the invite before sending the friend back here.
+/invite/:code  https://wordpress.com/studio/invite/:code/  302
