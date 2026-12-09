@@ -55,7 +55,8 @@
 	--docs-gutter: max(var(--docs-page-gutter), calc((100vw - 1540px) / 2 + var(--docs-page-gutter)));
 	--docs-header-top: var(--wp-admin--admin-bar--height, 0px);
 	--docs-font-sans: var(--wp--preset--font-family--inter, Inter, ui-sans-serif, system-ui, sans-serif);
-	--docs-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+	/* The next design's code face, for code blocks, inline code and key names. The theme bundles it. */
+	--docs-font-mono: var(--wp--preset--font-family--geist-mono, "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace);
 }
 :root:has(body.studio-docs) {
 	color-scheme: light dark;
