@@ -13,12 +13,14 @@ html {
 }
 /* The tokens are in tokens.css (`studio-docs-tokens`, a dependency of this stylesheet). */
 body.studio-docs {
-	background: var(--docs-background);
+	background: var(--docs-background) var(--docs-background-image) 0 0 / 320px;
 	color: var(--docs-foreground);
 	font-family: var(--docs-font-sans);
 	font-size: 1rem;
 	line-height: 1.5;
+	font-synthesis: none;
 	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
 }
 /* WordPress theme presets must follow the docs palette in both color schemes. */
 body.studio-docs {
@@ -37,23 +39,23 @@ body.studio-docs {
 	--c-surface: var(--wp--preset--color--surface);
 	--c-rule-strong: color-mix(in srgb, var(--c-rule), var(--c-text) 12%);
 }
-@media screen {
+@media screen and (prefers-color-scheme: dark) {
 	/* Backstops for global styles; more specific docs component rules still win. */
-	[data-theme="dark"] .studio-docs :where(h1, h2, h3, h4, h5, h6, a:not(.wp-element-button)) {
+	.studio-docs :where(h1, h2, h3, h4, h5, h6, a:not(.wp-element-button)) {
 		color: var(--docs-foreground);
 	}
 	/* Keep default buttons legible on the dark accent; respect outline and custom text colors. */
-	[data-theme="dark"] body.studio-docs :is(.wp-element-button, .wp-block-button__link):not(:where(.is-style-ghost > *, .is-style-outline > *, .has-text-color)) {
+	body.studio-docs :is(.wp-element-button, .wp-block-button__link):not(:where(.is-style-ghost > *, .is-style-outline > *, .has-text-color)) {
 		color: var(--docs-primary-foreground);
 	}
-	[data-theme="dark"] body.studio-docs :is(.is-style-outline > .wp-block-button__link, .wp-block-button__link.is-style-outline):not(.has-background) {
+	body.studio-docs :is(.is-style-outline > .wp-block-button__link, .wp-block-button__link.is-style-outline):not(.has-background) {
 		background: transparent;
 	}
-	[data-theme="dark"] body.studio-docs :is(.is-style-outline > .wp-block-button__link, .wp-block-button__link.is-style-outline):not(.has-text-color) {
+	body.studio-docs :is(.is-style-outline > .wp-block-button__link, .wp-block-button__link.is-style-outline):not(.has-text-color) {
 		color: var(--docs-foreground);
 	}
 	/* The theme's core Code block uses its text and rule presets as background and text. */
-	[data-theme="dark"] body.studio-docs .wp-block-code {
+	body.studio-docs .wp-block-code {
 		background-color: var(--docs-code-background);
 		color: var(--docs-foreground);
 	}
@@ -108,8 +110,8 @@ body.studio-docs {
 
 /* ---- Header ---- */
 /* The marketing site's header: the logo tile and name, the site's sections in the middle (Docs is the
-   current one), GitHub and Download at the end. The docs add their own controls: the menu button, search
-   and the theme toggle. */
+   current one), GitHub and Download at the end. The docs add two controls of their own: the menu button
+   and search. Unlike the site's, it stays at the top of the window, over the columns. */
 /* The template part wrappers take no space of their own, so the header sticks within the whole page. */
 .studio-docs .wp-site-blocks > .wp-block-template-part {
 	display: contents;
@@ -129,11 +131,6 @@ body.studio-docs {
 	-webkit-backdrop-filter: blur(8px);
 	backdrop-filter: blur(8px);
 }
-@media (min-width: 40rem) {
-	.studio-docs .studio-docs-header {
-		gap: 0.75rem;
-	}
-}
 .studio-docs .studio-docs-header__brand {
 	display: flex;
 	flex-wrap: nowrap;
@@ -141,60 +138,49 @@ body.studio-docs {
 	gap: 0.5rem;
 	min-width: 0;
 }
-@media (min-width: 48rem) {
-	.studio-docs .studio-docs-header__brand {
-		gap: 0.625rem;
-	}
-}
-.studio-docs .studio-docs-header .wp-block-site-logo,
-.studio-docs .studio-docs-header .wp-block-site-logo a {
-	display: flex;
-	flex-shrink: 0;
-	line-height: 0;
-}
-.studio-docs .studio-docs-header .wp-block-site-logo img {
-	width: 1.625rem;
-	height: 1.625rem;
-}
-@media (min-width: 48rem) {
-	.studio-docs .studio-docs-header .wp-block-site-logo img {
-		width: 2rem;
-		height: 2rem;
-	}
-}
-/* The logo is a dark tile with a light mark; on the dark scheme it is the light tile of the marketing site. */
-@media screen {
-	[data-theme="dark"] .studio-docs .studio-docs-header .wp-block-site-logo img {
-		filter: invert(1);
-	}
-}
-@media print {
-	body.studio-docs .wp-block-code {
-		background-color: var(--docs-code-background);
-		color: var(--docs-foreground);
-	}
+/* The menu button's icon, not its 36px hit area, starts at the gutter. */
+.studio-docs .studio-docs-header__brand > .studio-docs-icon-button {
+	margin-inline-start: -0.5625rem;
 }
 .studio-docs .studio-docs-header .studio-docs-header__title {
 	min-width: 0;
 	margin: 0;
+}
+.studio-docs .studio-docs-header .studio-docs-header__title a {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	color: var(--docs-foreground);
 	font-size: 1.0625rem;
 	font-weight: 500;
 	letter-spacing: -0.04em;
 	line-height: 1.625rem;
-	overflow: hidden;
-	text-overflow: ellipsis;
+	text-decoration: none;
 	white-space: nowrap;
 }
-@media (min-width: 48rem) {
-	.studio-docs .studio-docs-header .studio-docs-header__title {
-		font-size: 1.25rem;
-		line-height: 2rem;
-	}
+/* The logo: a tile in the solid color with the WordPress mark cut out of it, so the page shows through
+   and the mark takes the page's color in both schemes. */
+.studio-docs .studio-docs-header .studio-docs-header__title a::before {
+	content: "";
+	flex-shrink: 0;
+	width: 1.625rem;
+	height: 1.625rem;
+	border-radius: 6px;
+	background: var(--docs-primary);
+	-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-126.67 -126.67 1013.34 1013.34'%3E%3Cpath fill-rule='evenodd' d='M-126.67-126.67h1013.34v1013.34H-126.67zM551.191 675.22L655.426 373.496C674.869 324.719 681.35 285.774 681.35 251.165C681.35 238.623 680.502 226.932 679.036 216.015C705.654 264.637 720.853 320.538 720.853 379.923C720.853 505.97 652.649 615.99 551.191 675.22ZM426.587 219.731C447.11 218.647 465.627 216.479 465.627 216.479C483.989 214.311 481.829 187.213 463.466 188.297C463.466 188.297 408.224 192.632 372.501 192.632C338.939 192.632 282.616 188.297 282.616 188.297C264.177 187.213 262.093 215.395 280.456 216.479C280.456 216.479 297.893 218.647 316.256 219.731L369.415 365.599L294.73 589.821L170.434 219.731C191.034 218.647 209.474 216.479 209.474 216.479C227.837 214.311 225.677 187.213 207.314 188.297C207.314 188.297 152.071 192.632 116.349 192.632C109.945 192.632 102.384 192.478 94.36 192.245C155.466 99.568 260.319 38.325 379.6 38.325C468.481 38.325 549.339 72.315 610.06 128.06C608.594 127.983 607.128 127.751 605.662 127.751C572.1 127.751 548.336 157.017 548.336 188.374C548.336 216.557 564.539 240.326 581.898 268.509C594.86 291.271 610.06 320.46 610.06 362.734C610.06 392.001 601.418 428.777 584.059 473.219L550.034 587.111L426.664 219.886L426.587 219.731ZM379.6 721.597C346.115 721.597 313.787 716.642 283.157 707.661L385.54 409.808L490.47 697.518C491.165 699.222 492.013 700.77 492.939 702.241C457.448 714.707 419.334 721.597 379.6 721.597ZM38.269 379.923C38.269 330.371 48.916 283.374 67.819 240.868L230.614 687.376C116.735 632.017 38.269 515.183 38.269 379.923ZM379.6 0C170.28 0 0 170.489 0 380C0 589.511 170.28 760 379.6 760C588.919 760 759.199 589.511 759.199 380C759.199 170.489 588.919 0 379.6 0Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-126.67 -126.67 1013.34 1013.34'%3E%3Cpath fill-rule='evenodd' d='M-126.67-126.67h1013.34v1013.34H-126.67zM551.191 675.22L655.426 373.496C674.869 324.719 681.35 285.774 681.35 251.165C681.35 238.623 680.502 226.932 679.036 216.015C705.654 264.637 720.853 320.538 720.853 379.923C720.853 505.97 652.649 615.99 551.191 675.22ZM426.587 219.731C447.11 218.647 465.627 216.479 465.627 216.479C483.989 214.311 481.829 187.213 463.466 188.297C463.466 188.297 408.224 192.632 372.501 192.632C338.939 192.632 282.616 188.297 282.616 188.297C264.177 187.213 262.093 215.395 280.456 216.479C280.456 216.479 297.893 218.647 316.256 219.731L369.415 365.599L294.73 589.821L170.434 219.731C191.034 218.647 209.474 216.479 209.474 216.479C227.837 214.311 225.677 187.213 207.314 188.297C207.314 188.297 152.071 192.632 116.349 192.632C109.945 192.632 102.384 192.478 94.36 192.245C155.466 99.568 260.319 38.325 379.6 38.325C468.481 38.325 549.339 72.315 610.06 128.06C608.594 127.983 607.128 127.751 605.662 127.751C572.1 127.751 548.336 157.017 548.336 188.374C548.336 216.557 564.539 240.326 581.898 268.509C594.86 291.271 610.06 320.46 610.06 362.734C610.06 392.001 601.418 428.777 584.059 473.219L550.034 587.111L426.664 219.886L426.587 219.731ZM379.6 721.597C346.115 721.597 313.787 716.642 283.157 707.661L385.54 409.808L490.47 697.518C491.165 699.222 492.013 700.77 492.939 702.241C457.448 714.707 419.334 721.597 379.6 721.597ZM38.269 379.923C38.269 330.371 48.916 283.374 67.819 240.868L230.614 687.376C116.735 632.017 38.269 515.183 38.269 379.923ZM379.6 0C170.28 0 0 170.489 0 380C0 589.511 170.28 760 379.6 760C588.919 760 759.199 589.511 759.199 380C759.199 170.489 588.919 0 379.6 0Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
 }
-.studio-docs .studio-docs-header .studio-docs-header__title a {
-	color: var(--docs-foreground);
-	font-weight: inherit;
-	text-decoration: none;
+/* The site's sizes from 700px: a 28px tile, the name at 18px. */
+@media (min-width: 43.8125rem) {
+	.studio-docs .studio-docs-header .studio-docs-header__title a {
+		gap: 0.5625rem;
+		font-size: 1.125rem;
+		line-height: 1.75rem;
+	}
+	.studio-docs .studio-docs-header .studio-docs-header__title a::before {
+		width: 1.75rem;
+		height: 1.75rem;
+	}
 }
 /* The site's sections, centered in the header whatever the widths of its two ends. In the drawer's
    featured links below the sidebar breakpoint. */
@@ -219,6 +205,7 @@ body.studio-docs {
 }
 .studio-docs .studio-docs-header :is(.studio-docs-header__nav, .studio-docs-header__link) a {
 	color: var(--docs-muted-foreground);
+	font-size: 1rem;
 	font-weight: 400;
 	line-height: 1.5rem;
 	text-decoration: none;
@@ -233,22 +220,33 @@ body.studio-docs {
 	flex-shrink: 0;
 	flex-wrap: nowrap;
 	align-items: center;
-	gap: 0.25rem;
+	gap: 0.5rem;
 }
+/* Search is an icon in a 36px button: without Download beside it, its icon ends at the gutter. */
+.studio-docs .studio-docs-header__actions > .wp-block-studio-docs-search > .studio-docs-icon-button {
+	margin-inline-end: -0.5625rem;
+}
+@media (min-width: 40rem) {
+	.studio-docs .studio-docs-header__actions {
+		gap: 1.5rem;
+	}
+	.studio-docs .studio-docs-header__actions > .wp-block-studio-docs-search > .studio-docs-icon-button {
+		margin-inline: 0 -0.5625rem; /* Its icon, not its hit area, is 24px from GitHub. */
+	}
+}
+/* GitHub and Download leave the header on a phone, where the menu button and search take their room. */
 .studio-docs .studio-docs-header .studio-docs-header__link {
 	display: none;
-	margin: 0 0.75rem 0 0.5rem;
-}
-@media (min-width: 64rem) {
-	.studio-docs .studio-docs-header .studio-docs-header__link {
-		display: block;
-	}
+	margin: 0;
 }
 .studio-docs .studio-docs-header .wp-block-buttons {
 	display: none;
-	margin: 0 0 0 0.5rem;
+	margin: 0;
 }
 @media (min-width: 40rem) {
+	.studio-docs .studio-docs-header .studio-docs-header__link {
+		display: block;
+	}
 	.studio-docs .studio-docs-header .wp-block-buttons {
 		display: flex;
 	}
@@ -259,20 +257,26 @@ body.studio-docs {
 .studio-docs .studio-docs-header .wp-block-button__link {
 	display: inline-flex;
 	align-items: center;
-	height: 2rem;
+	height: 2.25rem;
 	padding: 0 1rem;
 	border-radius: 9999px;
 	background: var(--docs-primary);
 	color: var(--docs-primary-foreground);
 	font-family: inherit;
-	font-size: 0.875rem;
+	font-size: 0.9375rem;
 	font-weight: 400;
-	line-height: 1.25rem;
+	line-height: 1.5rem;
 	text-decoration: none;
 	transition: background-color 0.15s;
 }
 .studio-docs .studio-docs-header .wp-block-button__link:hover {
-	background: color-mix(in srgb, var(--docs-primary) 90%, var(--docs-primary-foreground));
+	background: var(--docs-primary-hover);
+}
+@media print {
+	body.studio-docs .wp-block-code {
+		background-color: var(--docs-code-background);
+		color: var(--docs-foreground);
+	}
 }
 
 /* ---- Layout: sidebar | main | rail ---- */
@@ -302,7 +306,8 @@ body.studio-docs {
 }
 .studio-docs .studio-docs-main {
 	min-width: 0;
-	padding: 1.5rem 1.5rem 2.5rem;
+	/* Below the sidebar breakpoint the article is the only column: it takes the header's and footer's gutter. */
+	padding: 1.5rem var(--docs-page-gutter) 2.5rem;
 }
 @media (min-width: 64rem) {
 	.studio-docs .studio-docs-main {
@@ -351,28 +356,25 @@ body.studio-docs {
 }
 
 /* ---- Footer ---- */
-/* The marketing site's footer: the copyright at the start, one row of links at the end. */
+/* The marketing site's footer: the copyright at the start, one row of links at the end, in the muted
+   color at the body size, with 48px above and below and no rule. */
 .studio-docs .studio-docs-footer {
-	padding: 0 var(--docs-gutter);
-	border-top: 1px solid var(--docs-border);
+	padding: 3rem var(--docs-gutter);
 	color: var(--docs-muted-foreground);
-	font-size: 0.875rem;
-	line-height: 1.4286;
+	font-size: 1rem;
+	line-height: 1.5;
 }
 .studio-docs .studio-docs-footer__inner {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
 	justify-content: space-between;
-	gap: 0.75rem 2rem;
-	min-height: 4rem;
-	padding: 1rem 0;
+	gap: 1rem 2rem;
 }
 .studio-docs .studio-docs-footer .wp-block-list {
 	display: flex;
 	flex-wrap: wrap;
-	align-items: center;
-	gap: 0.5rem 2rem;
+	gap: 1rem 2rem;
 	margin: 0;
 	padding: 0;
 	list-style: none;
@@ -392,6 +394,22 @@ body.studio-docs {
 .studio-docs .studio-docs-footer p {
 	margin: 0;
 	color: var(--docs-muted-foreground);
+}
+/* On a phone the links stack and the copyright goes under them. */
+@media (max-width: 40rem) {
+	.studio-docs .studio-docs-footer__inner {
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 2rem;
+	}
+	.studio-docs .studio-docs-footer .wp-block-list {
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 0.5rem;
+	}
+	.studio-docs .studio-docs-footer__inner > p {
+		order: 1;
+	}
 }
 @media (pointer: coarse) {
 	.studio-docs .studio-docs-footer .wp-block-list a {

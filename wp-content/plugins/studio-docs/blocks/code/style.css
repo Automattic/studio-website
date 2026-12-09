@@ -73,11 +73,11 @@
 	font-weight: var(--shiki-light-font-weight, inherit);
 	text-decoration: var(--shiki-light-text-decoration, inherit);
 }
-@media screen {
-	[data-theme="dark"] .studio-docs .wp-block-studio-docs-code {
+@media (prefers-color-scheme: dark) {
+	.studio-docs .wp-block-studio-docs-code {
 		color: var(--shiki-dark, var(--docs-foreground));
 	}
-	[data-theme="dark"] .studio-docs .wp-block-studio-docs-code span {
+	.studio-docs .wp-block-studio-docs-code span {
 		color: var(--shiki-dark, inherit);
 		font-style: var(--shiki-dark-font-style, inherit);
 		font-weight: var(--shiki-dark-font-weight, inherit);

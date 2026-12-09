@@ -49,8 +49,9 @@
 	color: var(--docs-foreground);
 	font-family: inherit;
 	font-size: 1.75rem;
-	font-weight: 600;
-	letter-spacing: -0.025em;
+	/* The site's display type: Inter at the regular weight, set tight. */
+	font-weight: 400;
+	letter-spacing: -0.04em;
 	line-height: 2rem;
 	overflow-wrap: break-word;
 	word-break: normal;
@@ -79,7 +80,6 @@
 	.studio-docs-article .wp-block-post-title,
 	.studio-docs-article h1 {
 		font-size: var(--docs-h1-size);
-		letter-spacing: -0.03em;
 		line-height: calc(var(--docs-h1-size) + 0.25rem);
 	}
 }
@@ -111,7 +111,7 @@
 .studio-docs-article h6 {
 	color: var(--docs-foreground);
 	font-family: inherit;
-	font-weight: 600;
+	font-weight: 500; /* A step under the old semibold, beside the regular-weight title. */
 	letter-spacing: -0.01em;
 }
 .studio-docs-article h2 {

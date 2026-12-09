@@ -135,7 +135,6 @@ previews the docs home when no page is in context):
 | Block | |
 |---|---|
 | `menu-toggle` | the button that opens the sidebar drawer below 64rem |
-| `theme-toggle` | the button that switches between the light and the dark scheme and stores the choice |
 | `search` | the search button and dialog: loads `/docs/search-index.json` on first open, scores title, headings, description and content, filters by section, previews the selected result; ⌘K / Ctrl K and `/` open it, ⌘J toggles the preview. The placeholder is a setting. |
 | `sidebar` | a container: the drawer below 64rem (inert page behind it, Escape closes, focus returns), a sticky column above; the current page scrolled into view |
 | `navigation` | the page tree: Overview, a heading per group, a sub-heading for a page with children, the current page marked |
@@ -144,7 +143,7 @@ previews the docs home when no page is in context):
 | `pagination` | Previous / Next in sidebar order, named by the sidebar heading |
 | `page-meta` | at the end of the article: "Edit this page on GitHub" and the date of the page's last commit (the manifest's `updated`, which the staging script reads from the GitHub commits API); each line is a setting |
 
-The docs templates in the theme place them next to core blocks: Site Logo and Site Title in the header
+The docs templates in the theme place them next to core blocks: the logo and site name (a linked paragraph; the mark is drawn in CSS) in the header
 with a Download button, a constrained `main` group holding Post Title and page actions in one header row,
 Post Excerpt (the description) underneath and Post Content, lists and Social Links in the footer. The
 right rail holds the table of contents and the rail variant of the page actions. Two render filters apply to every block on a

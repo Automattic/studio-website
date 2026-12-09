@@ -1,29 +1,34 @@
 /*
  * The docs design tokens, both color schemes. Registered as `studio-docs-tokens`: the docs stylesheet and
  * the content blocks (code, callout) depend on it, so the blocks are styled wherever they are inserted,
- * and the editor has the tokens too. The scheme is the `data-theme` attribute of the root element: the
- * server writes the default (dark), a script in the head replaces it with the visitor's stored choice,
- * and the theme toggle in the header changes it. The dark values are those of the marketing site.
+ * and the editor has the tokens too. Docs pages follow the system color scheme, with no control to
+ * override it. The colors are the marketing site's: a warm off-white page with black text on light, a
+ * near-black page with off-white text on dark, one surface gray and one translucent line in each.
  */
 :root {
-	--docs-background: #fff;
-	--docs-foreground: #0d0d0d;
-	--docs-card: #fff;
-	--docs-card-foreground: #0d0d0d;
+	--docs-background: #fdfcfc;
+	--docs-foreground: #000;
+	--docs-card: #fdfcfc;
+	--docs-card-foreground: #000;
 	--docs-popover: #fff;
-	--docs-popover-foreground: #0d0d0d;
-	--docs-primary: #0d0d0d;
-	--docs-primary-foreground: #fff;
-	--docs-secondary: #f5f5f5;
-	--docs-secondary-foreground: #171717;
-	--docs-muted: #f5f5f5;
-	--docs-muted-foreground: #737373;
-	--docs-accent: #f5f5f5;
-	--docs-accent-foreground: #171717;
-	--docs-border: #e5e5e5;
-	--docs-input: #e5e5e5;
-	--docs-ring: #a1a1a1;
-	--docs-code-background: #f8f8f8;
+	--docs-popover-foreground: #000;
+	/* Solid buttons and the logo tile. */
+	--docs-primary: #000;
+	--docs-primary-foreground: #fdfcfc;
+	--docs-primary-hover: #292524;
+	/* The site's surface: code blocks, chips, selected and hovered rows. */
+	--docs-secondary: #f1f0ee;
+	--docs-secondary-foreground: #000;
+	--docs-muted: #f1f0ee;
+	--docs-muted-foreground: #777169;
+	--docs-accent: #f1f0ee;
+	--docs-accent-foreground: #000;
+	/* The site's line at the strength it uses for interfaces (10%, where its own cards and dividers take 5%):
+	   the docs' tables, fields and outlined controls must still read. */
+	--docs-border: #0000001a;
+	--docs-input: #00000026;
+	--docs-ring: #777169;
+	--docs-code-background: #f1f0ee;
 	--docs-success: oklch(0.627 0.194 149.214);
 	/* Paragraph text; headings, links and strong text use the foreground. */
 	--docs-prose-foreground: var(--docs-foreground);
@@ -38,88 +43,62 @@
 	--docs-lede-foreground: var(--docs-muted-foreground);
 	/* Links in the article: their weight and the color of their underline (the text is the foreground). */
 	--docs-link-weight: 500;
-	--docs-link-underline: #a1a1a1;
+	--docs-link-underline: var(--docs-muted-foreground);
+	/* The dark page's grain; none on light. */
+	--docs-background-image: none;
 	--docs-radius: 0.5rem;
 	--docs-content-width: 42rem;
 	--docs-header-height: 4rem;
-	/* The marketing site's page gutter: the header, the footer and the outer edges of the columns. */
-	--docs-gutter: clamp(1rem, 3.7vw, 4rem);
+	/* The marketing site's page: a gutter that grows with the window, and content that stops at 1540px. The
+	   header, the footer and the outer edges of the side columns sit at that distance from the window edge. */
+	--docs-page-gutter: clamp(1.25rem, 4vw, 4rem);
+	--docs-gutter: max(var(--docs-page-gutter), calc((100vw - 1540px) / 2 + var(--docs-page-gutter)));
 	--docs-header-top: var(--wp-admin--admin-bar--height, 0px);
 	--docs-font-sans: var(--wp--preset--font-family--inter, Inter, ui-sans-serif, system-ui, sans-serif);
 	--docs-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
 }
 :root:has(body.studio-docs) {
-	color-scheme: light;
+	color-scheme: light dark;
 }
-:root[data-theme="dark"]:has(body.studio-docs) {
-	color-scheme: dark;
-	--docs-background: #0d0d0d;
-	--docs-foreground: #fff;
-	--docs-card: #171717;
-	--docs-card-foreground: #fff;
-	--docs-popover: #171717;
-	--docs-popover-foreground: #fff;
-	--docs-primary: #fff;
-	--docs-primary-foreground: #0d0d0d;
-	--docs-secondary: #262626;
-	--docs-secondary-foreground: #fff;
-	--docs-muted: #262626;
-	--docs-muted-foreground: #8a8a8a;
-	--docs-accent: #333;
-	--docs-accent-foreground: #fff;
-	--docs-border: #2e2e2e;
-	--docs-input: #3b3b3b;
-	--docs-ring: #737373;
-	--docs-code-background: #161616;
-	--docs-success: oklch(0.723 0.219 149.579);
-	/* Paragraphs are gray, a step above the muted text; headings, links, strong text and code stay white.
-	   White on gray is already loud, so links drop to the body weight and a gray underline. */
-	--docs-prose-foreground: #a1a1a1;
-	/* The description sits between the white title and the gray body, where on light it is the grayest. */
-	--docs-lede-foreground: #d4d4d4;
-	--docs-link-weight: 400;
-	--docs-link-underline: #5a5a5a;
-	/* The docs bold every button and field name, so bold is a step under white: its weight does the rest. */
-	--docs-strong-foreground: #d4d4d4;
-	/* The chip is clearly lighter than the near-black ground, with a hairline edge; its text is a step under white, at the
-	   regular weight, so a sentence with several of them stays even. */
-	--docs-inline-code-background: #262626;
-	--docs-inline-code-foreground: #d4d4d4;
-	--docs-inline-code-border: #363636;
-	--docs-inline-code-weight: 400;
-}
-@media print {
-	/* Print always uses the light palette. */
-	:root[data-theme]:has(body.studio-docs) {
-		--docs-background: #fff;
-		--docs-foreground: #0d0d0d;
-		--docs-card: #fff;
-		--docs-card-foreground: #0d0d0d;
-		--docs-popover: #fff;
-		--docs-popover-foreground: #0d0d0d;
-		--docs-primary: #0d0d0d;
-		--docs-primary-foreground: #fff;
-		--docs-secondary: #f5f5f5;
-		--docs-secondary-foreground: #171717;
-		--docs-muted: #f5f5f5;
-		--docs-muted-foreground: #737373;
-		--docs-accent: #f5f5f5;
-		--docs-accent-foreground: #171717;
-		--docs-border: #e5e5e5;
-		--docs-input: #e5e5e5;
-		--docs-ring: #a1a1a1;
-		--docs-code-background: #f8f8f8;
-		--docs-success: oklch(0.627 0.194 149.214);
-		--docs-prose-foreground: var(--docs-foreground);
-		--docs-lede-foreground: var(--docs-muted-foreground);
-		--docs-strong-foreground: var(--docs-foreground);
-		--docs-inline-code-background: var(--docs-code-background);
-		--docs-inline-code-foreground: var(--docs-foreground);
-		--docs-inline-code-border: transparent;
-		--docs-inline-code-weight: 500;
-		--docs-link-weight: 500;
-		--docs-link-underline: currentColor;
-		color-scheme: light;
+/* Screen only: print always uses the light palette. */
+@media screen and (prefers-color-scheme: dark) {
+	:root:has(body.studio-docs) {
+		--docs-background: #0e0e0e;
+		--docs-foreground: #ebebeb;
+		--docs-card: #0e0e0e;
+		--docs-card-foreground: #ebebeb;
+		--docs-popover: #232323;
+		--docs-popover-foreground: #ebebeb;
+		--docs-primary: #fff;
+		--docs-primary-foreground: #0e0e0e;
+		--docs-primary-hover: #e6e6e6;
+		--docs-secondary: #232323;
+		--docs-secondary-foreground: #ebebeb;
+		--docs-muted: #232323;
+		--docs-muted-foreground: #848484;
+		/* A step above the surface, for a hovered row inside a popover. */
+		--docs-accent: #333;
+		--docs-accent-foreground: #ebebeb;
+		--docs-border: #ffffff1a;
+		--docs-input: #ffffff26;
+		--docs-ring: #848484;
+		--docs-code-background: #232323;
+		--docs-success: oklch(0.723 0.219 149.579);
+		/* Paragraphs are gray, a step above the muted text; headings and links take the foreground. Light on gray
+		   is already loud, so links drop to the body weight. */
+		--docs-prose-foreground: #a1a1a1;
+		/* The description sits between the title and the gray body, where on light it is the grayest. */
+		--docs-lede-foreground: #c4c4c4;
+		--docs-link-weight: 400;
+		/* The docs bold every button and field name, so bold is a step under the foreground: its weight does the rest. */
+		--docs-strong-foreground: #d4d4d4;
+		/* The chip is the surface with a hairline edge; its text is at the regular weight, so a sentence with
+		   several of them stays even. */
+		--docs-inline-code-foreground: #d4d4d4;
+		--docs-inline-code-border: var(--docs-border);
+		--docs-inline-code-weight: 400;
+		/* The site's grain: white noise at 5%. */
+		--docs-background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23n)'/%3E%3C/svg%3E");
 	}
 }
 /* Below 600px the admin bar is not fixed: it scrolls away with the page, so the sticky header and the
@@ -129,9 +108,9 @@
 		--docs-header-top: 0px;
 	}
 }
-/* From 48rem the header is the marketing site's: 24px above and below the 32px logo. */
+/* From 48rem the header is the marketing site's: 24px above and below its 36px row. */
 @media (min-width: 48rem) {
 	:root {
-		--docs-header-height: 5rem;
+		--docs-header-height: 5.25rem;
 	}
 }
