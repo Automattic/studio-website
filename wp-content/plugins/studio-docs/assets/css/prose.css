@@ -49,8 +49,9 @@
 	color: var(--docs-foreground);
 	font-family: inherit;
 	font-size: 1.75rem;
-	font-weight: 600;
-	letter-spacing: -0.025em;
+	/* The site's display type: Inter at the regular weight, set tight. */
+	font-weight: 400;
+	letter-spacing: -0.04em;
 	line-height: 2rem;
 	overflow-wrap: break-word;
 	word-break: normal;
@@ -79,7 +80,6 @@
 	.studio-docs-article .wp-block-post-title,
 	.studio-docs-article h1 {
 		font-size: var(--docs-h1-size);
-		letter-spacing: -0.03em;
 		line-height: calc(var(--docs-h1-size) + 0.25rem);
 	}
 }
@@ -97,8 +97,8 @@
 	margin: 0;
 }
 .studio-docs-article .wp-block-post-excerpt__excerpt {
-	margin: 1rem 0;
-	color: var(--docs-muted-foreground);
+	margin: 1rem 0 2rem;
+	color: var(--docs-lede-foreground, var(--docs-muted-foreground));
 	font-size: 1.125rem;
 	line-height: 1.5556;
 }
@@ -111,7 +111,7 @@
 .studio-docs-article h6 {
 	color: var(--docs-foreground);
 	font-family: inherit;
-	font-weight: 600;
+	font-weight: 500; /* A step under the old semibold, beside the regular-weight title. */
 	letter-spacing: -0.01em;
 }
 .studio-docs-article h2 {
@@ -200,27 +200,32 @@
 }
 .studio-docs-article a {
 	color: var(--docs-foreground);
-	font-weight: 500;
-	text-decoration: underline solid 1px;
+	font-weight: var(--docs-link-weight, 500);
+	text-decoration: underline solid 1px var(--docs-link-underline, currentColor);
 	text-underline-offset: 0.25em;
+	transition: text-decoration-color 0.15s;
 }
 .studio-docs-article a:hover {
 	color: var(--docs-foreground);
-	text-decoration-style: solid;
+	text-decoration-color: currentColor;
 }
 .studio-docs-article strong {
-	color: var(--docs-foreground);
+	color: var(--docs-strong-foreground, var(--docs-foreground));
 	font-weight: 600;
+}
+.studio-docs-article :is(a, h1, h2, h3, h4, h5, h6) strong {
+	color: inherit;
 }
 .studio-docs-article :not(pre) > code {
 	padding: 0.15em 0.35em;
 	border: 0;
 	border-radius: 0.3rem;
-	background: var(--docs-code-background);
-	color: var(--docs-foreground);
+	background: var(--docs-inline-code-background, var(--docs-code-background));
+	box-shadow: inset 0 0 0 1px var(--docs-inline-code-border, transparent);
+	color: var(--docs-inline-code-foreground, var(--docs-foreground));
 	font-family: var(--docs-font-mono);
 	font-size: 0.875em;
-	font-weight: 500;
+	font-weight: var(--docs-inline-code-weight, 500);
 }
 .studio-docs-article a code,
 .studio-docs-article h1 code,

@@ -1,4 +1,5 @@
-/* Previous / next cards under the article. */
+/* Previous / next under the article: two plain links, a small muted label over the page's name, with an
+   arrow on the outer side that takes the text color and moves a little on hover. */
 .wp-block-studio-docs-pagination {
 	display: flex;
 	justify-content: space-between;
@@ -9,22 +10,39 @@
 }
 .wp-block-studio-docs-pagination .studio-docs-pagination__link {
 	display: flex;
-	flex: 1;
-	align-items: center;
+	align-items: flex-end;
 	gap: 0.5rem;
+	min-width: 0;
 	max-width: 48%;
-	padding: 0.75rem 1rem;
-	border: 1px solid var(--docs-border);
-	border-radius: var(--docs-radius);
 	color: var(--docs-foreground);
 	text-decoration: none;
-	transition: border-color 0.15s;
 }
-.wp-block-studio-docs-pagination .studio-docs-pagination__link:hover {
-	border-color: var(--docs-foreground);
+.wp-block-studio-docs-pagination .studio-docs-pagination__link svg {
+	margin-bottom: 0.25rem; /* Centered on the name's line, not on the label and name together. */
+	color: var(--docs-muted-foreground);
+	transition: color 0.15s, translate 0.15s;
+}
+.wp-block-studio-docs-pagination .studio-docs-pagination__link:hover svg {
+	color: var(--docs-foreground);
+}
+.wp-block-studio-docs-pagination .is-previous:hover svg {
+	translate: -2px;
+}
+.wp-block-studio-docs-pagination .is-next:hover svg {
+	translate: 2px;
+}
+[dir="rtl"] .wp-block-studio-docs-pagination .is-previous:hover svg {
+	translate: 2px;
+}
+[dir="rtl"] .wp-block-studio-docs-pagination .is-next:hover svg {
+	translate: -2px;
+}
+@media (prefers-reduced-motion: reduce) {
+	.wp-block-studio-docs-pagination .studio-docs-pagination__link svg {
+		transition: color 0.15s;
+	}
 }
 .wp-block-studio-docs-pagination .is-next {
-	justify-content: flex-end;
 	margin-inline-start: auto;
 	text-align: end;
 }
@@ -40,8 +58,8 @@
 .wp-block-studio-docs-pagination .studio-docs-pagination__label {
 	display: block;
 	color: var(--docs-muted-foreground);
-	font-size: 0.75rem;
-	line-height: 1.3334;
+	font-size: 0.875rem;
+	line-height: 1.4286;
 }
 .wp-block-studio-docs-pagination .studio-docs-pagination__title {
 	display: block;

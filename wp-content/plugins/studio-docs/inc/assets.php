@@ -99,7 +99,8 @@ function editor_styles( $settings, $context ) {
 }
 
 /**
- * The font preload. The favicons come from the theme, the same set on every page.
+ * The font preload. The favicons come from the theme, the same set on every page. The color scheme needs
+ * nothing here: the stylesheets follow the system setting (`prefers-color-scheme`).
  */
 function head() {
 	echo '<link rel="preload" href="' . esc_url( get_theme_file_uri( 'assets/fonts/inter/inter-400-700-latin.woff2' ) ) . '" as="font" type="font/woff2" crossorigin>' . "\n";
