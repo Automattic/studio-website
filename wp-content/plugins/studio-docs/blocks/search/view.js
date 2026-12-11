@@ -44,6 +44,10 @@
 			this.previewOn = read( 'studio-docs-search-preview' ) !== '0';
 			this.applyPreview();
 			open?.addEventListener( 'click', () => this.open() );
+			this.dialog.querySelector( '[data-docs-search-close]' ).addEventListener( 'click', () => {
+				this.dialog.close();
+				open?.focus();
+			} );
 			document.addEventListener( 'keydown', ( e ) => this.shortcut( e ) );
 			this.input.addEventListener( 'input', () => this.render() );
 			this.dialog.addEventListener( 'keydown', ( e ) => this.keydown( e ) );
@@ -108,7 +112,10 @@
 		}
 
 		keydown( e ) {
-			if ( e.key === 'ArrowDown' ) {
+			if ( e.key === 'Escape' ) {
+				e.preventDefault();
+				this.dialog.close();
+			} else if ( e.key === 'ArrowDown' ) {
 				e.preventDefault();
 				this.move( 1 );
 			} else if ( e.key === 'ArrowUp' ) {

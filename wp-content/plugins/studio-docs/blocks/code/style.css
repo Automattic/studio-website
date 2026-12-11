@@ -138,6 +138,11 @@
 	}
 }
 
+/* Use the surface text color for Shiki's shared comment gray, including existing imports. */
+.studio-docs .wp-block-studio-docs-code span[style*="--shiki-light:#6A737D" i][style*="--shiki-dark:#6A737D" i] {
+	color: var(--docs-muted-on-surface);
+}
+
 /* In the editor the language label comes from the block's own data attribute and the code is typed
    into the rich-text `<code>`; no copy button. */
 .editor-styles-wrapper .wp-block-studio-docs-code {

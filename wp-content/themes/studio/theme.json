@@ -71,6 +71,11 @@
 					"name": "Studio Light Muted"
 				},
 				{
+					"slug": "studio-light-muted-on-surface",
+					"color": "#726c64",
+					"name": "Studio Light Muted on Surface"
+				},
+				{
 					"slug": "studio-light-hover",
 					"color": "#292524",
 					"name": "Studio Light Hover"
@@ -94,6 +99,11 @@
 					"slug": "studio-dark-muted",
 					"color": "#848484",
 					"name": "Studio Dark Muted"
+				},
+				{
+					"slug": "studio-dark-muted-on-surface",
+					"color": "#8a8a8a",
+					"name": "Studio Dark Muted on Surface"
 				},
 				{
 					"slug": "studio-dark-control",
