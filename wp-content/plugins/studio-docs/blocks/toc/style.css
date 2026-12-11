@@ -35,11 +35,48 @@
 .wp-block-studio-docs-toc .studio-docs-toc__list .is-level-3 {
 	padding-inline-start: 0.75rem;
 }
+/* Draw the guide on the rows so it scrolls with the links. Both heading levels share the same guide. */
+.studio-docs-rail .studio-docs-toc__title,
+.studio-docs-rail .studio-docs-toc__list li {
+	padding-inline-start: 0.875rem;
+}
+.studio-docs-rail .studio-docs-toc__list .is-level-3 {
+	padding-inline-start: 1.625rem;
+}
+.studio-docs-rail .studio-docs-toc__list li {
+	position: relative;
+}
+.studio-docs-rail .studio-docs-toc__list li::before,
+.studio-docs-rail .studio-docs-toc__list li:has(> a[aria-current="location"])::after {
+	content: "";
+	position: absolute;
+	inset-block: 0;
+	inset-inline-start: 0;
+	inline-size: 2px;
+	background-color: var(--docs-border);
+	pointer-events: none;
+}
+.studio-docs-rail .studio-docs-toc__list li:first-child::before {
+	inset-block-start: 0.3125rem; /* Start flush with the first row's active marker. */
+	border-start-start-radius: 2px;
+	border-start-end-radius: 2px;
+}
+.studio-docs-rail .studio-docs-toc__list li:last-child::before {
+	border-end-start-radius: 2px;
+	border-end-end-radius: 2px;
+}
+.studio-docs-rail .studio-docs-toc__list li:has(> a[aria-current="location"])::after {
+	inset-block: 0.3125rem;
+	border-radius: 2px;
+	background-color: var(--docs-foreground);
+}
 .wp-block-studio-docs-toc .studio-docs-toc__list a {
 	display: block;
 	padding: 0.25rem 0;
 	color: var(--docs-muted-foreground);
-	overflow-wrap: anywhere;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
 	text-decoration: none;
 	transition: color 0.15s;
 }

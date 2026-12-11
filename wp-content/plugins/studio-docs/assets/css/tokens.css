@@ -4,31 +4,32 @@
  * and the editor has the tokens too. Docs pages follow the system color scheme, with no control to
  * override it. The colors are the marketing site's: a warm off-white page with black text on light, a
  * near-black page with off-white text on dark, one surface gray and one translucent line in each.
+ * Fallbacks support docs blocks when the Studio theme is absent.
  */
 :root {
-	--docs-background: #fdfcfc;
-	--docs-foreground: #000;
-	--docs-card: #fdfcfc;
-	--docs-card-foreground: #000;
-	--docs-popover: #fff;
-	--docs-popover-foreground: #000;
+	--docs-background: var(--wp--preset--color--studio-light-background, #fdfcfc);
+	--docs-foreground: var(--wp--preset--color--studio-light-text, #000);
+	--docs-card: var(--docs-background);
+	--docs-card-foreground: var(--docs-foreground);
+	--docs-popover: var(--wp--preset--color--studio-light-raised-surface, #fff);
+	--docs-popover-foreground: var(--docs-foreground);
 	/* Solid buttons and the logo tile. */
-	--docs-primary: #000;
-	--docs-primary-foreground: #fdfcfc;
-	--docs-primary-hover: #292524;
+	--docs-primary: var(--docs-foreground);
+	--docs-primary-foreground: var(--docs-background);
+	--docs-primary-hover: var(--wp--preset--color--studio-light-hover, #292524);
 	/* The site's surface: code blocks, chips, selected and hovered rows. */
-	--docs-secondary: #f1f0ee;
-	--docs-secondary-foreground: #000;
-	--docs-muted: #f1f0ee;
+	--docs-secondary: var(--wp--preset--color--studio-light-surface, #f1f0ee);
+	--docs-secondary-foreground: var(--docs-foreground);
+	--docs-muted: var(--docs-secondary);
 	--docs-muted-foreground: #67635e;
-	--docs-accent: #f1f0ee;
-	--docs-accent-foreground: #000;
+	--docs-accent: var(--docs-secondary);
+	--docs-accent-foreground: var(--docs-foreground);
 	/* The site's line at the strength it uses for interfaces (10%, where its own cards and dividers take 5%):
 	   the docs' tables, fields and outlined controls must still read. */
-	--docs-border: #0000001a;
+	--docs-border: var(--wp--custom--studio--border--light-strong, #0000001a);
 	--docs-input: #00000026;
-	--docs-ring: #777169;
-	--docs-code-background: #f1f0ee;
+	--docs-ring: var(--wp--preset--color--studio-light-muted, #777169);
+	--docs-code-background: var(--docs-secondary);
 	--docs-success: oklch(0.627 0.194 149.214);
 	/* Paragraph text; headings, links and strong text use the foreground. */
 	--docs-prose-foreground: #242424;
@@ -49,7 +50,7 @@
 	/* The marketing site's page: a gutter that grows with the window, and content that stops at 1540px. The
 	   header, the footer and the outer edges of the side columns sit at that distance from the window edge. */
 	--docs-page-gutter: clamp(1.25rem, 4vw, 4rem);
-	--docs-gutter: max(var(--docs-page-gutter), calc((100vw - 1540px) / 2 + var(--docs-page-gutter)));
+	--docs-gutter: max(var(--docs-page-gutter), calc((100vw - var(--wp--custom--studio--layout--max-width, 1540px)) / 2 + var(--docs-page-gutter)));
 	--docs-header-top: var(--wp-admin--admin-bar--height, 0px);
 	--docs-font-sans: var(--wp--preset--font-family--inter, Inter, ui-sans-serif, system-ui, sans-serif);
 	/* The next design's code face, for code blocks, inline code and key names. The theme bundles it. */
@@ -61,26 +62,18 @@
 /* Screen only: print always uses the light palette. */
 @media screen and (prefers-color-scheme: dark) {
 	:root:has(body.studio-docs) {
-		--docs-background: #0e0e0e;
-		--docs-foreground: #ebebeb;
-		--docs-card: #0e0e0e;
-		--docs-card-foreground: #ebebeb;
-		--docs-popover: #232323;
-		--docs-popover-foreground: #ebebeb;
-		--docs-primary: #fff;
-		--docs-primary-foreground: #0e0e0e;
-		--docs-primary-hover: #e6e6e6;
-		--docs-secondary: #232323;
-		--docs-secondary-foreground: #ebebeb;
-		--docs-muted: #232323;
+		--docs-background: var(--wp--preset--color--studio-dark-background, #0e0e0e);
+		--docs-foreground: var(--wp--preset--color--studio-dark-text, #ebebeb);
+		--docs-popover: var(--docs-secondary);
+		--docs-primary: var(--wp--preset--color--studio-dark-control, #fff);
+		--docs-primary-hover: var(--wp--preset--color--studio-dark-hover, #e6e6e6);
+		--docs-secondary: var(--wp--preset--color--studio-dark-surface, #232323);
 		--docs-muted-foreground: #a1a1a1;
 		/* A step above the surface, for a hovered row inside a popover. */
 		--docs-accent: #333;
-		--docs-accent-foreground: #ebebeb;
-		--docs-border: #ffffff1a;
+		--docs-border: var(--wp--custom--studio--border--dark, #ffffff1a);
 		--docs-input: #ffffff26;
-		--docs-ring: #848484;
-		--docs-code-background: #232323;
+		--docs-ring: var(--wp--preset--color--studio-dark-muted, #848484);
 		--docs-success: oklch(0.723 0.219 149.579);
 		--docs-prose-foreground: #e2e2e2;
 		--docs-lede-foreground: #b5b5b5;

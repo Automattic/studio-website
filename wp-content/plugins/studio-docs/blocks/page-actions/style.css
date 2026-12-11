@@ -91,7 +91,7 @@
 	box-shadow: 0 20px 25px -5px color-mix(in srgb, var(--docs-foreground) 12%, transparent), 0 8px 10px -6px color-mix(in srgb, var(--docs-foreground) 12%, transparent);
 }
 .wp-block-studio-docs-page-actions.is-header .studio-docs-page-actions__dropdown {
-	width: min(14rem, calc(100vw - 3rem));
+	width: min(17rem, calc(100vw - 3rem));
 }
 @media (prefers-color-scheme: dark) {
 	.wp-block-studio-docs-page-actions .studio-docs-page-actions__dropdown {
@@ -142,6 +142,21 @@
 }
 .wp-block-studio-docs-page-actions.is-header .studio-docs-page-actions__option > svg {
 	margin-top: 0;
+}
+.wp-block-studio-docs-page-actions.is-header .studio-docs-page-actions__option.has-description {
+	align-items: flex-start;
+}
+.wp-block-studio-docs-page-actions.is-header .studio-docs-page-actions__option.has-description > svg {
+	margin-top: 0.125rem;
+}
+.wp-block-studio-docs-page-actions .studio-docs-page-actions__description {
+	display: block;
+	color: var(--docs-muted-foreground);
+	font-size: 0.8125rem;
+	line-height: 1.125rem;
+}
+.wp-block-studio-docs-page-actions .studio-docs-page-actions__option-title svg {
+	vertical-align: -0.0625em;
 }
 .wp-block-studio-docs-page-actions .studio-docs-page-actions__brand {
 	width: 1rem;

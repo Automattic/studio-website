@@ -5,7 +5,7 @@
 	align-items: center;
 	gap: 9px;
 	color: inherit;
-	font: 500 18px/28px var(--font-inter, var(--docs-font-sans));
+	font: 500 18px/28px var(--wp--preset--font-family--inter, Inter, system-ui, sans-serif);
 	letter-spacing: -0.04em;
 	text-decoration: none;
 	white-space: nowrap;

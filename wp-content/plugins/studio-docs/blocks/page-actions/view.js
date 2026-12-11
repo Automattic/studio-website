@@ -138,10 +138,6 @@
 		const targets = {
 			chatgpt: `https://chatgpt.com/?hints=search&prompt=${ prompt }`,
 			claude: `https://claude.ai/new?q=${ prompt }`,
-			cursor: `https://cursor.com/link/prompt?text=${ prompt }`,
-			scira: `https://scira.ai/?q=${ prompt }`,
-			t3: `https://t3.chat/new?q=${ prompt }`,
-			v0: `https://v0.app?q=${ prompt }`,
 		};
 		for ( const a of actions.querySelectorAll( '[data-open-in]' ) ) {
 			const href = targets[ a.dataset.openIn ];

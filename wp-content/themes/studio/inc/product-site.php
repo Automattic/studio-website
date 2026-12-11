@@ -46,8 +46,10 @@ add_action( 'wp_enqueue_scripts', function () {
 	}
 
 	$dir = 'assets/product/';
+	// Keep the product layout's block rules and load the presets from Global Styles.
 	wp_dequeue_style( 'global-styles' );
 	wp_enqueue_style( 'studio-product', get_theme_file_uri( $dir . 'site.css' ), array(), filemtime( get_theme_file_path( $dir . 'site.css' ) ) );
+	wp_add_inline_style( 'studio-product', wp_get_global_stylesheet( array( 'variables', 'presets' ) ) );
 	foreach ( array( 'downloads', 'site' ) as $script ) {
 		$file = $dir . $script . '.js';
 		wp_enqueue_script( 'studio-product-' . $script, get_theme_file_uri( $file ), array(), filemtime( get_theme_file_path( $file ) ), array( 'strategy' => 'defer', 'in_footer' => true ) );

@@ -54,8 +54,8 @@ main.is-flush .wp-block-post-content > .alignfull + * {
 	--c-rule-strong: color-mix(in srgb, var(--c-rule), var(--c-text) 12%);
 	--c-error: #cc1818;
 	--f-mono: var(--wp--preset--font-family--jetbrains-mono);
-	--r-sm: 8px;
-	--r-md: 14px;
+	--r-sm: var(--wp--custom--rounded--sm);
+	--r-md: var(--wp--custom--rounded--md);
 	--header-h: 68px;
 	--band-pad: var(--wp--preset--spacing--xl);
 }
