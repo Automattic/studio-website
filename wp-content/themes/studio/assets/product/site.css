@@ -646,7 +646,10 @@ section.closing { border-radius: var(--radius-card); overflow: hidden; color: va
   /* The links drop to their own row instead of disappearing. */
   .nav { flex-wrap: wrap; row-gap: var(--wp--preset--spacing--sm); }
   /* Here the nav ends with its row of links, which carries more room under its text than the logo does. */
-  .hero, .confirm { padding-top: calc(var(--block-gap) - var(--text-2xl) * 0.22 - 10px); }
+  .hero, .confirm {
+    --stacked-header-padding: calc(var(--block-gap) - var(--text-2xl) * 0.22 - 10px);
+    padding-top: var(--stacked-header-padding);
+  }
   .nav-links { position: static; translate: none; order: 3; width: 100%; gap: var(--wp--preset--spacing--studio-24); font-size: var(--wp--preset--font-size--studio-small); }
   /* Stacked, the heading sits as far above its list as the cards heading sits above the cards. The lists keep their pull-up, so the first row's text lands at that distance, not its empty top padding. */
   .split { grid-template-columns: 1fr; gap: var(--wp--preset--spacing--md); }
@@ -677,6 +680,7 @@ section.closing { border-radius: var(--radius-card); overflow: hidden; color: va
 }
 @media (max-width: 640px) {
   .nav-actions .text-link { display: none; }
+  .hero { padding-top: calc(var(--stacked-header-padding) + var(--wp--preset--spacing--xs)); }
   .hero .meta-row { display: none; }
   /* On a phone the hero and closing buttons stack at full width, so they line up. The copy icon goes, and a tick shows once the prompt is copied. */
   .hero .ctas, .closing .ctas { flex-direction: column; align-items: stretch; align-self: stretch; }
