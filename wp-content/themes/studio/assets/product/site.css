@@ -732,9 +732,11 @@ section.closing { border-radius: var(--radius-card); overflow: hidden; color: va
 }
 
 @media (pointer: coarse) {
-  /* On touch screens every button grows to a 44px target. */
-  .pill, .btn-lg, .nav-download a { height: auto; min-height: 44px; }
-  .btn-lg, .nav-download a { padding-inline: 20px; }
+  .pill, .btn-lg:not(:where(.nav-download a)) { height: auto; min-height: 44px; }
+  .btn-lg:not(:where(.nav-download a)) { padding-inline: 20px; }
+  /* Keep the header button at its desktop size with a 44px touch target. */
+  .nav-download a { position: relative; }
+  .nav-download a::after { content: ""; position: absolute; inset: -4px; }
   .toggle button { padding-block: 12px; }
   .footer a, .nav-links a { padding-block: 8px; }
 }
