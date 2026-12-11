@@ -156,9 +156,19 @@ function studio_seo_plugin_active() {
  */
 const STUDIO_PUBLIC_ORIGIN = 'https://wordpress.studio';
 
+// Shortlinks with ?p= IDs resolve to the homepage on the static site.
+remove_action( 'wp_head', 'wp_shortlink_wp_head' );
+remove_action( 'template_redirect', 'wp_shortlink_header', 11 );
+
 function studio_public_url( $url ) {
 	return STUDIO_PUBLIC_ORIGIN . wp_make_link_relative( $url );
 }
+
+add_action( 'wp_head', static function () {
+	if ( is_front_page() ) {
+		echo '<link rel="describedby" type="text/plain" href="/llms.txt">' . "\n";
+	}
+} );
 
 add_filter( 'wp_sitemaps_index_entry', 'studio_public_sitemap_entry' );
 add_filter( 'wp_sitemaps_posts_entry', 'studio_public_sitemap_entry' );

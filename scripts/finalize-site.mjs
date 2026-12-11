@@ -23,13 +23,34 @@ const walk = (dir) =>
 		.filter((entry) => entry.isFile())
 		.map((entry) => join(entry.parentPath, entry.name));
 
+const { pages } = JSON.parse(readFileSync(join(docs, "index.json"), "utf8"));
+const canonicalByMarkdownRoute = new Map(
+	pages.map(({ md_url, url }) => [new URL(md_url).pathname, url]),
+);
+const markdownFiles = new Map(
+	walk(docs)
+		.filter((file) => file.endsWith(".md"))
+		.map((file) => [`${base}/${relative(docs, file).split("\\").join("/")}`, file]),
+);
+
+for (const route of canonicalByMarkdownRoute.keys()) {
+	if (!markdownFiles.has(route)) {
+		throw new Error(`The documentation index links to ${route}, but the static export omitted it.`);
+	}
+}
+
 const rewrites = [];
 const headers = [];
-for (const file of walk(docs).filter((f) => f.endsWith(".md"))) {
-	const route = `${base}/${relative(docs, file).split("\\").join("/")}`;
+for (const [route, file] of markdownFiles) {
 	renameSync(file, `${file}.txt`);
 	rewrites.push(`${route}  ${route}.txt  200`);
-	headers.push(`${route}\n  Content-Type: text/markdown; charset=utf-8`);
+
+	const fields = [route, "  Content-Type: text/markdown; charset=utf-8"];
+	const canonical = canonicalByMarkdownRoute.get(route);
+	if (canonical) {
+		fields.push(`  Link: <${canonical}>; rel="canonical"`);
+	}
+	headers.push(fields.join("\n"));
 }
 appendFileSync(join(dist, "_headers"), `\n# Markdown copies of the docs pages\n${headers.join("\n")}\n`);
 appendFileSync(join(dist, "_redirects"), `\n# Markdown copies of the docs pages (Spacefast would render a .md file as a page)\n${rewrites.join("\n")}\n`);

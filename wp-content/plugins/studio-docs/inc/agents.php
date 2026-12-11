@@ -302,7 +302,7 @@ class Agents {
 
 	/**
 	 * `/docs/llms.txt`: the home, then one section per sidebar group with a sub-section per page that
-	 * has children, every page linked at its public URL with its description.
+	 * has children, with a Markdown link and description for each page.
 	 *
 	 * @return string
 	 */
@@ -317,7 +317,7 @@ class Agents {
 				$line = static function ( array $node ) {
 					$label       = str_replace( array( '[', ']' ), array( '\[', '\]' ), self::plain( $node['title'] ) );
 					$description = self::plain( $node['description'] );
-					return '- [' . $label . '](' . public_url( $node['url'] ) . ')' . ( '' !== $description ? ': ' . $description : '' );
+					return '- [' . $label . '](' . public_url( $node['md_url'] ) . ')' . ( '' !== $description ? ': ' . $description : '' );
 				};
 
 				if ( $tree['home'] && isset( $tree['nodes'][ $tree['home'] ] ) ) {
@@ -347,8 +347,7 @@ class Agents {
 				$lines[] = '## Agent resources';
 				$lines[] = '';
 				$lines[] = '- [llms-full.txt](' . public_url( '/docs/llms-full.txt' ) . '): The full Markdown of every page in one file.';
-				$lines[] = '- [Page Markdown](' . public_url( '/docs/index.md' ) . '): Append `.md` to any page URL to fetch that page as raw Markdown.';
-				$lines[] = '- [Page index](' . public_url( '/docs/index.json' ) . '): Every page with its title, description and URLs, as JSON.';
+				$lines[] = '- [Page index](' . public_url( '/docs/index.json' ) . '): Every page title, description, HTML URL, and Markdown URL as JSON.';
 
 				return implode( "\n", $lines ) . "\n";
 			}

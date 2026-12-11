@@ -13,7 +13,7 @@
 ## Documentation
 
 - [WordPress Studio Docs](https://wordpress.studio/docs/): Set up the app, work locally, and publish sites.
-- [Documentation index](https://wordpress.studio/docs/llms.txt): Links to the Markdown form of every documentation page.
+- [Documentation index](https://wordpress.studio/docs/llms.txt): Browse the documentation by topic and open each page as Markdown.
 - [Full documentation](https://wordpress.studio/docs/llms-full.txt): The complete documentation as one text file.
 - [Connect an agent](https://wordpress.studio/docs/mcp-on-studio/): Install an agent plugin or configure an MCP client.
 - [AI providers](https://wordpress.studio/docs/providers/): Use a supported AI plan, an API key, a local model, or WordPress.com credits.
