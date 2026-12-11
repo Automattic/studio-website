@@ -12,6 +12,7 @@ defined( 'WPINC' ) || die();
 
 add_filter( 'render_block', __NAMESPACE__ . '\\external_links', 101, 2 );
 add_filter( 'render_block_core/heading', __NAMESPACE__ . '\\heading_anchor', 110, 2 );
+add_filter( 'wp_content_img_tag', __NAMESPACE__ . '\\lazy_load_overview_screenshots', 10, 2 );
 add_action( 'wp_footer', __NAMESPACE__ . '\\new_tab_hint' );
 
 /**
@@ -22,6 +23,30 @@ add_action( 'wp_footer', __NAMESPACE__ . '\\new_tab_hint' );
 function in_doc() {
 	$post = get_post();
 	return $post instanceof \WP_Post && \WP_Docs\POST_TYPE === $post->post_type;
+}
+
+/**
+ * These overview screenshots sit below the installation and first-run instructions.
+ *
+ * @param string $html    Image tag with WordPress's loading attributes.
+ * @param string $context Where the image is rendered.
+ * @return string
+ */
+function lazy_load_overview_screenshots( $html, $context ) {
+	if ( 'the_content' !== $context || ! in_doc() ) {
+		return $html;
+	}
+	$tag = new \WP_HTML_Tag_Processor( $html );
+	if ( ! $tag->next_tag( 'img' ) ) {
+		return $html;
+	}
+	$path = wp_parse_url( (string) $tag->get_attribute( 'src' ), PHP_URL_PATH ) ?? '';
+	if ( ! preg_match( '#/uploads/docs/(welcome|main-window-signed-in|command-palette)\.webp$#', $path ) ) {
+		return $html;
+	}
+	$tag->set_attribute( 'loading', 'lazy' );
+	$tag->remove_attribute( 'fetchpriority' );
+	return $tag->get_updated_html();
 }
 
 /**

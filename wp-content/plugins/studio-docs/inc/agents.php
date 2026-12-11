@@ -9,8 +9,7 @@
  * - `GET /wp-json/wp-docs/v1/search-index`, the same records as the JSON file.
  *
  * Every generated document is cached until the next import (see cached()). The static export saves each
- * endpoint as a file, so the published site serves them without PHP; the head of every docs page links
- * to them so the export discovers them.
+ * endpoint as a file, so the published site serves them without PHP.
  *
  * @package WP_Docs
  */
@@ -44,6 +43,10 @@ class Agents {
 		add_action( 'parse_request', array( __CLASS__, 'parse_request' ), 1 );
 		add_action( 'template_redirect', array( __CLASS__, 'template_redirect' ), 0 );
 		add_action( 'wp_head', array( __CLASS__, 'head_links' ), 5 );
+		add_filter( 'ss_additional_urls', static function ( $urls ) {
+			$urls[] = wp_docs_path_url( '' ) . 'search-index.json';
+			return $urls;
+		} );
 		add_action( 'rest_api_init', array( __CLASS__, 'register_routes' ) );
 		add_filter( 'redirect_canonical', array( __CLASS__, 'no_canonical_redirect' ), 10, 2 );
 	}
@@ -181,7 +184,7 @@ class Agents {
 	}
 
 	/**
-	 * Links in the head of a docs page: the Markdown copy, llms.txt, the JSON index and the search index.
+	 * Links in the head of a docs page: the Markdown copy, llms.txt and the JSON index.
 	 * Root-relative, like every link on the static site; the export follows them and saves each file.
 	 */
 	public static function head_links() {
@@ -193,7 +196,7 @@ class Agents {
 		echo '<link rel="describedby" type="text/plain" href="/docs/llms.txt">' . "\n";
 		echo '<link rel="describedby" type="text/plain" href="/docs/llms-full.txt">' . "\n";
 		echo '<link rel="alternate" type="application/json" href="/docs/index.json">' . "\n";
-		echo '<link rel="preload" as="fetch" type="application/json" crossorigin href="/docs/search-index.json">' . "\n";
+		echo '<link rel="alternate" type="application/json" title="Documentation search index" href="/docs/search-index.json">' . "\n";
 	}
 
 	/**

@@ -19,7 +19,8 @@ fi
 scripts/build-site.sh
 
 echo "Publishing dist/ to Spacefast ($target)…"
-sf publish dist --root-directory . --space "$SPACE" --target "$target" --wait "$@"
+sf publish dist --root-directory . --publish-mode snapshot --immutable-asset-prefix site-assets/ \
+	--space "$SPACE" --target "$target" --wait "$@"
 
 if [[ "$target" == "production" ]]; then
 	echo
