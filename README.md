@@ -1,9 +1,9 @@
 # wordpress.studio
 
-The website for WordPress Studio, built with Studio Code, and the source of its homepage video.
+The WordPress Studio website and its documentation.
 
 - The repository root is the site's folder: the `studio` block theme, the `studio-docs` plugin, the uploads, the SQLite database and `DESIGN.md`. WordPress core is not tracked, because Studio installs it when it creates a site.
-- `video/` is the Remotion project behind the homepage video.
+- `video/` is the Remotion project for the original product video.
 
 ## Load the site in Studio
 
@@ -48,6 +48,8 @@ To log in to WP Admin, use Studio: **Open in… → WP Admin** in the app, or `s
 Ask Studio Code (in the app, or `studio code` in the site's folder) for changes, then commit them. `DESIGN.md` describes the design system; follow it for any design or content change.
 
 The content lives in one SQLite file, `wp-content/database/.ht.sqlite`. Git can version it but not merge it: stop the site before you pull or commit, and when two people change content, the last commit wins.
+
+The public marketing pages are Home, Agents, Developers, CLI and Download. The app links directly to `/start/` and the installer flow uses `/download/thanks/`. The existing Cloud plans and checkout stay at `/cloud/`. All three direct-link pages are excluded from search. Edit page copy and SEO descriptions in Pages (the excerpt supplies the description). The interactive product previews and platform downloads are theme blocks. Retired URLs and their destinations are listed in `wp-content/themes/studio/marketing-redirects.json`.
 
 ## The docs
 

@@ -435,6 +435,15 @@ for (const file of unmapped) {
 	console.warn(`  ! ${SOURCE.path}/${file} is not in PAGES, so it is not on the site`);
 }
 
+async function fetchGitHub(url) {
+	const token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN;
+	const headers = { Accept: "application/vnd.github+json", "User-Agent": "studio-website-build" };
+	if (token) headers.Authorization = `Bearer ${token}`;
+	const response = await fetch(url, { headers, signal: AbortSignal.timeout(15000) });
+	if (!response.ok) throw new Error(`${response.status} ${response.statusText}`);
+	return response.json();
+}
+
 // The date of the last commit that touched a page (the "Updated" line at the end of the page). The
 // checkout is shallow, so the dates come from the GitHub commits API (GITHUB_TOKEN / GH_TOKEN raises the
 // rate limit); a local source checkout (STUDIO_DOCS_SOURCE) answers from its own history. A page whose
@@ -449,18 +458,25 @@ async function lastUpdated(file) {
 	}
 	const repo = SOURCE.repo.replace(/^https:\/\/github\.com\//, "").replace(/\.git$/, "");
 	const url = `https://api.github.com/repos/${repo}/commits?path=${encodeURIComponent(`${SOURCE.path}/${file}`)}&sha=${encodeURIComponent(SOURCE.ref)}&per_page=1`;
-	const token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN;
-	const headers = { Accept: "application/vnd.github+json", "User-Agent": "studio-website-build" };
-	if (token) headers.Authorization = `Bearer ${token}`;
 	try {
-		const response = await fetch(url, { headers });
-		if (!response.ok) throw new Error(`${response.status} ${response.statusText}`);
-		const [commit] = await response.json();
+		const [commit] = await fetchGitHub(url);
 		return commit?.commit?.committer?.date?.slice(0, 10) ?? "";
 	} catch (error) {
 		console.warn(`warning: no update date for ${file} (${error.message})`);
 		return "";
 	}
+}
+
+// The download page shows the release date from the same repository. Render it
+// during export so each visitor does not have to make a rate-limited API request.
+try {
+	const release = await fetchGitHub("https://api.github.com/repos/Automattic/studio/releases/latest");
+	if (release.published_at) {
+		mkdirSync(out, { recursive: true });
+		writeFileSync(join(out, "release-date.txt"), new Date(release.published_at).toISOString().slice(0, 10));
+	}
+} catch (error) {
+	console.warn(`warning: could not refresh the download page release date (${error.message})`);
 }
 
 rmSync(contentDir, { recursive: true, force: true });

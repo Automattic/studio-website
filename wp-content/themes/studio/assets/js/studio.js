@@ -2,6 +2,10 @@
 ( function () {
 	'use strict';
 
+	// On the Blueprint docs page this script serves only the embedded generator.
+	var scope = document.body.classList.contains( 'studio-docs' ) ? document.querySelector( '.blueprint-button' ) : document;
+	if ( ! scope ) return;
+
 	var reduce = window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches;
 
 	/* Download: point the main button at the visitor's platform and mark its row. */
@@ -31,7 +35,7 @@
 	} )();
 
 	/* Tabs: a .is-style-tabs buttons row whose links point at #door-* panels. */
-	document.querySelectorAll( '.wp-block-buttons.is-style-tabs' ).forEach( function ( list ) {
+	scope.querySelectorAll( '.wp-block-buttons.is-style-tabs' ).forEach( function ( list ) {
 		var links = Array.prototype.slice.call( list.querySelectorAll( 'a[href^="#"]' ) );
 		var panels = links
 			.map( function ( a ) {
@@ -107,7 +111,7 @@
 	}
 
 	/* Copy buttons on every code block. */
-	document.querySelectorAll( 'pre.wp-block-code' ).forEach( function ( pre ) {
+	scope.querySelectorAll( 'pre.wp-block-code' ).forEach( function ( pre ) {
 		var code = pre.querySelector( 'code' ) || pre;
 		var btn = document.createElement( 'button' );
 		btn.type = 'button';
@@ -129,6 +133,8 @@
 		pre.classList.add( 'has-copy' );
 		pre.appendChild( btn );
 	} );
+
+	if ( scope !== document ) return;
 
 	/*
 	 * Showcase keyboard access: each prompt (it can scroll) is a tab stop that reveals its

@@ -50,6 +50,7 @@
 		clearTimeout( el._timer );
 		el._timer = setTimeout( () => {
 			el.textContent = el.dataset.label ?? '';
+			delete el.dataset.label;
 		}, ms );
 	};
 

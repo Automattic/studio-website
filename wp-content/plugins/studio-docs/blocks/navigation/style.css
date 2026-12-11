@@ -9,62 +9,40 @@
 	padding: 0;
 }
 .wp-block-studio-docs-navigation li + li {
-	margin-top: 1px;
+	margin-top: 0.25rem;
 }
 .wp-block-studio-docs-navigation li.studio-docs-nav__group {
-	margin-top: 1.5rem;
+	margin-top: 1.75rem;
+}
+.wp-block-studio-docs-navigation .studio-docs-nav > .studio-docs-nav__group:first-child {
+	margin-top: 0;
 }
 .wp-block-studio-docs-navigation .studio-docs-nav__heading {
-	display: flex;
-	align-items: center;
-	gap: 0.375rem;
-	margin: 0 0 0.25rem;
-	padding: 0.375rem 0.625rem;
-	color: var(--docs-foreground);
-	font-size: 0.875rem;
+	margin: 0 0 0.375rem;
+	padding: 0.25rem 0.5625rem;
+	color: var(--docs-muted-foreground);
+	font-size: 0.78125rem;
 	font-weight: 500;
 	line-height: 1.4286;
-}
-.wp-block-studio-docs-navigation .studio-docs-nav__heading > span,
-.wp-block-studio-docs-navigation .studio-docs-nav__heading-link > span {
-	overflow: hidden;
-	text-overflow: ellipsis;
-	white-space: nowrap;
-}
-.wp-block-studio-docs-navigation .studio-docs-nav__heading-link {
-	display: flex;
-	flex: 1;
-	align-items: center;
-	gap: 0.375rem;
-	margin: -0.375rem -0.625rem;
-	padding: 0.375rem 0.625rem;
-	border-radius: 0.65rem;
-	color: inherit;
-	text-decoration: none;
-	transition: background-color 0.15s;
-}
-.wp-block-studio-docs-navigation .studio-docs-nav__heading-link:hover {
-	background: var(--docs-muted);
 }
 .wp-block-studio-docs-navigation .studio-docs-nav__link {
 	display: block;
-	padding: 0.375rem 0.625rem;
-	border-radius: 0.65rem;
-	color: var(--docs-muted-foreground);
-	font-size: 0.875rem;
-	line-height: 1.4286;
-	text-decoration: none;
-	overflow: hidden;
-	text-overflow: ellipsis;
-	white-space: nowrap;
-	transition: color 0.15s, background-color 0.15s;
-}
-.wp-block-studio-docs-navigation .studio-docs-nav__link:hover {
-	background: var(--docs-accent);
-	color: var(--docs-accent-foreground);
-}
-.wp-block-studio-docs-navigation .studio-docs-nav__link[aria-current="page"] {
-	background: var(--docs-accent);
-	color: var(--docs-accent-foreground);
+	width: fit-content;
+	padding: 0.3125rem 0.5625rem;
+	border-radius: var(--docs-radius);
+	color: var(--docs-foreground);
+	font-size: 0.8125rem;
 	font-weight: 500;
+	line-height: 1.125rem;
+	text-decoration: none;
+	overflow-wrap: anywhere;
+}
+.wp-block-studio-docs-navigation .studio-docs-nav__link:is(:hover, [aria-current="page"]) {
+	background-color: var(--docs-secondary);
+}
+@media (max-width: 63.999rem), (pointer: coarse) {
+	.wp-block-studio-docs-navigation .studio-docs-nav__link {
+		padding-block: 0.625rem;
+		font-size: 0.875rem;
+	}
 }

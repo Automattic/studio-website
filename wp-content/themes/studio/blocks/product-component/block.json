@@ -1,0 +1,46 @@
+{
+	"apiVersion": 3,
+	"name": "studio/product-component",
+	"version": "1.0.0",
+	"title": "WordPress Studio component",
+	"category": "widgets",
+	"icon": "desktop",
+	"description": "Product illustrations, installer cards and setup controls used on WordPress.studio.",
+	"attributes": {
+		"component": {
+			"type": "string",
+			"enum": [
+				"closing-actions",
+				"closing-help-actions",
+				"download-options",
+				"automattic-logos",
+				"home-preview",
+				"home-models",
+				"home-site-edits",
+				"home-publishing",
+				"home-blueprints",
+				"home-annotations",
+				"home-wordpress",
+				"agents-preview",
+				"agents-create",
+				"agents-build",
+				"agents-pull",
+				"agents-share-preview",
+				"agents-publish",
+				"home-actions",
+				"setup-actions",
+				"installer-tools",
+				"carousel-arrows",
+				"copy-code",
+				"copy-setup",
+				"copy-commands"
+			],
+			"default": "home-preview"
+		}
+	},
+	"supports": {
+		"html": false
+	},
+	"editorScript": "file:./index.js",
+	"render": "file:./render.php"
+}
