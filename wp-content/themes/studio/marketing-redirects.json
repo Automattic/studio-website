@@ -1,0 +1,12 @@
+{
+	"/app": "/",
+	"/pricing": "/#pricing",
+	"/compare": "/#compare",
+	"/liberate": "/docs/import-export/",
+	"/ship": "/docs/sync/",
+	"/agents/claude-code": "/docs/mcp-on-studio/claude-code/",
+	"/agents/codex": "/docs/mcp-on-studio/codex/",
+	"/agents/chatgpt": "/docs/mcp-on-studio/codex/",
+	"/agents/cursor": "/docs/mcp-on-studio/cursor/",
+	"/blueprint-button": "/docs/blueprints/open-in-wordpress-studio-button/#blueprint-generator"
+}

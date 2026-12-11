@@ -79,6 +79,17 @@ mv "$export_dir" dist
 for file in _redirects _headers robots.txt llms.txt favicon.ico apple-touch-icon.png; do
 	cp "$file" dist/
 done
+# The crawler skips symlinked theme and plugin directories in a worktree preview.
+# Some fonts, demo artwork, and block scripts are also loaded only after interaction.
+for package in wp-content/themes/studio wp-content/plugins/studio-docs; do
+	mkdir -p "dist/$package/assets"
+	cp -R "$package/assets/." "dist/$package/assets/"
+	for file in "$package"/style.css "$package"/blocks/*/{style.css,view.js}; do
+		[[ -f "$file" ]] || continue
+		mkdir -p "dist/$(dirname "$file")"
+		cp "$file" "dist/$file"
+	done
+done
 # Spacefast renders .md files as pages: see the script.
 node scripts/finalize-site.mjs dist
 

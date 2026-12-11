@@ -6,7 +6,7 @@
 //
 // Usage: node scripts/finalize-site.mjs dist
 
-import { appendFileSync, existsSync, readdirSync, renameSync } from "node:fs";
+import { appendFileSync, existsSync, readdirSync, readFileSync, renameSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 
 const dist = resolve(process.argv[2] ?? "dist");
@@ -35,3 +35,8 @@ appendFileSync(join(dist, "_headers"), `\n# Markdown copies of the docs pages\n$
 appendFileSync(join(dist, "_redirects"), `\n# Markdown copies of the docs pages (Spacefast would render a .md file as a page)\n${rewrites.join("\n")}\n`);
 
 console.log(`Finalized dist/docs: ${rewrites.length} Markdown copies behind rewrites.`);
+
+// The theme uses the same redirects in a local WordPress Studio preview.
+const retired = JSON.parse(readFileSync(new URL("../wp-content/themes/studio/marketing-redirects.json", import.meta.url), "utf8"));
+const marketing = Object.entries(retired).flatMap(([from, to]) => [from, from + "/"].map(path => path + "  " + to + "  301"));
+appendFileSync(join(dist, "_redirects"), "\n# Retired marketing pages\n" + marketing.join("\n") + "\n");

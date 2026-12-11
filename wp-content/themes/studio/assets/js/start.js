@@ -12,12 +12,16 @@
 ( function () {
 	'use strict';
 
-	var page = document.querySelector( '.start-hero' );
-	var button = page && page.querySelector( '.start-open a[href^="wp-studio:"]' );
-	var status = page && page.querySelector( '.start-status' );
-	if ( ! button || ! status ) {
+	var page = document.querySelector( '#page-start' );
+	var button = page && page.querySelector( 'a[href^="wp-studio:"]' );
+	if ( ! button ) {
 		return;
 	}
+
+	var status = document.createElement( 'p' );
+	status.className = 'start-status';
+	status.setAttribute( 'role', 'status' );
+	button.closest( '.lede' ).appendChild( status );
 
 	var WAIT = 1500;
 	var link = button.getAttribute( 'href' );
@@ -46,9 +50,9 @@
 	}
 
 	var otherWays = [
-		[ '#get-the-app', 'Download the app' ],
+		[ '/download/', 'Download the app' ],
 		' if it isn’t on this computer, or ',
-		[ '#command-line', 'start from the command line' ],
+		[ '/cli/', 'start from the command line' ],
 		'.',
 	];
 

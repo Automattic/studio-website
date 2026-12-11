@@ -11,9 +11,13 @@ html {
 	-webkit-text-size-adjust: 100%;
 	text-size-adjust: 100%;
 }
+/* Set one offset for heading links and keyboard focus, including WordPress's admin bar when fixed. */
+html:has(body.studio-docs) {
+	scroll-padding-top: calc(var(--docs-header-top) + var(--docs-header-height) + 1.5rem);
+}
 /* The tokens are in tokens.css (`studio-docs-tokens`, a dependency of this stylesheet). */
 body.studio-docs {
-	background: var(--docs-background) var(--docs-background-image) 0 0 / 320px;
+	background: var(--docs-background);
 	color: var(--docs-foreground);
 	font-family: var(--docs-font-sans);
 	font-size: 1rem;
@@ -40,6 +44,11 @@ body.studio-docs {
 	--c-rule-strong: color-mix(in srgb, var(--c-rule), var(--c-text) 12%);
 }
 @media screen and (prefers-color-scheme: dark) {
+	/* Match the dark page grain in the Studio theme's assets/product/site.css. */
+	body.studio-docs {
+		--docs-page-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23n)'/%3E%3C/svg%3E");
+		background-image: var(--docs-page-grain);
+	}
 	/* Backstops for global styles; more specific docs component rules still win. */
 	.studio-docs :where(h1, h2, h3, h4, h5, h6, a:not(.wp-element-button)) {
 		color: var(--docs-foreground);
@@ -127,9 +136,8 @@ body.studio-docs {
 	gap: 0.5rem;
 	height: var(--docs-header-height);
 	padding: 0 var(--docs-gutter);
-	background: color-mix(in oklab, var(--docs-background) 90%, transparent);
-	-webkit-backdrop-filter: blur(8px);
-	backdrop-filter: blur(8px);
+	background-color: var(--docs-background);
+	background-image: var(--docs-page-grain, none);
 }
 .studio-docs .studio-docs-header__brand {
 	display: flex;
@@ -145,42 +153,6 @@ body.studio-docs {
 .studio-docs .studio-docs-header .studio-docs-header__title {
 	min-width: 0;
 	margin: 0;
-}
-.studio-docs .studio-docs-header .studio-docs-header__title a {
-	display: flex;
-	align-items: center;
-	gap: 0.5rem;
-	color: var(--docs-foreground);
-	font-size: 1.0625rem;
-	font-weight: 500;
-	letter-spacing: -0.04em;
-	line-height: 1.625rem;
-	text-decoration: none;
-	white-space: nowrap;
-}
-/* The logo: a tile in the solid color with the WordPress mark cut out of it, so the page shows through
-   and the mark takes the page's color in both schemes. */
-.studio-docs .studio-docs-header .studio-docs-header__title a::before {
-	content: "";
-	flex-shrink: 0;
-	width: 1.625rem;
-	height: 1.625rem;
-	border-radius: 6px;
-	background: var(--docs-primary);
-	-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-126.67 -126.67 1013.34 1013.34'%3E%3Cpath fill-rule='evenodd' d='M-126.67-126.67h1013.34v1013.34H-126.67zM551.191 675.22L655.426 373.496C674.869 324.719 681.35 285.774 681.35 251.165C681.35 238.623 680.502 226.932 679.036 216.015C705.654 264.637 720.853 320.538 720.853 379.923C720.853 505.97 652.649 615.99 551.191 675.22ZM426.587 219.731C447.11 218.647 465.627 216.479 465.627 216.479C483.989 214.311 481.829 187.213 463.466 188.297C463.466 188.297 408.224 192.632 372.501 192.632C338.939 192.632 282.616 188.297 282.616 188.297C264.177 187.213 262.093 215.395 280.456 216.479C280.456 216.479 297.893 218.647 316.256 219.731L369.415 365.599L294.73 589.821L170.434 219.731C191.034 218.647 209.474 216.479 209.474 216.479C227.837 214.311 225.677 187.213 207.314 188.297C207.314 188.297 152.071 192.632 116.349 192.632C109.945 192.632 102.384 192.478 94.36 192.245C155.466 99.568 260.319 38.325 379.6 38.325C468.481 38.325 549.339 72.315 610.06 128.06C608.594 127.983 607.128 127.751 605.662 127.751C572.1 127.751 548.336 157.017 548.336 188.374C548.336 216.557 564.539 240.326 581.898 268.509C594.86 291.271 610.06 320.46 610.06 362.734C610.06 392.001 601.418 428.777 584.059 473.219L550.034 587.111L426.664 219.886L426.587 219.731ZM379.6 721.597C346.115 721.597 313.787 716.642 283.157 707.661L385.54 409.808L490.47 697.518C491.165 699.222 492.013 700.77 492.939 702.241C457.448 714.707 419.334 721.597 379.6 721.597ZM38.269 379.923C38.269 330.371 48.916 283.374 67.819 240.868L230.614 687.376C116.735 632.017 38.269 515.183 38.269 379.923ZM379.6 0C170.28 0 0 170.489 0 380C0 589.511 170.28 760 379.6 760C588.919 760 759.199 589.511 759.199 380C759.199 170.489 588.919 0 379.6 0Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
-	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-126.67 -126.67 1013.34 1013.34'%3E%3Cpath fill-rule='evenodd' d='M-126.67-126.67h1013.34v1013.34H-126.67zM551.191 675.22L655.426 373.496C674.869 324.719 681.35 285.774 681.35 251.165C681.35 238.623 680.502 226.932 679.036 216.015C705.654 264.637 720.853 320.538 720.853 379.923C720.853 505.97 652.649 615.99 551.191 675.22ZM426.587 219.731C447.11 218.647 465.627 216.479 465.627 216.479C483.989 214.311 481.829 187.213 463.466 188.297C463.466 188.297 408.224 192.632 372.501 192.632C338.939 192.632 282.616 188.297 282.616 188.297C264.177 187.213 262.093 215.395 280.456 216.479C280.456 216.479 297.893 218.647 316.256 219.731L369.415 365.599L294.73 589.821L170.434 219.731C191.034 218.647 209.474 216.479 209.474 216.479C227.837 214.311 225.677 187.213 207.314 188.297C207.314 188.297 152.071 192.632 116.349 192.632C109.945 192.632 102.384 192.478 94.36 192.245C155.466 99.568 260.319 38.325 379.6 38.325C468.481 38.325 549.339 72.315 610.06 128.06C608.594 127.983 607.128 127.751 605.662 127.751C572.1 127.751 548.336 157.017 548.336 188.374C548.336 216.557 564.539 240.326 581.898 268.509C594.86 291.271 610.06 320.46 610.06 362.734C610.06 392.001 601.418 428.777 584.059 473.219L550.034 587.111L426.664 219.886L426.587 219.731ZM379.6 721.597C346.115 721.597 313.787 716.642 283.157 707.661L385.54 409.808L490.47 697.518C491.165 699.222 492.013 700.77 492.939 702.241C457.448 714.707 419.334 721.597 379.6 721.597ZM38.269 379.923C38.269 330.371 48.916 283.374 67.819 240.868L230.614 687.376C116.735 632.017 38.269 515.183 38.269 379.923ZM379.6 0C170.28 0 0 170.489 0 380C0 589.511 170.28 760 379.6 760C588.919 760 759.199 589.511 759.199 380C759.199 170.489 588.919 0 379.6 0Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
-}
-/* The site's sizes from 700px: a 28px tile, the name at 18px. */
-@media (min-width: 43.8125rem) {
-	.studio-docs .studio-docs-header .studio-docs-header__title a {
-		gap: 0.5625rem;
-		font-size: 1.125rem;
-		line-height: 1.75rem;
-	}
-	.studio-docs .studio-docs-header .studio-docs-header__title a::before {
-		width: 1.75rem;
-		height: 1.75rem;
-	}
 }
 /* The site's sections, centered in the header whatever the widths of its two ends. In the drawer's
    featured links below the sidebar breakpoint. */
@@ -212,7 +184,7 @@ body.studio-docs {
 	transition: color 0.15s;
 }
 .studio-docs .studio-docs-header :is(.studio-docs-header__nav, .studio-docs-header__link) a:hover,
-.studio-docs .studio-docs-header .studio-docs-header__nav a[href$="/docs/"] {
+.studio-docs .studio-docs-header .studio-docs-header__nav a[aria-current] {
 	color: var(--docs-foreground);
 }
 .studio-docs .studio-docs-header__actions {
@@ -287,7 +259,7 @@ body.studio-docs {
 	margin-block-start: 0;
 }
 /* The side columns grow with the gutter, so their text keeps its width while its outer edge follows the
-   header's: the navigation's labels start under the logo (its links have 0.625rem of padding of their own). */
+   header's: the navigation's labels start under the logo (its links have 0.5625rem of padding of their own). */
 .studio-docs .studio-docs-layout {
 	--docs-column: calc(16rem + var(--docs-gutter));
 	display: grid;
@@ -307,7 +279,7 @@ body.studio-docs {
 .studio-docs .studio-docs-main {
 	min-width: 0;
 	/* Below the sidebar breakpoint the article is the only column: it takes the header's and footer's gutter. */
-	padding: 1.5rem var(--docs-page-gutter) 2.5rem;
+	padding: clamp(1.25rem, 3vw, 2rem) var(--docs-page-gutter) 2.5rem;
 }
 @media (min-width: 64rem) {
 	.studio-docs .studio-docs-main {
@@ -329,16 +301,72 @@ body.studio-docs {
 	top: calc(var(--docs-header-height) + var(--docs-header-top));
 	box-sizing: border-box;
 	height: calc(100dvh - var(--docs-header-height) - var(--docs-header-top));
-	padding: 1.5rem var(--docs-gutter) 2.5rem 1rem;
+	flex-direction: column;
+	padding: 2rem var(--docs-gutter) 1.5rem 1rem;
 	overflow-y: auto;
-	font-size: 0.875rem;
+	font-size: 0.8125rem;
 	line-height: 1.4286;
 	scrollbar-width: thin;
 	scrollbar-color: var(--docs-border) transparent;
 }
 @media (min-width: 80rem) {
 	.studio-docs .studio-docs-rail {
-		display: block;
+		display: flex;
+	}
+}
+.studio-docs .studio-docs-rail > .wp-block-studio-docs-toc {
+	display: flex;
+	flex-direction: column;
+	min-height: 8rem;
+	padding-inline: 1.25rem 0.25rem;
+}
+.studio-docs .studio-docs-rail > .wp-block-studio-docs-page-actions {
+	flex: none;
+	margin-inline: 1.25rem 0.25rem;
+	margin-bottom: 1.5rem;
+}
+.studio-docs .studio-docs-rail > .studio-docs-hosting {
+	flex: none;
+	margin-top: auto;
+	padding: 1.25rem;
+	border-radius: 1.125rem;
+	background: color-mix(in srgb, var(--docs-foreground) 5%, var(--docs-background));
+	color: var(--docs-muted-foreground);
+	font-size: 0.875rem;
+	line-height: 1.45;
+}
+.studio-docs .studio-docs-hosting p {
+	margin: 0;
+}
+.studio-docs .studio-docs-hosting p + p {
+	margin-top: 0.5rem;
+}
+.studio-docs .studio-docs-hosting strong {
+	display: block;
+	color: var(--docs-foreground);
+	font-size: 1rem;
+	font-weight: 600;
+	letter-spacing: -0.02em;
+	line-height: 1.3;
+	text-wrap: balance;
+}
+.studio-docs .studio-docs-hosting .wp-block-buttons {
+	margin-top: 1rem;
+}
+.studio-docs .studio-docs-hosting .wp-block-button.is-style-outline > .wp-block-button__link {
+	padding: 0.375rem 0.6875rem;
+	border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+	border-radius: var(--docs-radius);
+	box-shadow: none;
+	font: 500 0.8125rem/1.125rem var(--docs-font-sans);
+	text-decoration: none;
+}
+.studio-docs .studio-docs-hosting .wp-block-button__link:hover {
+	border-color: currentColor;
+}
+@media print {
+	.studio-docs .studio-docs-rail {
+		display: none;
 	}
 }
 /* The drawer starts under the header: --docs-drawer-top is the header's bottom in the viewport (set by
@@ -351,15 +379,14 @@ body.studio-docs {
 	.studio-docs .wp-block-studio-docs-sidebar {
 		top: calc(var(--docs-header-height) + var(--docs-header-top));
 		height: calc(100dvh - var(--docs-header-height) - var(--docs-header-top));
-		padding-inline-start: calc(var(--docs-gutter) - 0.625rem);
+		padding-inline-start: calc(var(--docs-gutter) - 0.5625rem);
 	}
 }
 
 /* ---- Footer ---- */
-/* The marketing site's footer: the copyright at the start, one row of links at the end, in the muted
-   color at the body size, with 48px above and below and no rule. */
+/* Match the marketing footer: copyright at the start, links at the end, and 32px above and below. */
 .studio-docs .studio-docs-footer {
-	padding: 3rem var(--docs-gutter);
+	padding: 32px var(--docs-gutter);
 	color: var(--docs-muted-foreground);
 	font-size: 1rem;
 	line-height: 1.5;

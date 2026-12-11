@@ -5,7 +5,16 @@
  * @package studio
  */
 
+require_once __DIR__ . '/inc/product-site.php';
+
 add_action( 'wp_enqueue_scripts', function () {
+	if ( studio_is_product_page() || studio_is_docs() ) {
+		$wordmark = 'assets/product/wordmark.css';
+		wp_enqueue_style( 'studio-wordmark', get_theme_file_uri( $wordmark ), array(), filemtime( get_theme_file_path( $wordmark ) ) );
+	}
+	if ( studio_is_product_page() ) {
+		return;
+	}
 	$version = wp_get_theme()->get( 'Version' ) . '.' . filemtime( get_parent_theme_file_path( 'style.css' ) );
 	wp_enqueue_style(
 		'studio-style',
@@ -23,7 +32,7 @@ add_action( 'wp_enqueue_scripts', function () {
 } );
 
 add_action( 'after_setup_theme', function () {
-	add_editor_style( 'style.css' );
+	add_editor_style( array( 'style.css', 'assets/product/wordmark.css' ) );
 } );
 
 add_action( 'init', function () {
@@ -31,19 +40,20 @@ add_action( 'init', function () {
 } );
 
 /**
- * One favicon set for every page, marketing and docs. WordPress's own site icon output is dropped
- * (it pointed at a different file than the docs used, and the root /favicon.ico and
- * /apple-touch-icon.png were missing, so Safari fell back to a blank icon). The same files are
- * published at the site root by scripts/build-site.sh.
+ * Marketing and docs share the theme's icons. Hosted previews manage the root icon URLs
+ * themselves. The static build also publishes the ICO and touch icon at the site root.
  */
 remove_action( 'wp_head', 'wp_site_icon', 99 );
 add_action( 'wp_head', function () {
-	$icons = get_theme_file_uri( 'assets/icons/' );
-	printf( '<link rel="icon" href="%s" sizes="32x32" type="image/png">' . "\n", esc_url( $icons . 'favicon-32x32.png' ) );
-	printf( '<link rel="icon" href="%s" sizes="16x16" type="image/png">' . "\n", esc_url( $icons . 'favicon-16x16.png' ) );
-	printf( '<link rel="icon" href="%s" type="image/svg+xml">' . "\n", esc_url( $icons . 'favicon.svg' ) );
-	printf( '<link rel="shortcut icon" href="%s">' . "\n", esc_url( home_url( '/favicon.ico' ) ) );
-	printf( '<link rel="apple-touch-icon" href="%s" sizes="180x180">' . "\n", esc_url( $icons . 'apple-touch-icon.png' ) );
+	$icon_url = static function ( $file ) {
+		$path = 'assets/icons/' . $file;
+		return add_query_arg( 'ver', filemtime( get_theme_file_path( $path ) ), get_theme_file_uri( $path ) );
+	};
+	printf( '<link rel="icon" href="%s" sizes="16x16 32x32 48x48" type="image/x-icon">' . "\n", esc_url( $icon_url( 'favicon.ico' ) ) );
+	printf( '<link rel="icon" href="%s" sizes="16x16" type="image/png">' . "\n", esc_url( $icon_url( 'favicon-16x16.png' ) ) );
+	printf( '<link rel="icon" href="%s" sizes="32x32" type="image/png">' . "\n", esc_url( $icon_url( 'favicon-32x32.png' ) ) );
+	printf( '<link rel="icon" href="%s" sizes="any" type="image/svg+xml">' . "\n", esc_url( $icon_url( 'favicon.svg' ) ) );
+	printf( '<link rel="apple-touch-icon" href="%s" sizes="180x180">' . "\n", esc_url( $icon_url( 'apple-touch-icon.png' ) ) );
 }, 1 );
 
 /**
@@ -54,20 +64,12 @@ add_action( 'wp_head', function () {
 	echo "<script>document.documentElement.classList.add('js');</script>\n";
 }, 0 );
 
-/**
- * Preload the Latin Instrument Sans file, used by every heading and paragraph,
- * so text renders in it on first paint instead of after the CSS is parsed.
- * The URL must match the theme.json @font-face src exactly (no query string),
- * or the browser fetches the font twice.
- */
 add_action( 'wp_head', function () {
-	if ( studio_is_docs() ) {
-		return; // The docs set in Inter; the Studio Docs plugin preloads it.
+	if ( ! studio_is_product_page() && ! is_page( 'cloud' ) ) {
+		return;
 	}
-	printf(
-		'<link rel="preload" as="font" type="font/woff2" crossorigin href="%s">' . "\n",
-		esc_url( get_theme_file_uri( 'assets/fonts/instrument-sans/instrument-sans-400-600-latin.woff2' ) )
-	);
+	$font = is_page( 'cloud' ) ? 'instrument-sans/instrument-sans-400-600-latin.woff2' : 'inter/inter-400-700-latin.woff2';
+	printf( '<link rel="preload" as="font" type="font/woff2" crossorigin href="%s">' . "\n", esc_url( get_theme_file_uri( 'assets/fonts/' . $font ) ) );
 }, 1 );
 
 /**
@@ -194,8 +196,9 @@ add_action( 'wp_head', function () {
 	if ( $doc ) {
 		$url = studio_public_url( get_permalink( $doc ) );
 	}
-	$image       = array( studio_public_url( get_theme_file_uri( 'assets/images/share.png' ) ), 1200, 630 );
-	$image_alt   = 'WordPress Studio: the app window with a site list, a Studio Code chat and a live site preview.';
+	$share_image = is_page( 'cloud' ) ? 'assets/images/cloud-share.png' : 'assets/images/share.png';
+	$image       = array( studio_public_url( get_theme_file_uri( $share_image ) ), 1200, 630 );
+	$image_alt   = is_page( 'cloud' ) ? 'WordPress Studio: the app window with a site list, a Studio Code chat and a live site preview.' : 'WordPress Studio with an AI chat and a live WordPress site preview.';
 	if ( is_singular() && has_post_thumbnail() ) {
 		$thumb = wp_get_attachment_image_src( get_post_thumbnail_id(), 'large' );
 		if ( $thumb ) {
@@ -239,13 +242,7 @@ add_action( 'wp_head', function () {
 	$home_url        = studio_public_url( home_url( '/' ) );
 	$home_id         = get_option( 'page_on_front' );
 	$app_description = $home_id && has_excerpt( $home_id ) ? wp_strip_all_tags( get_the_excerpt( $home_id ) ) : get_bloginfo( 'description' );
-	$app_images      = array( studio_public_url( get_theme_file_uri( 'assets/images/share.png' ) ) );
-	// The docs replace the favicon via get_site_icon_url, so read the configured attachment directly.
-	$icon_id         = get_option( 'site_icon' );
-	$icon            = $icon_id ? wp_get_attachment_image_url( $icon_id, 'full' ) : false;
-	if ( $icon ) {
-		array_unshift( $app_images, studio_public_url( $icon ) );
-	}
+	$app_images      = array( studio_public_url( get_theme_file_uri( 'assets/icons/icon-512.png' ) ), studio_public_url( get_theme_file_uri( 'assets/images/share.png' ) ) );
 	$publisher = array( '@id' => $home_url . '#organization' );
 	$offers    = array( '@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'USD' );
 	if ( is_page( 'pricing' ) ) {
@@ -336,18 +333,11 @@ add_action( 'wp_head', function () {
 	echo '<script type="application/ld+json">' . wp_json_encode( $graph, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG ) . "</script>\n";
 }, 1 );
 
-/*
- * Hidden pages: nothing links to them, so they are noindexed, left out of the sitemap and added to
- * the static export by hand.
- * - /start/: the page the "Start your first site" button in the WordPress Studio welcome email
- *   opens. start.js tries to open the app's new-site flow (wp-studio://app/v1/new-site) and points
- *   at the other ways in.
- * - /cloud/: the Studio Cloud plans, until Studio Cloud launches.
- */
-const STUDIO_HIDDEN_PAGES = array( 'start', 'cloud' );
+// The app entry, download confirmation, and Cloud plans are available by direct link.
+const STUDIO_HIDDEN_PAGES = array( 'start', 'download/thanks', 'cloud' );
 
 add_filter( 'wp_robots', function ( $robots ) {
-	return is_page( STUDIO_HIDDEN_PAGES ) ? array_merge( $robots, array( 'noindex' => true, 'follow' => true ) ) : $robots;
+	return is_page() && in_array( get_page_uri(), STUDIO_HIDDEN_PAGES, true ) ? array_merge( $robots, array( 'noindex' => true, 'follow' => true ) ) : $robots;
 } );
 
 add_action( 'wp_enqueue_scripts', function () {
@@ -423,6 +413,9 @@ add_action( 'init', function () {
 		),
 		'core/code'      => array(
 			'command' => 'Command line',
+		),
+		'core/quote'     => array(
+			'review-card' => 'Review card',
 		),
 		'core/paragraph' => array(
 			'eyebrow' => 'Eyebrow pill',

@@ -2,7 +2,6 @@
  * Table of contents: marks the heading in view with aria-current="location".
  */
 ( () => {
-	const OFFSET = 72;
 	for ( const list of document.querySelectorAll( '.wp-block-studio-docs-toc .studio-docs-toc__list' ) ) {
 		const items = [];
 		for ( const link of list.querySelectorAll( 'a[href^="#"]' ) ) {
@@ -15,6 +14,9 @@
 		if ( ! items.length ) {
 			continue;
 		}
+		// Use the same clearance as a native heading jump, including the sticky header and admin bar.
+		const headingOffset = () => parseFloat( getComputedStyle( document.documentElement ).scrollPaddingTop ) + 1;
+		let offset = headingOffset();
 		let current = null;
 		let queued = false;
 		const update = () => {
@@ -26,7 +28,7 @@
 			} else {
 				active = visible[ 0 ] ?? null;
 				for ( const item of visible ) {
-					if ( item.heading.getBoundingClientRect().top <= OFFSET ) {
+					if ( item.heading.getBoundingClientRect().top <= offset ) {
 						active = item;
 					}
 				}
@@ -36,9 +38,21 @@
 				current?.removeAttribute( 'aria-current' );
 				link?.setAttribute( 'aria-current', 'location' );
 				current = link;
+				// Follow the article inside the rail without scrolling the page or its mobile disclosure.
+				if ( link && list.scrollHeight > list.clientHeight && ! list.matches( ':focus-within' ) ) {
+					const bounds = list.getBoundingClientRect();
+					const activeBox = link.getBoundingClientRect();
+					if ( activeBox.top < bounds.top || activeBox.bottom > bounds.bottom - 16 ) {
+						list.scrollTop += activeBox.top - bounds.top - ( bounds.height - activeBox.height ) / 2;
+					}
+				}
 			}
 		};
-		const observer = new IntersectionObserver( update, { rootMargin: `-${ OFFSET }px 0px -70% 0px`, threshold: 0 } );
+		window.addEventListener( 'resize', () => {
+			offset = headingOffset();
+			update();
+		} );
+		const observer = new IntersectionObserver( update );
 		for ( const { heading } of items ) {
 			observer.observe( heading );
 		}

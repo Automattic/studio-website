@@ -349,7 +349,7 @@ function nav_tree( $current ) {
 		$groups[ $node['group'] ]['items'][] = $id;
 	}
 	foreach ( $groups as $group ) {
-		$html .= '<li class="studio-docs-nav__group"><p class="studio-docs-nav__heading"><span>' . esc_html( $group['title'] ) . '</span></p>';
+		$html .= '<li class="studio-docs-nav__group"><p class="studio-docs-nav__heading">' . esc_html( $group['title'] ) . '</p>';
 		$html .= nav_list( $group['items'], $current, $tree ) . '</li>';
 	}
 	return $html . '</ul>';
@@ -358,13 +358,19 @@ function nav_tree( $current ) {
 /**
  * A list of pages; a page with children becomes a sub-heading with its own list.
  *
- * @param int[] $ids     Post IDs.
- * @param int   $current Current post ID.
- * @param array $tree    The tree.
+ * @param int[]      $ids     Post IDs.
+ * @param int        $current Current post ID.
+ * @param array      $tree    The tree.
+ * @param array|null $parent  Parent page, whose overview comes before the child links.
  * @return string
  */
-function nav_list( array $ids, $current, array $tree ) {
+function nav_list( array $ids, $current, array $tree, $parent = null ) {
 	$html = '<ul>';
+	if ( $parent ) {
+		$html            = '<ul aria-label="' . esc_attr( $parent['heading'] ) . '">';
+		$parent['label'] = __( 'Overview', 'studio-docs' );
+		$html           .= nav_item( $parent, $current );
+	}
 	foreach ( $ids as $id ) {
 		$node = $tree['nodes'][ $id ];
 		if ( empty( $tree['children'][ $id ] ) ) {
@@ -372,10 +378,9 @@ function nav_list( array $ids, $current, array $tree ) {
 			continue;
 		}
 		$html .= sprintf(
-			'<li class="studio-docs-nav__group"><p class="studio-docs-nav__heading"><a class="studio-docs-nav__heading-link" href="%1$s"><span>%2$s</span></a></p>%3$s</li>',
-			esc_url( node_href( $node ) ),
+			'<li class="studio-docs-nav__group"><p class="studio-docs-nav__heading">%1$s</p>%2$s</li>',
 			esc_html( $node['heading'] ),
-			nav_list( array_merge( array( $id ), $tree['children'][ $id ] ), $current, array_merge( $tree, array( 'children' => array_diff_key( $tree['children'], array( $id => true ) ) ) ) )
+			nav_list( $tree['children'][ $id ], $current, $tree, $node )
 		);
 	}
 	return $html . '</ul>';

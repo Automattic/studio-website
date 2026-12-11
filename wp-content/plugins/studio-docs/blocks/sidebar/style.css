@@ -44,7 +44,7 @@
 		width: auto;
 		max-width: none;
 		height: calc(100dvh - var(--docs-header-height));
-		padding: 1rem 1rem 1.5rem;
+		padding: 1.75rem 1rem 1.5rem;
 		border-inline-end: 0;
 		background: transparent;
 		transform: none;
@@ -77,9 +77,10 @@
 }
 .wp-block-studio-docs-sidebar .wp-block-list a {
 	display: block;
-	padding: 0.375rem 0.625rem;
-	border-radius: 0.65rem;
-	color: var(--docs-muted-foreground);
+	width: fit-content;
+	padding: 0.625rem 0.5625rem;
+	border-radius: var(--docs-radius);
+	color: var(--docs-foreground);
 	font-size: 0.875rem;
 	line-height: 1.4286;
 	text-decoration: none;

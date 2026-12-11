@@ -20,7 +20,7 @@
 	--docs-secondary: #f1f0ee;
 	--docs-secondary-foreground: #000;
 	--docs-muted: #f1f0ee;
-	--docs-muted-foreground: #777169;
+	--docs-muted-foreground: #67635e;
 	--docs-accent: #f1f0ee;
 	--docs-accent-foreground: #000;
 	/* The site's line at the strength it uses for interfaces (10%, where its own cards and dividers take 5%):
@@ -31,7 +31,7 @@
 	--docs-code-background: #f1f0ee;
 	--docs-success: oklch(0.627 0.194 149.214);
 	/* Paragraph text; headings, links and strong text use the foreground. */
-	--docs-prose-foreground: var(--docs-foreground);
+	--docs-prose-foreground: #242424;
 	/* Code within a sentence: a chip. */
 	--docs-inline-code-background: var(--docs-code-background);
 	--docs-inline-code-foreground: var(--docs-foreground);
@@ -40,15 +40,12 @@
 	/* Bold text in the article. */
 	--docs-strong-foreground: var(--docs-foreground);
 	/* The page description under the title. */
-	--docs-lede-foreground: var(--docs-muted-foreground);
+	--docs-lede-foreground: #57534e;
 	/* Links in the article: their weight and the color of their underline (the text is the foreground). */
 	--docs-link-weight: 500;
-	--docs-link-underline: var(--docs-muted-foreground);
-	/* The dark page's grain; none on light. */
-	--docs-background-image: none;
+	--docs-link-underline: color-mix(in srgb, var(--docs-foreground) 38%, transparent);
 	--docs-radius: 0.5rem;
-	--docs-content-width: 42rem;
-	--docs-header-height: 4rem;
+	--docs-header-height: 3.5rem;
 	/* The marketing site's page: a gutter that grows with the window, and content that stops at 1540px. The
 	   header, the footer and the outer edges of the side columns sit at that distance from the window edge. */
 	--docs-page-gutter: clamp(1.25rem, 4vw, 4rem);
@@ -76,7 +73,7 @@
 		--docs-secondary: #232323;
 		--docs-secondary-foreground: #ebebeb;
 		--docs-muted: #232323;
-		--docs-muted-foreground: #848484;
+		--docs-muted-foreground: #a1a1a1;
 		/* A step above the surface, for a hovered row inside a popover. */
 		--docs-accent: #333;
 		--docs-accent-foreground: #ebebeb;
@@ -85,21 +82,13 @@
 		--docs-ring: #848484;
 		--docs-code-background: #232323;
 		--docs-success: oklch(0.723 0.219 149.579);
-		/* Paragraphs are gray, a step above the muted text; headings and links take the foreground. Light on gray
-		   is already loud, so links drop to the body weight. */
-		--docs-prose-foreground: #a1a1a1;
-		/* The description sits between the title and the gray body, where on light it is the grayest. */
-		--docs-lede-foreground: #c4c4c4;
-		--docs-link-weight: 400;
-		/* The docs bold every button and field name, so bold is a step under the foreground: its weight does the rest. */
-		--docs-strong-foreground: #d4d4d4;
+		--docs-prose-foreground: #e2e2e2;
+		--docs-lede-foreground: #b5b5b5;
 		/* The chip is the surface with a hairline edge; its text is at the regular weight, so a sentence with
 		   several of them stays even. */
 		--docs-inline-code-foreground: #d4d4d4;
 		--docs-inline-code-border: var(--docs-border);
 		--docs-inline-code-weight: 400;
-		/* The site's grain: white noise at 5%. */
-		--docs-background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23n)'/%3E%3C/svg%3E");
 	}
 }
 /* Below 600px the admin bar is not fixed: it scrolls away with the page, so the sticky header and the
@@ -109,9 +98,9 @@
 		--docs-header-top: 0px;
 	}
 }
-/* From 48rem the header is the marketing site's: 24px above and below its 36px row. */
+/* On wider screens, use the marketing header's 16px inset on both sides of the 36px row. */
 @media (min-width: 48rem) {
 	:root {
-		--docs-header-height: 5.25rem;
+		--docs-header-height: 4.25rem;
 	}
 }
