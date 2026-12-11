@@ -681,8 +681,9 @@ section.closing { border-radius: var(--radius-card); overflow: hidden; color: va
   /* Questions and answers a step smaller. */
   .faq-list summary { line-height: 1.4; }
   .ctas > [data-copy-prompt] { position: relative; }
-  .ctas > [data-copy-prompt] > .icon { display: none; position: absolute; right: 16px; }
-  .ctas > [data-copy-prompt] > .icon:has(use[data-swapped]) { display: block; }
+  /* Visibility keeps the stacked button stretched when the checkmark appears in WebKit. */
+  .ctas > [data-copy-prompt] > .icon { visibility: hidden; position: absolute; right: 16px; }
+  .ctas > [data-copy-prompt] > .icon:has(use[data-swapped]) { visibility: visible; }
   .tiles { --tile-h: 120px; }
   .arrows { display: none; }
   .made-by + .section { --arrow-drop: 0px; }
