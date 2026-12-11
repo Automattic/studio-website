@@ -70,6 +70,9 @@ add_action( 'wp_head', function () {
 	}
 	$font = is_page( 'cloud' ) ? 'instrument-sans/instrument-sans-400-600-latin.woff2' : 'inter/inter-400-700-latin.woff2';
 	printf( '<link rel="preload" as="font" type="font/woff2" crossorigin href="%s">' . "\n", esc_url( get_theme_file_uri( 'assets/fonts/' . $font ) ) );
+	if ( is_front_page() ) {
+		printf( '<link rel="preload" as="image" fetchpriority="high" href="%s">' . "\n", esc_url( get_theme_file_uri( 'assets/product/img/lente-a.jpg' ) ) );
+	}
 }, 1 );
 
 /**

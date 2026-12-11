@@ -3,6 +3,7 @@
 
   var $ = function (sel, root) { return (root || document).querySelector(sel); };
   var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+  var images = new URL('img/', document.currentScript.src);
 
   /* ---------- Shared fragments ---------- */
 
@@ -10,7 +11,7 @@
   $$('[data-stack]').forEach(function (el) {
     el.setAttribute('aria-hidden', 'true');
     el.innerHTML = STACK.map(function (n) {
-      return '<i><img src="/wp-content/themes/studio/assets/product/img/i-' + n + '.png" alt=""></i>';
+      return '<i><img src="' + new URL('i-' + n + '.png', images).href + '" alt=""></i>';
     }).join('');
   });
 
@@ -935,11 +936,11 @@
       while (busy) await wait(100);
       await wait(900);
 
-      /* Then ask for something in words. */
+      /* Let the offscreen story photos load while the agent works on the request. */
+      if (site.scroll && ltEl) ltEl.setAttribute('data-built', '');
       await prompt(PROMPTS.site);
       /* When the request adds something under the first screen, the new section appears and the preview scrolls down to show it. */
       if (site.scroll && ltEl) {
-        ltEl.setAttribute('data-built', '');
         await wait(350);
         ltEl.setAttribute('data-scrolled', '');
         await wait(2800);
@@ -1051,6 +1052,7 @@
 (function () {
   var card = document.querySelector('.shot-work');
   if (!card) return;
+  var images = new URL('img/', document.currentScript.src);
   var thread = card.querySelector('.shot-thread');
   var first = thread.innerHTML;
   var ACTIONS = '<div class="app-actions in"><svg class="s18"><use href="#ai-copy"/></svg><svg class="s18"><use href="#ai-undo"/></svg><svg class="s18"><use href="#ai-branch"/></svg></div>';
@@ -1059,7 +1061,7 @@
   var JOBS = [
     { say: 'Make every Start a project link say Get a quote.', reply: 'Done. Both links say Get a quote now, in the header and at the bottom of the page.',
       steps: [['search', 'Search Start a project'], ['pencil', 'Edit lather/parts/header.html'], ['pencil', 'Manage menus'], ['check', 'Validate blocks'], ['camera', 'Take screenshot']] },
-    { say: 'Use this photo for the hero area', img: '/wp-content/themes/studio/assets/product/img/lente-b.jpg', reply: 'Done. Your photo fills the hero area, with the heading over it.',
+    { say: 'Use this photo for the hero area', img: new URL('lente-b.jpg', images).href, reply: 'Done. Your photo fills the hero area, with the heading over it.',
       steps: [['image', 'Import media'], ['pencil', 'Edit lather/templates/front-page.html'], ['check', 'Validate blocks'], ['camera', 'Take screenshot']] },
     { say: 'Same idea, but try it in black and white.', branch: true, reply: 'Done. This branch has the black and white version. The colour one is still in the other chat.',
       steps: [['image', 'Generate images'], ['image', 'Import media'], ['pencil', 'Edit lather/templates/front-page.html'], ['refresh', 'Refresh preview'], ['camera', 'Take screenshot']] },
@@ -1251,16 +1253,17 @@
 (function () {
   var pick = document.querySelector('.ai-pick');
   if (!pick || !('IntersectionObserver' in window)) return;
+  var images = new URL('img/', document.currentScript.src);
   /* Each name is the label WordPress Studio's own picker shows for that provider. */
   var MODELS = [['chatgpt', 'GPT-6.2 Sol'], ['claude', 'Opus 5.5'], ['gemini', 'Gemini 4 Argon'], ['grok', 'Grok 4.7']];
   var still = window.matchMedia('(prefers-reduced-motion: reduce)');
   var at = 0, timer = null, visible = false;
-  MODELS.forEach(function (m) { new Image().src = '/wp-content/themes/studio/assets/product/img/app-' + m[0] + '.png'; });
+  MODELS.forEach(function (m) { new Image().src = new URL('app-' + m[0] + '.png', images).href; });
   function swap() {
     at = (at + 1) % MODELS.length;
     pick.classList.add('out');
     setTimeout(function () {
-      pick.firstChild.src = '/wp-content/themes/studio/assets/product/img/app-' + MODELS[at][0] + '.png';
+      pick.firstChild.src = new URL('app-' + MODELS[at][0] + '.png', images).href;
       pick.lastChild.textContent = MODELS[at][1];
       pick.classList.add('pre');
       pick.classList.remove('out');

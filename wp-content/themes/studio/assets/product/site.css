@@ -485,6 +485,7 @@ body.mono .faq-list details p { margin-top: 0; padding-bottom: 20px; }
   padding: var(--wp--preset--spacing--studio-48) var(--wp--preset--spacing--studio-24);
   text-align: center;
   isolation: isolate;
+  background-color: #0E1A1C;
 }
 /* The closing section is a framed panel: its artwork edge to edge, with the shared corner radius and line. */
 section.closing { border-radius: var(--radius-card); overflow: hidden; color: var(--color-text); }
@@ -492,7 +493,7 @@ section.closing { border-radius: var(--radius-card); overflow: hidden; color: va
   .closing { padding: var(--wp--preset--spacing--studio-40) 0; }
   .closing .ctas { margin-inline: calc(var(--media-inset) + 4px); }
 }
-.closing::before { content: ""; position: absolute; inset: 0; z-index: -1; background: #0E1A1C url(img/closing.jpg) center / cover no-repeat; }
+.closing .closing-art { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; }
 .closing .ctas { justify-content: center; }
 .closing .closing-note { color: #C4C4C4; font-size: var(--wp--preset--font-size--studio-small); line-height: 20px; }
 
@@ -1406,6 +1407,8 @@ section.closing { border-radius: var(--radius-card); overflow: hidden; color: va
 .feature-media { display: grid; }
 .feature-media > .window { grid-area: 1 / 1; min-width: 0; transition: opacity 200ms ease; }
 .feature-media > .window[data-off] { visibility: hidden; opacity: 0; }
+/* The hidden CLI view shares the cover photos with Desktop. Its story thumbnails can wait. */
+.feature-media > .window[data-off] .lt-thumb { background-image: none; }
 /* The CLI view, laid out from the Paper frame (1274 by 778): the app's browser side sits to the right and runs off the bottom,
    and a terminal overlaps its lower left. The ground is the page's surface colour. The browser is drawn at the same 1px scale as the
    app on the Desktop tab. Across, positions are shares of the frame's width so they follow the window as it narrows. */

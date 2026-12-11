@@ -1,4 +1,6 @@
 # Let browsers reuse fonts, styles, scripts and media between pages.
+/site-assets/*
+  Cache-Control: public, max-age=31536000, immutable
 /wp-content/*
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 /wp-includes/*

@@ -110,5 +110,6 @@ jobs:
           message="$(git log -1 --format=%s)"
           [[ "$GITHUB_EVENT_NAME" == schedule ]] && message="Docs update from Automattic/studio"
           npx --yes spacefast@0.9.0 publish dist --root-directory . \
+            --publish-mode snapshot --immutable-asset-prefix site-assets/ \
             --space spc_95b3647e99974586b104ab2cf1050dd6 --target "$TARGET" --yes --wait \
             --message "$message"

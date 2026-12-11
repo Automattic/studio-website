@@ -109,10 +109,12 @@ Under the hood, `scripts/build-site.sh` builds the whole site into `dist/`: it c
 
 ```bash
 scripts/build-site.sh
-sf publish dist --root-directory . --space spc_95b3647e99974586b104ab2cf1050dd6
+sf publish dist --root-directory . --publish-mode snapshot --immutable-asset-prefix site-assets/ \
+  --space spc_95b3647e99974586b104ab2cf1050dd6
 ```
 
 - `--root-directory .` makes the CLI publish `dist/` as it is; without it, it picks a folder inside the docs.
+- The export gives public assets content-addressed URLs under `/site-assets/`. The immutable prefix keeps assets from the previous version available to pages that are already open.
 - `--space` is only needed the first time on a machine; the CLI remembers the Space in `dist/.spacefast/`. You need to be a member of the Spacefast team that owns the Space.
 - `_redirects`, `_headers`, `robots.txt` and `llms.txt` at the site root are published with the export. They keep `/install.sh` and `/install.ps1` working and point search engines at the sitemap. `scripts/finalize-site.mjs` adds the docs' rules to them: Spacefast renders a `.md` file as a page, so the Markdown copies of the docs pages are published as `.md.txt` behind a rewrite.
 - The theme writes `https://wordpress.studio` into canonicals, social tags and the sitemap, so the copy on the Space's own address is never indexed in its place.

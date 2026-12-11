@@ -8,6 +8,7 @@
 
 import { appendFileSync, existsSync, readdirSync, readFileSync, renameSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
+import { fingerprintAssets } from "./fingerprint-assets.mjs";
 
 const dist = resolve(process.argv[2] ?? "dist");
 const docs = join(dist, "docs");
@@ -61,3 +62,4 @@ console.log(`Finalized dist/docs: ${rewrites.length} Markdown copies behind rewr
 const retired = JSON.parse(readFileSync(new URL("../wp-content/themes/studio/marketing-redirects.json", import.meta.url), "utf8"));
 const marketing = Object.entries(retired).flatMap(([from, to]) => [from, from + "/"].map(path => path + "  " + to + "  301"));
 appendFileSync(join(dist, "_redirects"), "\n# Retired marketing pages\n" + marketing.join("\n") + "\n");
+console.log(`Fingerprinted ${fingerprintAssets(dist)} public assets.`);

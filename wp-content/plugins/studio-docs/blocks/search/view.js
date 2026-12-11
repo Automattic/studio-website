@@ -1,5 +1,5 @@
 /**
- * Search dialog: loads the docs search index on first open, scores every record against the query
+ * Search dialog: loads the docs search index when the visitor approaches or opens search, scores records against the query
  * words (title, headings, description, content), filters by section, previews the selected result.
  * Shortcuts: ⌘K / Ctrl K and "/" open it, ⌘J / Ctrl J toggles the preview pane.
  */
@@ -43,6 +43,8 @@
 			}
 			this.previewOn = read( 'studio-docs-search-preview' ) !== '0';
 			this.applyPreview();
+			open?.addEventListener( 'pointerenter', () => this.load() );
+			open?.addEventListener( 'focus', () => this.load() );
 			open?.addEventListener( 'click', () => this.open() );
 			this.dialog.querySelector( '[data-docs-search-close]' ).addEventListener( 'click', () => {
 				this.dialog.close();
