@@ -6,7 +6,7 @@
 <h3>Other downloads</h3>
 <ul>
 <li><a data-build="mac-intel" href="<?php echo esc_url( studio_installer_url( 'mac-intel' ) ); ?>"><span data-alternate-label="">Mac with Intel</span><svg aria-hidden="true" class="icon light lg"><use href="#i-download"></use></svg></a></li>
-<li><button aria-label="Copy Homebrew command" data-copy="brew install --cask wordpresscom-studio" type="button"><span>Homebrew</span><span class="hint"><code>brew install --cask wordpresscom-studio</code><svg aria-hidden="true" class="icon light md"><use href="#i-copy"></use></svg></span></button></li>
+<li><button aria-label="Copy Homebrew command" data-copy="brew install --cask wordpress-studio" type="button"><span>Homebrew</span><span class="hint"><code>brew install --cask wordpress-studio</code><svg aria-hidden="true" class="icon light md"><use href="#i-copy"></use></svg></span></button></li>
 </ul>
 </div>
 <p class="req">Requires macOS 13 or later</p>

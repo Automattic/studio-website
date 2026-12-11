@@ -174,10 +174,23 @@ add_action( 'wp_head', static function () {
 } );
 
 add_filter( 'wp_sitemaps_index_entry', 'studio_public_sitemap_entry' );
-add_filter( 'wp_sitemaps_posts_entry', 'studio_public_sitemap_entry' );
+add_filter( 'wp_sitemaps_posts_entry', 'studio_public_sitemap_post_entry', 10, 3 );
 function studio_public_sitemap_entry( $entry ) {
 	$entry['loc'] = studio_public_url( $entry['loc'] );
 	return $entry;
+}
+
+function studio_public_sitemap_post_entry( $entry, $post, $post_type ) {
+	if ( 'docs' === $post_type && function_exists( 'wp_docs_get_page_meta' ) ) {
+		$updated = wp_docs_get_page_meta( $post )['updated'] ?? '';
+		if ( '' === $updated ) {
+			unset( $entry['lastmod'] );
+		} else {
+			$entry['lastmod'] = $updated;
+		}
+	}
+
+	return studio_public_sitemap_entry( $entry );
 }
 
 function studio_seo_description() {
@@ -320,7 +333,7 @@ add_action( 'wp_head', function () {
 				'item'     => studio_public_url( get_permalink( $id ) ),
 			);
 		}
-		$graph['@graph'][] = array(
+		$article = array(
 			'@type'       => 'TechArticle',
 			'@id'         => $url . '#article',
 			'headline'    => html_entity_decode( get_the_title( $doc ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ),
@@ -330,6 +343,11 @@ add_action( 'wp_head', function () {
 			'isPartOf'    => array( '@type' => 'WebSite', 'name' => 'WordPress Studio Docs', 'url' => studio_public_url( home_url( '/docs/' ) ) ),
 			'publisher'   => $publisher,
 		);
+		$updated = wp_docs_get_page_meta( $doc )['updated'] ?? '';
+		if ( '' !== $updated ) {
+			$article['dateModified'] = $updated;
+		}
+		$graph['@graph'][] = $article;
 		$graph['@graph'][] = array( '@type' => 'BreadcrumbList', '@id' => $url . '#breadcrumb', 'itemListElement' => $items );
 	} elseif ( is_page() ) {
 		$items = array( array( '@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => studio_public_url( home_url( '/' ) ) ) );

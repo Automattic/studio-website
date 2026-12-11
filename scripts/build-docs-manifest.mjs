@@ -64,7 +64,7 @@ const PAGES = [
 	{ src: "developer-tools/studio/index.md", route: "", old: "", label: "Overview" },
 
 	{ src: "developer-tools/studio/sites.md", route: "sites", old: "sites", label: "Sites", group: "use-studio" },
-	{ src: "developer-tools/studio/sync.md", route: "sync", old: "sync", label: "Sync", group: "use-studio" },
+	{ src: "developer-tools/studio/sync.md", route: "sync", old: "sync", label: "Publish and pull", group: "use-studio" },
 	{ src: "developer-tools/studio/preview-sites.md", route: "preview-sites", old: "preview-sites", label: "Preview sites", group: "use-studio" },
 	{ src: "developer-tools/studio/deployignore.md", route: "deployignore", old: "deployignore", label: ".deployignore", group: "use-studio" },
 	{ src: "developer-tools/studio/import-export.md", route: "import-export", old: "import-export", label: "Import and export", group: "use-studio" },
@@ -86,7 +86,7 @@ const PAGES = [
 	{ src: "developer-tools/studio/studio-code/choosing-an-ai-model-tier-in-studio-code.md", route: "studio-code/choosing-an-ai-model-tier-in-studio-code", old: "studio-code/choosing-an-ai-model-tier-in-studio-code", label: "Model tiers", group: "build-with-ai" },
 	{ src: "developer-tools/studio/providers.md", route: "providers", old: null, label: "Providers", group: "build-with-ai" },
 
-	{ src: "developer-tools/studio/cli.md", route: "cli", old: "cli", label: "Studio CLI", group: "developer-tools" },
+	{ src: "developer-tools/studio/cli.md", route: "cli", old: "cli", label: "WordPress Studio CLI", group: "developer-tools" },
 	{ src: "developer-tools/studio/ssl-in-studio.md", route: "ssl-in-studio", old: "ssl-in-studio", label: "SSL and custom domains", group: "developer-tools" },
 	{ src: "developer-tools/studio/php-runtimes.md", route: "php-runtimes", old: "php-runtimes", group: "developer-tools" },
 	{ src: "developer-tools/studio/debugging/index.md", route: "debugging", old: "debugging", label: "Debugging", group: "developer-tools" },
@@ -457,7 +457,7 @@ async function lastUpdated(file) {
 		}
 	}
 	const repo = SOURCE.repo.replace(/^https:\/\/github\.com\//, "").replace(/\.git$/, "");
-	const url = `https://api.github.com/repos/${repo}/commits?path=${encodeURIComponent(`${SOURCE.path}/${file}`)}&sha=${encodeURIComponent(SOURCE.ref)}&per_page=1`;
+	const url = `https://api.github.com/repos/${repo}/commits?path=${encodeURIComponent(`${SOURCE.path}/${file}`)}&sha=${encodeURIComponent(source.commit)}&per_page=1`;
 	try {
 		const [commit] = await fetchGitHub(url);
 		return commit?.commit?.committer?.date?.slice(0, 10) ?? "";
