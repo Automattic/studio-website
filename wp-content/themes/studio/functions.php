@@ -160,6 +160,12 @@ function studio_public_url( $url ) {
 	return STUDIO_PUBLIC_ORIGIN . wp_make_link_relative( $url );
 }
 
+add_action( 'wp_head', static function () {
+	if ( is_front_page() ) {
+		echo '<link rel="describedby" type="text/plain" href="/llms.txt">' . "\n";
+	}
+} );
+
 add_filter( 'wp_sitemaps_index_entry', 'studio_public_sitemap_entry' );
 add_filter( 'wp_sitemaps_posts_entry', 'studio_public_sitemap_entry' );
 function studio_public_sitemap_entry( $entry ) {
