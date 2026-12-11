@@ -75,6 +75,20 @@
 
 	window.studioDocs = { announce, copyText, flashLabel, escapeHtml, icon, readStorage, saveStorage };
 
+	for ( const pre of document.querySelectorAll( '.studio-docs-article pre:not([class])' ) ) {
+		pre.tabIndex = 0;
+		pre.addEventListener( 'keydown', ( event ) => {
+			if ( event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || pre.scrollWidth <= pre.clientWidth ) {
+				return;
+			}
+			if ( event.key !== 'ArrowLeft' && event.key !== 'ArrowRight' ) {
+				return;
+			}
+			event.preventDefault();
+			pre.scrollBy( { left: event.key === 'ArrowLeft' ? -40 : 40 } );
+		} );
+	}
+
 	// Image zoom (medium-zoom) on the article's images that are not links.
 	if ( typeof mediumZoom === 'function' ) {
 		const images = [ ...document.querySelectorAll( '.studio-docs-article img:not([data-no-zoom])' ) ].filter( ( img ) => ! img.closest( 'a' ) );

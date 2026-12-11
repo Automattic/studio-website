@@ -169,6 +169,15 @@
   $$('[data-copy-prompt]').forEach(function (btn) {
     btn.addEventListener('click', function () { copy(PROMPTS[btn.dataset.copyPrompt](), btn); });
   });
+  $$('.code pre').forEach(function (pre) {
+    pre.tabIndex = 0;
+    pre.addEventListener('keydown', function (event) {
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || pre.scrollWidth <= pre.clientWidth) return;
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      event.preventDefault();
+      pre.scrollBy({ left: event.key === 'ArrowLeft' ? -40 : 40 });
+    });
+  });
   $$('[data-copy-block]').forEach(function (btn) {
     btn.addEventListener('click', function () { var text = forPlatform($('pre', btn.parentNode).textContent);
       if (btn.dataset.copyBlock === 'commands') text = text.split('\n').filter(function (line) { return line.trim() && !line.trim().startsWith('#'); }).join('\n');

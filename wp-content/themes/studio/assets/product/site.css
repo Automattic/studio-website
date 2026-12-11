@@ -6,6 +6,7 @@
   --color-surface: var(--wp--preset--color--studio-dark-surface);
   --color-text: var(--wp--preset--color--studio-dark-text);
   --color-text-muted: var(--wp--preset--color--studio-dark-muted);
+  --color-text-muted-on-surface: var(--wp--preset--color--studio-dark-muted-on-surface);
   --color-strong: var(--wp--preset--color--studio-dark-control);
   --color-strong-hover: var(--wp--preset--color--studio-dark-hover);
   --line: var(--wp--custom--studio--border--dark);
@@ -114,7 +115,6 @@ body.studio-product .wp-site-blocks {
 .nav-links a:hover, .nav-links a[aria-current], .nav-actions .text-link:hover, .footer a:hover { color: var(--color-text); }
 .nav-actions { display: flex; align-items: center; gap: var(--wp--preset--spacing--studio-24); font-family: var(--wp--preset--font-family--inter); font-size: var(--wp--preset--font-size--studio-ui); line-height: 24px; }
 .nav-actions .text-link { color: var(--color-text-muted); }
-/* Muted text on a raised grey surface needs to be a step lighter than on the page to keep 4.5 to 1 contrast. */
 .nav-download a {
   /* Same size and type as the Desktop and CLI switch buttons in the hero. */
   display: flex; align-items: center; height: 36px; padding-inline: 16px;
@@ -214,6 +214,10 @@ body.mono .lede { max-width: 520px; font-size: var(--wp--preset--font-size--stud
 /* The byline is the avatar beside the name, with the @handle under it. Only the handle is a link,
    and its arrow shows while the handle itself is hovered or focused. */
 .reviews .is-style-review-card {
+  /* Keep the gap with its card so WebKit does not carry it into the next column. */
+  display: inline-block;
+  inline-size: 100%;
+  vertical-align: top;
   break-inside: avoid;
   margin: 0 0 var(--grid-gap);
   padding: max(18px, calc(var(--media-inset) * 0.72));
@@ -223,7 +227,7 @@ body.mono .lede { max-width: 520px; font-size: var(--wp--preset--font-size--stud
   font-size: var(--wp--preset--font-size--studio-body);
   line-height: var(--body-line-height);
 }
-.reviews .is-style-review-card > p { margin: 0; color: var(--color-text-muted); }
+.reviews .is-style-review-card > p { margin: 0; color: var(--color-text-muted-on-surface); }
 .reviews cite {
   display: grid;
   grid-template-columns: 40px 1fr;
@@ -519,7 +523,7 @@ section.closing { border-radius: var(--radius-card); overflow: hidden; color: va
 }
 /* The card for the visitor's own system comes first and takes the surface fill, with that system's wallpaper
    showing faintly at the top and fading into the surface. */
-.platform.detected { background: var(--color-surface); order: -1; }
+.platform.detected { background: var(--color-surface); --color-text-muted: var(--color-text-muted-on-surface); order: -1; }
 .platform.detected::before, .platform.detected::after { content: ""; position: absolute; inset: 0; }
 .platform.detected::before { z-index: -2; opacity: 0.3; }
 .platform.detected::after { z-index: -1; background: linear-gradient(180deg, color-mix(in srgb, var(--color-surface) 50%, transparent) 0%, color-mix(in srgb, var(--color-surface) 90%, transparent) 35%, var(--color-surface) 60%); }
@@ -594,7 +598,7 @@ section.closing { border-radius: var(--radius-card); overflow: hidden; color: va
 .cook-card header { display: flex; flex-direction: column; align-items: flex-start; gap: var(--wp--preset--spacing--xs); }
 /* The card titles match the row labels further down the page: the same face and the same size. */
 .cook-card h2 { font-family: var(--wp--preset--font-family--geist-mono); font-size: var(--wp--preset--font-size--studio-ui); font-weight: 400; letter-spacing: 0; line-height: 1.78; text-transform: uppercase; }
-.cook-card header p { color: var(--color-text-muted); font-size: var(--wp--preset--font-size--label); line-height: 24px; }
+.cook-card header p { color: var(--color-text-muted-on-surface); font-size: var(--wp--preset--font-size--label); line-height: 24px; }
 .cook-card .arrow-link { margin-top: 6px; font-size: var(--wp--preset--font-size--label); line-height: 24px; text-transform: uppercase; }
 /* The commands keep their box, drawn as an outline on the card and not as a second fill. */
 .cook-card .code { flex-grow: 1; padding: var(--wp--preset--spacing--studio-24); border: 1px solid var(--line); border-radius: 0; background: none; }
@@ -618,6 +622,7 @@ section.closing { border-radius: var(--radius-card); overflow: hidden; color: va
   width: 36px; height: 36px; border-radius: var(--wp--custom--rounded--pill);
   transition: background-color 150ms;
 }
+.code pre:focus-visible { outline: 2px solid var(--color-strong); outline-offset: -2px; }
 /* This button sits on the surface colour already, so its hover is a tint of the line colour. */
 .code button:hover { background: var(--line); }
 .code pre { padding-right: 28px; }
@@ -641,7 +646,10 @@ section.closing { border-radius: var(--radius-card); overflow: hidden; color: va
   /* The links drop to their own row instead of disappearing. */
   .nav { flex-wrap: wrap; row-gap: var(--wp--preset--spacing--sm); }
   /* Here the nav ends with its row of links, which carries more room under its text than the logo does. */
-  .hero, .confirm { padding-top: calc(var(--block-gap) - var(--text-2xl) * 0.22 - 10px); }
+  .hero, .confirm {
+    --stacked-header-padding: calc(var(--block-gap) - var(--text-2xl) * 0.22 - 10px);
+    padding-top: var(--stacked-header-padding);
+  }
   .nav-links { position: static; translate: none; order: 3; width: 100%; gap: var(--wp--preset--spacing--studio-24); font-size: var(--wp--preset--font-size--studio-small); }
   /* Stacked, the heading sits as far above its list as the cards heading sits above the cards. The lists keep their pull-up, so the first row's text lands at that distance, not its empty top padding. */
   .split { grid-template-columns: 1fr; gap: var(--wp--preset--spacing--md); }
@@ -672,6 +680,8 @@ section.closing { border-radius: var(--radius-card); overflow: hidden; color: va
 }
 @media (max-width: 640px) {
   .nav-actions .text-link { display: none; }
+  .hero { padding-top: calc(var(--stacked-header-padding) + var(--wp--preset--spacing--xs)); }
+  .hero .meta-row { display: none; }
   /* On a phone the hero and closing buttons stack at full width, so they line up. The copy icon goes, and a tick shows once the prompt is copied. */
   .hero .ctas, .closing .ctas { flex-direction: column; align-items: stretch; align-self: stretch; }
   /* Stacked full width on a phone. Their height comes from the 44px touch size below. */
@@ -688,6 +698,9 @@ section.closing { border-radius: var(--radius-card); overflow: hidden; color: va
   .arrows { display: none; }
   .made-by + .section { --arrow-drop: 0px; }
 
+}
+@media (max-width: 360px) {
+  .nav .logo a { font-size: 1rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; scroll-behavior: auto !important; }
@@ -1673,6 +1686,7 @@ section.closing { border-radius: var(--radius-card); overflow: hidden; color: va
     --color-surface: var(--wp--preset--color--studio-light-surface);
     --color-text: var(--wp--preset--color--studio-light-text);
     --color-text-muted: var(--wp--preset--color--studio-light-muted);
+    --color-text-muted-on-surface: var(--wp--preset--color--studio-light-muted-on-surface);
     --color-strong: var(--wp--preset--color--studio-light-text);
     --color-strong-hover: var(--wp--preset--color--studio-light-hover);
     --line: var(--wp--custom--studio--border--light);
@@ -1737,6 +1751,7 @@ body.mono .code pre { font-size: var(--wp--preset--font-size--label); line-heigh
   -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 48px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 48px), transparent);
 }
 .studio-product .cook-card .code pre::-webkit-scrollbar { display: none; }
+.studio-product .cook-card .code pre:focus-visible { -webkit-mask-image: none; mask-image: none; }
 .studio-product .cook-card .code pre code { white-space: inherit; }
 .studio-product .cook-card .code button { z-index: 1; background: var(--color-surface); }
 .action-link .arrow-link::after, .rows .meta::after, .steps li > a::after { content: '→'; margin-inline-start: .35em; }

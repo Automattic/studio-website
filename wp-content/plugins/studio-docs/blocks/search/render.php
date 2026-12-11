@@ -32,7 +32,7 @@ $wp_docs_wrapper = get_block_wrapper_attributes(
 		<div class="studio-docs-search__field">
 			<?php echo icon( 'search', 18 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 			<input type="search" role="combobox" aria-autocomplete="list" aria-controls="studio-docs-search-listbox" aria-expanded="false" aria-label="<?php esc_attr_e( 'Search docs', 'studio-docs' ); ?>" autocomplete="off" placeholder="<?php echo esc_attr( $wp_docs_placeholder ); ?>" data-docs-search-input>
-			<kbd>Esc</kbd>
+			<button type="button" class="studio-docs-icon-button studio-docs-search__close" aria-label="<?php esc_attr_e( 'Close search', 'studio-docs' ); ?>" data-docs-search-close><?php echo icon( 'close', 18 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></button>
 		</div>
 		<div class="studio-docs-search__body" data-docs-search-body>
 			<div class="studio-docs-search__list">

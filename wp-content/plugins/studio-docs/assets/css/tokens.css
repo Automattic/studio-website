@@ -22,6 +22,7 @@
 	--docs-secondary-foreground: var(--docs-foreground);
 	--docs-muted: var(--docs-secondary);
 	--docs-muted-foreground: #67635e;
+	--docs-muted-on-surface: var(--wp--preset--color--studio-light-muted-on-surface, #726c64);
 	--docs-accent: var(--docs-secondary);
 	--docs-accent-foreground: var(--docs-foreground);
 	/* The site's line at the strength it uses for interfaces (10%, where its own cards and dividers take 5%):
@@ -69,6 +70,7 @@
 		--docs-primary-hover: var(--wp--preset--color--studio-dark-hover, #e6e6e6);
 		--docs-secondary: var(--wp--preset--color--studio-dark-surface, #232323);
 		--docs-muted-foreground: #a1a1a1;
+		--docs-muted-on-surface: var(--wp--preset--color--studio-dark-muted-on-surface, #8a8a8a);
 		/* A step above the surface, for a hovered row inside a popover. */
 		--docs-accent: #333;
 		--docs-border: var(--wp--custom--studio--border--dark, #ffffff1a);
