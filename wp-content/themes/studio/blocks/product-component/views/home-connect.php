@@ -1,4 +1,4 @@
-<div class="home-art">
+<div class="card-media home-art">
 <div class="shot home-sheet">
 <h3><svg class="s16" aria-hidden="true"><use href="#ai-ssh"></use></svg>Lente Magazine <small>SSH</small></h3>
 <div class="sheet-row">

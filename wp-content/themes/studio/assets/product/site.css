@@ -352,7 +352,7 @@ body.mono .lede { max-width: 520px; font-size: var(--wp--preset--font-size--stud
 /* The picture is the card. The text sits under it, on the page.
    Every card is the same height. Most are upright, 372 by 452, and a wide one is 696 by 452. */
 /* One inset for the cards whose visual sits in from the edge: the working chat, the publish list and the WordPress admin. */
-.cards { --card-h: clamp(360px, 34.5vw, 500px); --card-pad: var(--media-inset); }
+.cards, .home-examples { --card-h: clamp(360px, 34.5vw, 500px); --card-pad: var(--media-inset); }
 .card { flex: 0 0 auto; width: calc(var(--card-h) * 0.823); min-width: 0; display: flex; flex-direction: column; scroll-snap-align: start; }
 .card.wide { width: min(calc(var(--card-h) * 1.54), 86vw); }
 .card.wide p { max-width: 30em; }
@@ -1371,7 +1371,7 @@ section.closing { border-radius: var(--radius-card); overflow: hidden; color: va
 /* The pressed tool is a quiet grey, the app's hover fill for raised surfaces, with the icon in the plain text colour. No accent. */
 .shot-point .pt-tools button[aria-pressed="true"] { background: var(--a-tab); }
 .shot-point .pt-tools button[aria-pressed="true"] svg { color: var(--a-fg); }
-.ai-bar, .shot-pub .app-pub-menu, .shot-point .app-note, .shot-point .pt-tools { border: 0; outline: 0; box-shadow: inset 0 0 0 1px var(--line); }
+.ai-bar, .shot-pub .app-pub-menu, .shot-point .app-note, .shot-point .pt-tools, .shot.home-sheet, .demo-history { border: 0; outline: 0; box-shadow: inset 0 0 0 1px var(--line); }
 /* The hero demo plays without a visible pointer. It is still there and still moves, so every step lands where it did. Delete this rule to show it again. */
 .app .app-cursor { visibility: hidden; }
 .pt-draw { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
@@ -1518,7 +1518,7 @@ section.closing { border-radius: var(--radius-card); overflow: hidden; color: va
 #view-desktop-panel > .app, .cli .cli-app, .cli-term { border: 0; border-radius: var(--radius-app); }
 #view-desktop-panel > .app::after, .cli .cli-app::after, .cli-term::after { content: ""; position: absolute; inset: 0; z-index: 20; border: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--line); pointer-events: none; }
 /* The list's corner is the window corner, and its rows sit concentric inside it: the list corner less the list's padding. */
-.shot-pub .app-pub-menu { border-radius: var(--radius-app); }
+.shot-pub .app-pub-menu, .shot.home-sheet, .demo-history { border-radius: var(--radius-app); }
 .shot-pub .app-pub-menu .opt { border-radius: max(4px, calc(var(--radius-app) - calc(6 * var(--u)))); }
 
 /* The /agents hero. The same frame as the CLI view on the home page: the site's browser on the right, and in front of it,
@@ -1772,8 +1772,8 @@ body.mono .code pre { font-size: var(--wp--preset--font-size--label); line-heigh
 }
 
 /* Homepage site editing examples */
-.home-art { min-width: 0; padding: var(--media-inset); border-radius: var(--radius-card); background: var(--color-surface); }
-.home-sheet h3, .sheet-row, .demo-checkpoint, .checkpoint-actions, .demo-removed { display: flex; align-items: center; gap: 8px; }
+.home-art { padding: var(--card-pad); height: fit-content; min-height: var(--card-h); }
+.home-sheet h3, .sheet-row { display: flex; align-items: center; gap: 8px; }
 .demo-dialog {
   margin: auto; width: min(90vw, 640px); padding: var(--wp--preset--spacing--studio-24);
   border: 1px solid var(--line); border-radius: var(--radius-card); color: var(--color-text); background: var(--color-bg);
@@ -1792,7 +1792,7 @@ body.mono .code pre { font-size: var(--wp--preset--font-size--label); line-heigh
 /* Each disclosure owns its illustration so it follows the copy when the columns stack. */
 .home-examples {
   position: relative; display: flex; flex-direction: column; justify-content: center;
-  min-height: clamp(460px, 33vw, 535px); margin-top: clamp(32px, 1.25rem + 1.4vw, 48px);
+  min-height: var(--card-h); margin-top: clamp(32px, 1.25rem + 1.4vw, 48px);
 }
 .home-examples details { width: 40%; border-top: 1px solid var(--line); }
 .home-examples details:last-child { border-bottom: 1px solid var(--line); }
@@ -1807,20 +1807,18 @@ body.mono .code pre { font-size: var(--wp--preset--font-size--label); line-heigh
 .home-examples details > p { color: var(--color-text-muted); }
 .home-examples details > p + p { padding-block: 12px 24px; color: var(--color-text); }
 .home-art, .home-examples:not(:has(details[open]))::after {
-  position: absolute; inset: 0 0 0 auto; display: grid; align-content: center; grid-template-columns: minmax(0, 1fr); width: 56%;
+  position: absolute; inset: 0 0 0 auto; margin-block: auto; width: 56%;
 }
 .home-examples:not(:has(details[open]))::after {
-  content: 'LENTE MAGAZINE'; text-align: center; color: white; font: 400 4vw/1 var(--wp--preset--font-family--geist-mono);
+  content: 'LENTE MAGAZINE'; height: var(--card-h); display: grid; place-items: center; color: white; font: 400 4vw/1 var(--wp--preset--font-family--geist-mono);
   border-radius: var(--radius-card); background: #1a2b2a url(img/lente-a.jpg) center / cover;
 }
 .shot.home-sheet {
   --u: 1px; display: block; pointer-events: auto; padding: var(--wp--preset--spacing--studio-24);
-  background: var(--a-bg); border: 1px solid var(--line); border-radius: var(--radius-app); box-shadow: var(--a-pop-shadow);
+  background: var(--a-bg);
 }
 .home-sheet h3 { font: 500 16px/24px var(--font-sans); letter-spacing: -.015em; margin-bottom: 16px; }
-.home-sheet strong { font-weight: 500; }
-.home-sheet p, .home-sheet small, .home-sheet output, .demo-removed { font-size: 13px; line-height: 18px; color: var(--a-dim); }
-.home-sheet p { margin: 4px 0 12px; }
+.home-sheet small, .home-sheet output { font-size: 13px; line-height: 18px; color: var(--a-dim); }
 .sheet-row { min-height: 52px; border-top: 1px solid var(--line); }
 .home-sheet h3 small, .sheet-row > small { margin-left: auto; text-align: right; }
 .sheet-row div small { display: block; margin-top: 2px; }
@@ -1831,31 +1829,54 @@ label.sheet-row { cursor: pointer; overflow-wrap: normal; }
 .demo-type { font-size: 32px; min-height: 80px; gap: 16px; }
 .demo-type span { font: 400 16px/1.2 var(--wp--preset--font-family--geist-mono); }
 .demo-palette { height: 64px; border-radius: 8px; background: linear-gradient(to right, #1a2b2a 25%, #87998b 25% 50%, #dbc9a9 50% 75%, #f7f4ee 75%); }
-.checkpoint-actions { flex: none; }
-.demo-history { border: 1px solid var(--line); background: var(--a-raise); border-radius: 14px; padding-inline: 16px; }
-.demo-checkpoint, .demo-removed { justify-content: space-between; padding-block: 12px; }
-.demo-checkpoint:not([hidden]) ~ .demo-checkpoint { border-top: 1px solid var(--line); }
-.demo-checkpoint small { display: block; margin-top: 2px; }
-.shot .checkpoint-actions button, .shot .demo-removed button {
-  font: 450 14px/20px var(--font-sans); color: var(--a-fg); background: var(--a-raise);
-  border: 1px solid var(--line); border-radius: 8px; padding-inline: 12px; height: 32px;
+
+/* The saved list is the raised surface, as it is in the app's checkpoint settings. */
+.shot.checkpoint-sheet {
+  --u: clamp(1px, 0.2cqw, 1.35px);
+  --row-inset: calc(16 * var(--u));
+  --action-size: calc(32 * var(--u));
+  display: block; pointer-events: auto;
 }
-.shot .checkpoint-actions button:hover, .shot .demo-removed button:hover { background: var(--a-hover); }
-.shot .checkpoint-actions .demo-remove { width: 32px; display: grid; place-items: center; padding: 0; }
-.demo-removed { padding-bottom: 0; }
+.checkpoint-sheet h3 {
+  display: flex; align-items: center; gap: calc(8 * var(--u)); font: inherit; font-weight: 500;
+  margin: 0 var(--row-inset) calc(12 * var(--u));
+}
+.demo-history { padding-inline: var(--row-inset); background: var(--a-raise); }
 .demo-history:not(:has(.demo-checkpoint:not([hidden]))) { display: none; }
-@media (max-width: 1000px) {
-  .home-art, .shot.home-sheet { padding: 16px; }
-  .demo-history { padding-inline: 12px; }
+.demo-checkpoint, .checkpoint-actions, .demo-removed { display: flex; align-items: center; gap: calc(8 * var(--u)); }
+.demo-checkpoint, .demo-removed { justify-content: space-between; padding-block: calc(16 * var(--u)); }
+.demo-checkpoint:not([hidden]) ~ .demo-checkpoint { border-top: 1px solid var(--line); }
+.demo-checkpoint small, .demo-removed {
+  font-size: calc(13 * var(--u)); line-height: calc(18 * var(--u)); color: var(--a-dim);
+}
+.demo-checkpoint small { display: block; margin-top: calc(2 * var(--u)); }
+.checkpoint-actions { flex: none; }
+.checkpoint-sheet button {
+  display: grid; place-items: center; height: var(--action-size); padding-inline: calc(12 * var(--u));
+  font-weight: 450; color: var(--a-fg); background: var(--a-raise); border: 1px solid var(--line);
+  border-radius: calc(8 * var(--u));
+}
+.checkpoint-sheet button:hover { background: var(--a-hover); }
+.checkpoint-sheet .demo-remove { width: var(--action-size); padding: 0; }
+.demo-removed { padding: calc(12 * var(--u)) var(--row-inset) 0; }
+@container (max-width: 360px) {
+  .shot.checkpoint-sheet { --row-inset: 12px; }
+  .checkpoint-sheet button:not(.demo-remove) { padding-inline: 8px; }
+}
+@container (max-width: 280px) {
+  .demo-checkpoint { flex-direction: column; align-items: start; padding-block: 10px; }
+  .checkpoint-actions { align-self: flex-end; }
+}
+@media (max-width: 1199px) {
+  .shot.home-sheet { padding: var(--wp--preset--spacing--sm); }
+  .sheet-row { min-height: 48px; }
 }
 @media (max-width: 720px) {
   .home-examples { display: block; min-height: 0; }
   .home-examples details { width: 100%; }
-  .home-art { position: static; width: 100%; padding: 12px; margin-bottom: 16px; }
+  .home-art { position: static; width: 100%; margin-bottom: var(--wp--preset--spacing--sm); }
   .home-examples:not(:has(details[open]))::after { display: none; }
 }
 @media (max-width: 460px) {
-  .demo-checkpoint { flex-direction: column; align-items: start; }
-  .checkpoint-actions { align-self: flex-end; }
   .shot.home-sheet { padding: 12px; }
 }

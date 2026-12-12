@@ -1,14 +1,12 @@
-<div class="home-art">
-<div class="shot home-sheet">
-<h3><svg class="s16" aria-hidden="true"><use href="#ai-flag"></use></svg>Checkpoints</h3>
-<strong>Saved checkpoints</strong>
-<p>Restoring rolls back changes since the checkpoint. WordPress Studio saves your current site first.</p>
+<div class="card-media home-art">
+<div class="shot checkpoint-sheet">
+<h3><svg class="s16" aria-hidden="true"><use href="#ai-flag"></use></svg>Saved checkpoints</h3>
 <div class="demo-history">
 <?php
 $examples = array(
-	array( 'earlier', 'Add more space between these lines', 'Dec 12, 2026, 2:14 PM' ),
-	array( 'single', 'Before the redesign', 'Dec 12, 2026, 1:57 PM' ),
-	array( 'draft', 'First draft', 'Dec 11, 2026, 4:20 PM' ),
+	array( 'earlier', 'New cover layout', 'Today, 2:14 PM' ),
+	array( 'single', 'Single photo cover', 'Today, 1:57 PM' ),
+	array( 'draft', 'First draft', 'Yesterday, 4:20 PM' ),
 );
 foreach ( $examples as [ $version, $title, $date ] ) :
 	?>

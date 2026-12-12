@@ -1490,7 +1490,7 @@
 
 /* Sample actions stay inside the site editing examples. */
 document.querySelectorAll('.demo-history').forEach(function (history) {
-  var sheet = history.closest('.home-sheet');
+  var sheet = history.closest('.checkpoint-sheet');
   var removed = [], notice = sheet.querySelector('.demo-removed');
   var dialog = sheet.closest('.home-art').querySelector('.demo-dialog');
   var title = dialog.querySelector('h3');
