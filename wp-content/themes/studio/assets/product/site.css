@@ -1770,3 +1770,92 @@ body.mono .code pre { font-size: var(--wp--preset--font-size--label); line-heigh
 @media (max-width: 640px) {
   .nav-links .nav-items { gap: var(--wp--preset--spacing--studio-24); }
 }
+
+/* Homepage site editing examples */
+.home-art { min-width: 0; padding: var(--media-inset); border-radius: var(--radius-card); background: var(--color-surface); }
+.home-sheet h3, .sheet-row, .demo-checkpoint, .checkpoint-actions, .demo-removed { display: flex; align-items: center; gap: 8px; }
+.demo-dialog {
+  margin: auto; width: min(90vw, 640px); padding: var(--wp--preset--spacing--studio-24);
+  border: 1px solid var(--line); border-radius: var(--radius-card); color: var(--color-text); background: var(--color-bg);
+}
+.demo-dialog::backdrop { background: rgb(0 0 0 / 50%); }
+.demo-dialog form { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.demo-dialog form button { font-size: 24px; min-width: 32px; text-align: center; }
+.demo-sample { height: auto; aspect-ratio: 1.65; border-radius: var(--radius-app); margin-block: 16px; }
+.demo-sample [data-version="single"] .lt-a { display: none; }
+.demo-sample [data-version="single"] .lt-b { grid-column: span 2; }
+.demo-sample [data-version="draft"] :is(.lt-photo, p:not(.lt-title)) { display: none; }
+.demo-sample .lt-list { font-size: 6cqw; }
+.demo-dialog > p { color: var(--color-text-muted); }
+.demo-dialog .btn-lg { margin-top: 16px; }
+.demo-dialog [hidden] { display: none; }
+/* Each disclosure owns its illustration so it follows the copy when the columns stack. */
+.home-examples {
+  position: relative; display: flex; flex-direction: column; justify-content: center;
+  min-height: clamp(460px, 33vw, 535px); margin-top: clamp(32px, 1.25rem + 1.4vw, 48px);
+}
+.home-examples details { width: 40%; border-top: 1px solid var(--line); }
+.home-examples details:last-child { border-bottom: 1px solid var(--line); }
+.home-examples summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-block: .88em;
+  cursor: pointer; list-style: none; font-size: var(--wp--preset--font-size--studio-title); letter-spacing: -.02em;
+  line-height: var(--wp--custom--studio--typography--line-height--title);
+}
+.home-examples summary::-webkit-details-marker { display: none; }
+.home-examples summary::after { content: '+'; color: var(--color-text-muted); }
+.home-examples details[open] summary::after { content: '−'; }
+.home-examples details > p { color: var(--color-text-muted); }
+.home-examples details > p + p { padding-block: 12px 24px; color: var(--color-text); }
+.home-art, .home-examples:not(:has(details[open]))::after {
+  position: absolute; inset: 0 0 0 auto; display: grid; align-content: center; grid-template-columns: minmax(0, 1fr); width: 56%;
+}
+.home-examples:not(:has(details[open]))::after {
+  content: 'LENTE MAGAZINE'; text-align: center; color: white; font: 400 4vw/1 var(--wp--preset--font-family--geist-mono);
+  border-radius: var(--radius-card); background: #1a2b2a url(img/lente-a.jpg) center / cover;
+}
+.shot.home-sheet {
+  --u: 1px; display: block; pointer-events: auto; padding: var(--wp--preset--spacing--studio-24);
+  background: var(--a-bg); border: 1px solid var(--line); border-radius: var(--radius-app); box-shadow: var(--a-pop-shadow);
+}
+.home-sheet h3 { font: 500 16px/24px var(--font-sans); letter-spacing: -.015em; margin-bottom: 16px; }
+.home-sheet strong { font-weight: 500; }
+.home-sheet p, .home-sheet small, .home-sheet output, .demo-removed { font-size: 13px; line-height: 18px; color: var(--a-dim); }
+.home-sheet p { margin: 4px 0 12px; }
+.sheet-row { min-height: 52px; border-top: 1px solid var(--line); }
+.home-sheet h3 small, .sheet-row > small { margin-left: auto; text-align: right; }
+.sheet-row div small { display: block; margin-top: 2px; }
+.sheet-row:has(div) { gap: 12px; padding-block: 14px; }
+label.sheet-row { cursor: pointer; overflow-wrap: normal; }
+.sheet-row input { flex-shrink: 0; width: 16px; height: 16px; margin: 0; accent-color: var(--app-accent); }
+.demo-transfer output { display: block; padding-top: 12px; border-top: 1px solid var(--line); }
+.demo-type { font-size: 32px; min-height: 80px; gap: 16px; }
+.demo-type span { font: 400 16px/1.2 var(--wp--preset--font-family--geist-mono); }
+.demo-palette { height: 64px; border-radius: 8px; background: linear-gradient(to right, #1a2b2a 25%, #87998b 25% 50%, #dbc9a9 50% 75%, #f7f4ee 75%); }
+.checkpoint-actions { flex: none; }
+.demo-history { border: 1px solid var(--line); background: var(--a-raise); border-radius: 14px; padding-inline: 16px; }
+.demo-checkpoint, .demo-removed { justify-content: space-between; padding-block: 12px; }
+.demo-checkpoint:not([hidden]) ~ .demo-checkpoint { border-top: 1px solid var(--line); }
+.demo-checkpoint small { display: block; margin-top: 2px; }
+.shot .checkpoint-actions button, .shot .demo-removed button {
+  font: 450 14px/20px var(--font-sans); color: var(--a-fg); background: var(--a-raise);
+  border: 1px solid var(--line); border-radius: 8px; padding-inline: 12px; height: 32px;
+}
+.shot .checkpoint-actions button:hover, .shot .demo-removed button:hover { background: var(--a-hover); }
+.shot .checkpoint-actions .demo-remove { width: 32px; display: grid; place-items: center; padding: 0; }
+.demo-removed { padding-bottom: 0; }
+.demo-history:not(:has(.demo-checkpoint:not([hidden]))) { display: none; }
+@media (max-width: 1000px) {
+  .home-art, .shot.home-sheet { padding: 16px; }
+  .demo-history { padding-inline: 12px; }
+}
+@media (max-width: 720px) {
+  .home-examples { display: block; min-height: 0; }
+  .home-examples details { width: 100%; }
+  .home-art { position: static; width: 100%; padding: 12px; margin-bottom: 16px; }
+  .home-examples:not(:has(details[open]))::after { display: none; }
+}
+@media (max-width: 460px) {
+  .demo-checkpoint { flex-direction: column; align-items: start; }
+  .checkpoint-actions { align-self: flex-end; }
+  .shot.home-sheet { padding: 12px; }
+}

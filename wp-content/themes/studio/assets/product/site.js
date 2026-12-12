@@ -1487,3 +1487,57 @@
     if (still.addEventListener) still.addEventListener('change', sync);
   });
 })();
+
+/* Sample actions stay inside the site editing examples. */
+document.querySelectorAll('.demo-history').forEach(function (history) {
+  var sheet = history.closest('.home-sheet');
+  var removed = [], notice = sheet.querySelector('.demo-removed');
+  var dialog = sheet.closest('.home-art').querySelector('.demo-dialog');
+  var title = dialog.querySelector('h3');
+  var description = dialog.querySelector('[role="status"]');
+  var restore = dialog.querySelector('.btn-lg');
+  var question = title.textContent;
+  history.querySelectorAll('[data-version]').forEach(function (button) {
+    button.addEventListener('click', function () {
+      dialog.querySelector('.lt-hero').dataset.version = button.dataset.version;
+      title.textContent = question;
+      description.textContent = 'Restoring replaces local files and the database together. This demo only changes the sample cover.';
+      restore.hidden = false;
+      dialog.showModal();
+    });
+  });
+  restore.addEventListener('click', function () {
+    title.textContent = 'Sample restored';
+    description.textContent = 'The cover is back to its earlier design. Your chat history stays intact.';
+    restore.hidden = true;
+    dialog.querySelector('form button').focus();
+  });
+
+  var undo = notice.querySelector('button');
+  history.querySelectorAll('.demo-remove').forEach(function (button) {
+    button.addEventListener('click', function () {
+      var row = button.closest('.demo-checkpoint');
+      removed.push(row);
+      row.hidden = true;
+      notice.hidden = false;
+      undo.focus({ preventScroll: true });
+    });
+  });
+  undo.addEventListener('click', function () {
+    var row = removed.pop();
+    row.hidden = false;
+    notice.hidden = !removed.length;
+    row.querySelector('.demo-remove').focus({ preventScroll: true });
+  });
+});
+
+document.querySelectorAll('.demo-transfer').forEach(function (sheet) {
+  sheet.addEventListener('change', function () {
+    var selected = sheet.querySelectorAll('input:checked');
+    var message = 'Live posts, comments, and orders stay in place.';
+    if (sheet.querySelector('[value="database"]').checked) message = 'Publishing the database replaces live content, including orders.';
+    else if (!selected.length) message = 'Select something to publish.';
+    else if (selected.length === 1 && selected[0].value === 'themes') message = 'Only theme files selected.';
+    sheet.querySelector('output').textContent = message;
+  });
+});
