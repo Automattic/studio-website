@@ -1488,6 +1488,13 @@
   });
 })();
 
+/* The named details group closes the previous example when another opens. */
+document.querySelectorAll('.home-examples details > summary').forEach(function (summary) {
+  summary.addEventListener('click', function (event) {
+    if (summary.parentElement.open) event.preventDefault();
+  });
+});
+
 /* Sample actions stay inside the site editing examples. */
 document.querySelectorAll('.connect-sheet').forEach(function (sheet) {
   var choices = sheet.querySelector('.connect-choices');
