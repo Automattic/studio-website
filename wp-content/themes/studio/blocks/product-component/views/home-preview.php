@@ -1,7 +1,11 @@
-<section class="feature">
+<section class="feature home-demo" aria-label="WordPress Studio walkthrough">
+<div class="demo-controls">
 <div aria-label="Preview" class="view-switch" role="tablist">
 <button aria-controls="view-desktop-panel" aria-selected="true" data-view="desktop" id="view-desktop" role="tab" type="button">Desktop</button>
 <button aria-controls="view-cli-panel" aria-selected="false" data-view="cli" id="view-cli" role="tab" tabindex="-1" type="button">CLI</button>
+</div>
+<button type="button" class="demo-open" aria-haspopup="dialog">Open preview <svg class="icon" aria-hidden="true"><use href="#i-external"></use></svg></button>
+<button type="button" class="demo-playback" hidden>Pause demo</button>
 </div>
 <div class="feature-media"><div aria-labelledby="view-cli" class="window window-cli" data-off="" id="view-cli-panel" inert="" role="tabpanel"><div aria-label="A terminal where an agent builds a site with WordPress Studio, in front of the site's preview." class="cli" role="img">
 <div aria-hidden="true" class="shot cli-app">
@@ -190,4 +194,10 @@
 </div>
 </div>
 </div></div>
+<dialog class="demo-dialog" aria-labelledby="demo-title">
+<form method="dialog"><h3 id="demo-title">Lente Magazine</h3><button aria-label="Close" type="submit">×</button></form>
+<div class="lt demo-sample"></div>
+<p></p>
+<button type="button" class="btn-lg solid" hidden>Restore example</button>
+</dialog>
 </section>

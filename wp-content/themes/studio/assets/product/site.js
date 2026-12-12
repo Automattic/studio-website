@@ -188,6 +188,21 @@
   sizeLabels();
 })();
 
+/* Both views follow one playback preference, including changes to reduced motion. */
+(function () {
+  var button = document.querySelector('.demo-playback');
+  if (!button || !('IntersectionObserver' in window)) return;
+  var motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  function update(paused) {
+    button.toggleAttribute('data-paused', paused);
+    button.textContent = paused ? 'Play demo' : 'Pause demo';
+  }
+  update(motion.matches);
+  button.hidden = false;
+  button.addEventListener('click', function () { update(!button.hasAttribute('data-paused')); });
+  motion.addEventListener('change', function () { update(motion.matches); });
+})();
+
 /* Hero app window. The new tab menu opens the Design System tab, the way the app does.
    Everything goes through these few functions, so a scripted walkthrough can call them later. */
 (function () {
@@ -238,7 +253,6 @@
   var publishBtn = app.querySelector('.app-publish');
   var pub = app.querySelector('.app-pub');
   var pubGo = pub.querySelector('.app-pub-go');
-  var pubTimer;
   var PUB_LABELS = { idle: 'Create preview', creating: 'Creating preview', done: 'Update\u2026' };
   var expires = new Date(Date.now() + 30 * 864e5);
   pub.querySelector('[data-pub-date]').textContent = expires.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
@@ -268,8 +282,7 @@
     if (pub.dataset.state !== 'idle') return;
     setPublish(true);
     setPublishState('creating');
-    clearTimeout(pubTimer);
-    pubTimer = setTimeout(function () { setPublishState('done'); }, 2200);
+    later(function () { setPublishState('done'); }, 2200);
   }
   publishBtn.addEventListener('click', function () { setPublish(!pub.hasAttribute('data-open')); });
   pubGo.addEventListener('click', createPreview);
@@ -801,7 +814,7 @@
     app.querySelector('.app-ds').style.color = '';
     discard();
     setMenu(false);
-    clearTimeout(pubTimer); setPublishState('idle'); setPublish(false);
+    setPublishState('idle'); setPublish(false);
     openTab('site');
     app.querySelector('[data-app-tab="ds"]').hidden = true;
   }
@@ -822,13 +835,12 @@
   }
   /* Pause holds the script at its next step. Anything already moving on screen finishes first. */
   function setPaused(on) { paused = on; }
-  /* Kept for when a play and pause control comes back: held stops the script at its next step, and byHand plays it even when motion is turned down. */
-  var byHand = false, held = false;
+  var panel = app.closest('[role="tabpanel"]');
+  var playback = document.querySelector('.demo-playback');
   function stopPlay() {
     playRun++;
     playing = false;
     paused = false;
-    held = false;
     hover(null);
     app.removeAttribute('data-playing');
     app.removeAttribute('data-rewind');
@@ -997,17 +1009,15 @@
     })().catch(function (err) { if (!err || err.message !== 'stopped') throw err; });
   }
 
-  /* It starts by itself once the window is on screen and holds while it is out of sight or the tab is hidden.
-     It never runs for people who ask for less motion, or where the preview column is not shown. */
-  var still = window.matchMedia('(prefers-reduced-motion: reduce)');
   var inView = false;
   function autoplay() {
-    var shown = !!canvas.offsetParent;
-    if (playing && (!shown || (still.matches && !byHand))) { stopPlay(); reset(); return; }
-    var watching = inView && !document.hidden;
-    if (playing) setPaused(!watching || held);
-    else if (watching && shown && (!still.matches || byHand)) play();
+    var watching = inView && !document.hidden && !panel.hasAttribute('data-off');
+    var pausedByUser = playback.hasAttribute('data-paused');
+    if (playing) setPaused(!watching || pausedByUser);
+    else if (watching && !pausedByUser && canvas.offsetParent) play();
   }
+  new MutationObserver(autoplay).observe(panel, { attributes: true, attributeFilter: ['data-off'] });
+  new MutationObserver(autoplay).observe(playback, { attributes: true, attributeFilter: ['data-paused'] });
   /* The page centres the window, which can leave it a fraction of a pixel off the screen's grid.
      Every 1px line and icon inside then turns soft. Nudge it onto whole screen pixels. */
   /* Both views live in the media box, so the box is what gets nudged. That keeps the Desktop and CLI windows in exactly the same place. */
@@ -1034,7 +1044,6 @@
   }
   document.addEventListener('visibilitychange', autoplay);
   window.addEventListener('resize', function () { snap(); autoplay(); });
-  if (still.addEventListener) still.addEventListener('change', autoplay);
 
   app.studio = {
     setMenu: setMenu, openTab: function (name) { openTab(name); },
@@ -1044,6 +1053,70 @@
     play: play, stopPlay: stopPlay, setPaused: setPaused, reset: reset, ask: ask, prompts: PROMPTS, demo: DEMO
   };
 })();
+
+/* Preview and restore use a copy of the cover, independent of the running walkthrough. */
+(function () {
+  var demo = document.querySelector('.home-demo');
+  if (!demo) return;
+  var open = demo.querySelector('.demo-open');
+  var original = demo.querySelector('.app .lt-hero').cloneNode(true);
+  var dialog = demo.querySelector('dialog');
+  var title = dialog.querySelector('h3');
+  var description = dialog.querySelector('p');
+  var restore = dialog.querySelector('.btn-lg');
+  function sample(version) {
+    var cover = (version ? original : demo.querySelector('.app .lt-hero')).cloneNode(true);
+    if (version) cover.dataset.version = version;
+    dialog.querySelector('.demo-sample').replaceChildren(cover);
+    title.textContent = version ? 'Restore this checkpoint?' : 'Lente Magazine';
+    description.textContent = version
+      ? 'Restoring replaces local files and the database together. This demo only changes the sample cover.'
+      : 'This is the cover a reviewer would see. A real preview is a temporary copy hosted on WordPress.com.';
+    restore.hidden = !version;
+    dialog.showModal();
+  }
+  open.addEventListener('click', function () { sample(); });
+  restore.addEventListener('click', function () {
+    title.textContent = 'Sample restored';
+    description.textContent = 'The cover is back to its earlier design. Your chat history stays intact.';
+    restore.hidden = true;
+    dialog.querySelector('form button').focus();
+  });
+  document.querySelectorAll('.demo-checkpoint [data-version]').forEach(function (button) {
+    button.addEventListener('click', function () { sample(button.dataset.version); });
+  });
+})();
+
+document.querySelectorAll('.demo-history').forEach(function (history) {
+  var removed = [], notice = history.nextElementSibling;
+  var undo = notice.querySelector('button');
+  history.querySelectorAll('.demo-remove').forEach(function (button) {
+    button.addEventListener('click', function () {
+      var row = button.closest('.demo-checkpoint');
+      removed.push(row);
+      row.hidden = true;
+      notice.hidden = false;
+      undo.focus({ preventScroll: true });
+    });
+  });
+  undo.addEventListener('click', function () {
+    var row = removed.pop();
+    row.hidden = false;
+    notice.hidden = !removed.length;
+    row.querySelector('.demo-remove').focus({ preventScroll: true });
+  });
+});
+
+document.querySelectorAll('.demo-transfer').forEach(function (sheet) {
+  sheet.addEventListener('change', function () {
+    var selected = sheet.querySelectorAll('input:checked');
+    var message = 'Live posts, comments, and orders stay in place.';
+    if (sheet.querySelector('[value="database"]').checked) message = 'Publishing the database replaces live content, including orders.';
+    else if (!selected.length) message = 'Select something to publish.';
+    else if (selected.length === 1 && selected[0].value === 'themes') message = 'Only theme files selected.';
+    sheet.querySelector('output').textContent = message;
+  });
+});
 
 /* The Working card. It plays one running chat, a request at a time, like the exchanges in the hero window.
    The person's message lands and pushes the last exchange up and out of the card. The steps list out one at a time
@@ -1198,8 +1271,7 @@
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
 })();
 
-/* The switches above the hero frames: Desktop and CLI on Home, CLI and Agent plugins on Agents.
-   Each switch only moves its own pair of pictures. Both pictures share one spot, so the page does not move when it changes. */
+/* Keyboard and pointer controls for the demo tabs on Home and Agents. */
 (function () {
   var lists = Array.prototype.slice.call(document.querySelectorAll('.view-switch'));
 
@@ -1228,18 +1300,14 @@
         if (on) { panel.removeAttribute('data-off'); panel.inert = false; }
         else { panel.setAttribute('data-off', ''); panel.inert = true; }
       });
-      /* On Home the hero's first button follows the switch: the download for Desktop, the install command for CLI. */
-      var view = tab.dataset.view;
-      if (view !== 'desktop' && view !== 'cli') return;
-      Array.prototype.forEach.call(document.querySelectorAll('[data-view-cta]'), function (el) { el.hidden = el.dataset.viewCta !== view; });
     }
     tabs.forEach(function (t, i) {
       t.addEventListener('click', function () { show(t); });
       t.addEventListener('keydown', function (e) {
         var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
-        if (!d) return;
+        if (!d && e.key !== 'Home' && e.key !== 'End') return;
         e.preventDefault();
-        var next = tabs[(i + d + tabs.length) % tabs.length];
+        var next = e.key === 'Home' ? tabs[0] : e.key === 'End' ? tabs[tabs.length - 1] : tabs[(i + d + tabs.length) % tabs.length];
         show(next);
         next.focus();
       });
@@ -1292,7 +1360,7 @@
   var body = document.querySelector('[data-cli-term]'), edit = document.querySelector('[data-cli-edit]'), panel = document.getElementById('view-cli-panel');
   if (!body || !edit || !panel || !('IntersectionObserver' in window)) return;
   var term = body.parentNode, view = body.closest('.cli');
-  var still = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var playback = document.querySelector('.demo-playback');
   var finished = body.innerHTML, banner = body.querySelector('.t-banner').outerHTML, run = 0, playing = false, inView = false;
   var typed = edit.querySelector('.t-edit-line span');
   var PAGE = 'templates/front-page.html', HOST = 'amber-morning-field.wpcomstaging.com';
@@ -1334,7 +1402,7 @@
       setTimeout(function check() { if (id !== run) reject(new Error('stopped')); else if (held) setTimeout(check, 120); else resolve(); }, ms);
     });
   }
-  var held = false, byHand = false;
+  var held = false;
   // The terminal never cuts a line or the banner in half at its top edge. When the session outgrows the window,
   // whole blocks leave from the top, oldest first, until what is left fits.
   function pin() {
@@ -1398,7 +1466,8 @@
     }
   }
   function sync() {
-    var want = inView && !document.hidden && (!still.matches || byHand) && !panel.hasAttribute('data-off');
+    held = playback.hasAttribute('data-paused');
+    var want = inView && !document.hidden && (playing || !held) && !panel.hasAttribute('data-off');
     if (want === playing) return;
     playing = want;
     if (!want) held = false;
@@ -1417,7 +1486,7 @@
   new IntersectionObserver(function (entries) { inView = entries[entries.length - 1].isIntersecting; sync(); }, { threshold: 0.3 }).observe(panel);
   new MutationObserver(sync).observe(panel, { attributes: true, attributeFilter: ['data-off'] });
   document.addEventListener('visibilitychange', sync);
-  if (still.addEventListener) still.addEventListener('change', sync);
+  new MutationObserver(sync).observe(playback, { attributes: true, attributeFilter: ['data-paused'] });
 })();
 
 /* The /agents terminal cards. Each one plays its session while it is on screen: the request is typed, every tool call
