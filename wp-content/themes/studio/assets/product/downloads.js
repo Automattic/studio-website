@@ -45,15 +45,10 @@
 		// The Linux package requires Debian or Ubuntu, which the OS hint cannot identify.
 		const canDownloadFromHero = ( isArm || isX86 ) && ( os === 'mac' || ( os === 'windows' && bitness === '64' ) );
 		for ( const link of document.querySelectorAll( '[data-dl="auto"], [data-dl="hero"]' ) ) {
-			if ( link.dataset.dl === 'hero' ) {
-				if ( ! canDownloadFromHero ) continue;
-				// Use the native attachment link so the download starts on the homepage.
-				link.parentElement.querySelector( '.hero-download-options' ).hidden = false;
-			} else if ( chooseMac ) {
-				delete link.dataset.build;
-			} else {
-				link.dataset.build = build;
-			}
+			const isHero = link.dataset.dl === 'hero';
+			if ( isHero && ! canDownloadFromHero ) continue;
+			// The hero uses the native attachment link and stays on the homepage.
+			if ( ! isHero && ! chooseMac ) link.dataset.build = build;
 			link.href = chooseMac ? downloads + '#installers' : studioInstallers[ build ];
 			link.querySelector( '[data-download-label]' ).textContent = 'Download for ' + detected.name;
 			const icon = link.querySelector( 'img.os' );
