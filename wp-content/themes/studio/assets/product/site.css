@@ -352,7 +352,7 @@ body.mono .lede { max-width: 520px; font-size: var(--wp--preset--font-size--stud
 /* The picture is the card. The text sits under it, on the page.
    Every card is the same height. Most are upright, 372 by 452, and a wide one is 696 by 452. */
 /* One inset for the cards whose visual sits in from the edge: the working chat, the publish list and the WordPress admin. */
-.cards { --card-h: clamp(360px, 34.5vw, 500px); --card-pad: var(--media-inset); }
+.cards, .home-examples { --card-h: clamp(360px, 34.5vw, 500px); --card-pad: var(--media-inset); }
 .card { flex: 0 0 auto; width: calc(var(--card-h) * 0.823); min-width: 0; display: flex; flex-direction: column; scroll-snap-align: start; }
 .card.wide { width: min(calc(var(--card-h) * 1.54), 86vw); }
 .card.wide p { max-width: 30em; }
@@ -1371,7 +1371,7 @@ section.closing { border-radius: var(--radius-card); overflow: hidden; color: va
 /* The pressed tool is a quiet grey, the app's hover fill for raised surfaces, with the icon in the plain text colour. No accent. */
 .shot-point .pt-tools button[aria-pressed="true"] { background: var(--a-tab); }
 .shot-point .pt-tools button[aria-pressed="true"] svg { color: var(--a-fg); }
-.ai-bar, .shot-pub .app-pub-menu, .shot-point .app-note, .shot-point .pt-tools { border: 0; outline: 0; box-shadow: inset 0 0 0 1px var(--line); }
+.ai-bar, .shot-pub .app-pub-menu, .shot-point .app-note, .shot-point .pt-tools, .publish-list, .connect-actions, .connect-preview, .design-file, .checkpoint-auto, .demo-history { border: 0; outline: 0; box-shadow: inset 0 0 0 1px var(--line); }
 /* The hero demo plays without a visible pointer. It is still there and still moves, so every step lands where it did. Delete this rule to show it again. */
 .app .app-cursor { visibility: hidden; }
 .pt-draw { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
@@ -1518,7 +1518,7 @@ section.closing { border-radius: var(--radius-card); overflow: hidden; color: va
 #view-desktop-panel > .app, .cli .cli-app, .cli-term { border: 0; border-radius: var(--radius-app); }
 #view-desktop-panel > .app::after, .cli .cli-app::after, .cli-term::after { content: ""; position: absolute; inset: 0; z-index: 20; border: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--line); pointer-events: none; }
 /* The list's corner is the window corner, and its rows sit concentric inside it: the list corner less the list's padding. */
-.shot-pub .app-pub-menu { border-radius: var(--radius-app); }
+.shot-pub .app-pub-menu, .publish-list, .connect-actions, .connect-preview, .checkpoint-auto, .demo-history { border-radius: var(--radius-app); }
 .shot-pub .app-pub-menu .opt { border-radius: max(4px, calc(var(--radius-app) - calc(6 * var(--u)))); }
 
 /* The /agents hero. The same frame as the CLI view on the home page: the site's browser on the right, and in front of it,
@@ -1736,8 +1736,8 @@ body.studio-product { padding: 0; }
 .nav-items { display: flex; gap: inherit; align-items: center; }
 .nav-links .nav-items { gap: var(--wp--preset--spacing--md); }
 .hero .display em { font-style: normal; color: var(--color-text-muted); }
-.faq-list summary::after { content: ''; width: 9px; height: 9px; flex-shrink: 0; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); margin-inline: 6px; }
-.faq-list details[open] summary::after { transform: rotate(225deg); }
+:is(.faq-list, .home-examples) summary::after { content: ''; width: 9px; height: 9px; flex-shrink: 0; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); margin-inline: 6px; }
+:is(.faq-list, .home-examples) details[open] summary::after { transform: rotate(225deg); }
 .faq-list summary { list-style: none; }
 .studio-product .command-table { margin: 0; }
 .command-table table, .command-table tbody { display: block; width: 100%; border: 0; }
@@ -1769,4 +1769,218 @@ body.mono .code pre { font-size: var(--wp--preset--font-size--label); line-heigh
 .studio-product .screen-reader-shortcut:focus { clip-path: none; z-index: 10; padding: 8px 16px; background: var(--color-bg); color: var(--color-text); }
 @media (max-width: 640px) {
   .nav-links .nav-items { gap: var(--wp--preset--spacing--studio-24); }
+}
+
+/* Homepage site editing examples */
+.home-art { padding: var(--card-pad); height: fit-content; min-height: var(--card-h); }
+.demo-dialog {
+  margin: auto; width: min(90vw, 640px); padding: var(--wp--preset--spacing--studio-24);
+  border: 1px solid var(--line); border-radius: var(--radius-card); color: var(--color-text); background: var(--color-bg);
+}
+.demo-dialog::backdrop { background: rgb(0 0 0 / 50%); }
+.demo-dialog form { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.demo-dialog form button { font-size: 24px; min-width: 32px; text-align: center; }
+.demo-sample { height: auto; aspect-ratio: 1.65; border-radius: var(--radius-app); margin-block: 16px; }
+.demo-sample [data-version="single"] .lt-a { display: none; }
+.demo-sample [data-version="single"] .lt-b { grid-column: span 2; }
+.demo-sample .lt-list { font-size: 6cqw; }
+.demo-dialog > p { color: var(--color-text-muted); }
+.demo-dialog .btn-lg { margin-top: 16px; }
+.demo-dialog [hidden] { display: none; }
+/* Each disclosure owns its illustration so it follows the copy when the columns stack. */
+.home-examples {
+  position: relative; display: flex; flex-direction: column; justify-content: center;
+  min-height: var(--card-h); margin-top: clamp(32px, 1.25rem + 1.4vw, 48px);
+}
+.home-examples details { width: 40%; }
+.home-examples details + details { border-top: 1px solid var(--line); }
+.home-examples summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-block: .88em;
+  cursor: pointer; list-style: none; font-size: var(--wp--preset--font-size--studio-title); letter-spacing: -.02em;
+  line-height: var(--wp--custom--studio--typography--line-height--title);
+}
+.home-examples summary::-webkit-details-marker { display: none; }
+.home-examples details > p { color: var(--color-text-muted); }
+.home-examples details > p + p { padding-block: 12px 24px; color: var(--color-text); }
+.home-art, .home-examples:not(:has(details[open]))::after {
+  position: absolute; inset: 0 0 0 auto; margin-block: auto; width: 56%;
+}
+.home-examples:not(:has(details[open]))::after {
+  content: 'LENTE MAGAZINE'; height: var(--card-h); display: grid; place-items: center; color: white; font: 400 4vw/1 var(--wp--preset--font-family--geist-mono);
+  border-radius: var(--radius-card); background: #1a2b2a url(img/lente-a.jpg) center / cover;
+}
+.home-art > .shot {
+  --u: clamp(1px, 0.2cqw, 1.35px);
+  --row-inset: calc(16 * var(--u));
+  --action-size: calc(32 * var(--u));
+  display: block; pointer-events: auto;
+}
+#choose-where-to-work, #design-system, #publish-just-the-theme { scroll-margin-top: clamp(140px, 24vh, 260px); }
+.connect-site, .connect-site > span, .connect-actions button, .connect-bar {
+  display: flex; align-items: center; gap: calc(10 * var(--u));
+}
+.connect-site { margin: 0 var(--row-inset) var(--row-inset); }
+.connect-site img { width: calc(64 * var(--u)); height: calc(40 * var(--u)); border-radius: calc(6 * var(--u)); }
+.connect-site h3 { margin: 0; font: inherit; font-weight: 500; letter-spacing: normal; }
+.connect-site > span { margin-left: auto; gap: calc(5 * var(--u)); color: var(--a-dim); }
+.connect-sheet svg { stroke-width: 2; }
+.connect-sheet .connect-cloud { stroke-width: calc(1.33 * var(--u)); }
+.connect-actions, .connect-preview { background: var(--a-raise); padding: calc(6 * var(--u)); }
+.connect-actions button {
+  width: 100%; font-weight: 450; padding: calc(14 * var(--u)) calc(var(--row-inset) - 6 * var(--u));
+  border-radius: max(4px, calc(var(--radius-app) - 6 * var(--u)));
+}
+.connect-actions button span { flex: 1; }
+.connect-sheet small { display: block; font-weight: 400; color: var(--a-dim); margin-top: calc(2 * var(--u)); }
+.connect-actions button:is(:hover, :focus-visible), .connect-bar button:is(:hover, :focus-visible) { background: var(--a-hover); }
+.connect-bar { padding: calc(2 * var(--u)) calc(10 * var(--u)) calc(8 * var(--u)) calc(2 * var(--u)); }
+.connect-bar button { display: grid; place-items: center; width: var(--action-size); height: var(--action-size); border-radius: calc(8 * var(--u)); }
+.connect-bar strong { margin-left: auto; font-weight: 500; }
+.connect-preview .lt { height: calc(142 * var(--u)); border-radius: max(4px, calc(var(--radius-app) - 6 * var(--u))); }
+.connect-preview .lt-list { font-size: calc(20 * var(--u)); }
+.connect-preview p[role="status"] { padding: calc(10 * var(--u)) calc(8 * var(--u)) calc(4 * var(--u)); color: var(--a-dim); }
+
+.design-sheet {
+  --tab-height: max(36px, var(--action-size));
+  --panel-height: calc(232 * var(--u));
+  position: relative; height: calc(var(--tab-height) + 12 * var(--u) + var(--panel-height));
+}
+.design-sheet .view-switch { position: absolute; inset: 0 0 auto; margin: 0; }
+.design-sheet .view-switch button {
+  display: flex; align-items: center; gap: calc(5 * var(--u)); color: var(--a-dim);
+  font: inherit; height: var(--tab-height); padding-inline: var(--row-inset);
+}
+.design-sheet .view-switch button:hover { color: var(--a-fg); }
+.design-sheet .view-switch button[aria-selected="true"] { color: var(--a-fg); background: var(--a-raise); }
+.design-sheet .view-switch svg { stroke-width: 2; color: inherit; }
+.design-sheet [data-off] { visibility: hidden; }
+.design-board, .design-file {
+  --board-pad: calc(20 * var(--u));
+  position: absolute; inset: auto 0 0; height: var(--panel-height); padding: var(--board-pad); margin: 0;
+  font: 400 calc(13 * var(--u))/1.3 var(--wp--preset--font-family--geist-mono);
+  border-radius: var(--radius-app);
+}
+.design-board {
+  display: grid; grid-template-columns: 2fr 3fr; gap: var(--board-pad);
+  background: #0C0C0C; color: #FFFFFF;
+}
+.design-type, .design-color { display: flex; flex-direction: column; }
+.design-type { color: #8C8C8C; }
+.design-board .app-ds-label { color: #8C8C8C; font-weight: 500; }
+.design-specimen { flex: 1; display: flex; align-items: center; font-size: min(24cqw, calc(120 * var(--u))); line-height: 1; color: #FFFFFF; }
+.design-swatches {
+  display: grid; grid-template-columns: 1.15fr 1fr; grid-template-rows: repeat(3, 1fr);
+  gap: calc(4 * var(--u)); flex: 1; margin-top: calc(12 * var(--u)); line-height: 1.25;
+}
+.design-swatches > div { display: flex; flex-direction: column; justify-content: end; padding: calc(8 * var(--u)) calc(10 * var(--u)); }
+.design-swatches .primary { grid-row: span 2; }
+.design-swatches .background { box-shadow: inset 0 0 0 1px #FFFFFF33; }
+.design-swatches .primary, .design-swatches .text { color: #0C0C0C; }
+.design-swatches .surface { grid-column: span 2; }
+.design-file { background: var(--a-raise); color: var(--a-fg); line-height: calc(19 * var(--u)); user-select: text; -webkit-user-select: text; }
+.design-file span { color: var(--a-link); }
+.design-file i {
+  display: inline-block; width: .85em; height: .85em; margin-left: .65em; vertical-align: -.05em;
+  box-shadow: inset 0 0 0 1px var(--line); border-radius: .2em;
+}
+@container (max-width: 420px) {
+  .design-sheet { --panel-height: 256px; }
+  .design-board, .design-file { --board-pad: 16px; }
+  .design-file { line-height: 22px; }
+  .design-board { grid-template-columns: 1fr; grid-template-rows: 1fr auto; gap: 16px; }
+  .design-type { display: grid; grid-template-columns: auto 1fr; align-content: center; gap: 4px 20px; }
+  .design-specimen { grid-area: 1 / 1 / 3 / 2; font-size: 72px; }
+  .design-type .app-ds-label { align-self: end; }
+  .design-swatches { font-size: 12px; grid-template-columns: 1fr 1fr; grid-template-rows: auto auto; gap: 3px; margin-top: 6px; }
+  .design-swatches .primary, .design-swatches .surface { grid-area: auto; }
+  .design-swatches > div { padding: 7px 8px; }
+}
+
+.demo-transfer h3, .checkpoint-sheet h3 {
+  display: flex; align-items: center; gap: calc(8 * var(--u)); font: inherit; font-weight: 500;
+  margin: 0 var(--row-inset) calc(12 * var(--u));
+}
+.demo-transfer h3 svg, .checkpoint-sheet h3 svg { stroke-width: 2; }
+.checkpoint-auto, .demo-history { padding-inline: var(--row-inset); background: var(--a-raise); }
+.checkpoint-auto { margin-bottom: calc(12 * var(--u)); cursor: pointer; }
+.checkpoint-auto input {
+  appearance: none; flex: none; cursor: pointer; margin: 0; padding: calc(3 * var(--u)); border: 0;
+  width: calc(36 * var(--u)); height: calc(22 * var(--u)); border-radius: var(--wp--custom--rounded--pill);
+  background: var(--a-mute);
+}
+.checkpoint-auto input::before {
+  content: ""; display: block; width: calc(16 * var(--u)); height: 100%;
+  background: white; border-radius: 50%; box-shadow: var(--a-pop-shadow);
+}
+.checkpoint-auto input:checked { background: var(--app-accent); }
+.checkpoint-auto input:checked::before { margin-inline-start: auto; }
+.checkpoint-auto input:focus-visible { outline: 2px solid var(--app-accent); outline-offset: 2px; }
+@media (forced-colors: active) {
+  .checkpoint-auto input { appearance: auto; padding: 0; }
+  .checkpoint-auto input::before { display: none; }
+}
+.demo-history:not(:has(.demo-checkpoint:not([hidden]))) { display: none; }
+.checkpoint-auto, .demo-checkpoint, .checkpoint-actions, .demo-removed { display: flex; align-items: center; gap: calc(8 * var(--u)); }
+.checkpoint-auto, .demo-checkpoint, .demo-removed { justify-content: space-between; padding-block: calc(16 * var(--u)); }
+.demo-checkpoint:not([hidden]) ~ .demo-checkpoint { border-top: 1px solid var(--line); }
+.demo-transfer small, .publish-list output, .checkpoint-sheet small, .demo-removed {
+  font-size: calc(13 * var(--u)); line-height: calc(18 * var(--u)); color: var(--a-dim);
+}
+.publish-list small, .checkpoint-sheet small { display: block; margin-top: calc(2 * var(--u)); }
+.checkpoint-actions { flex: none; }
+.checkpoint-sheet button {
+  display: grid; place-items: center; height: var(--action-size); padding-inline: calc(12 * var(--u));
+  font-weight: 450; color: var(--a-fg); background: var(--a-raise); border: 1px solid var(--line);
+  border-radius: calc(8 * var(--u));
+}
+.checkpoint-sheet button:hover { background: var(--a-hover); }
+.checkpoint-sheet .demo-remove { width: var(--action-size); padding: 0; }
+.demo-removed { padding: calc(12 * var(--u)) var(--row-inset) 0; }
+
+.demo-transfer h3 small { margin-left: auto; font-weight: 400; }
+.publish-list { padding: calc(6 * var(--u)); background: var(--a-raise); }
+.publish-list label {
+  display: grid; grid-template-columns: calc(16 * var(--u)) 1fr; align-items: center;
+  gap: 0 calc(10 * var(--u)); min-height: calc(40 * var(--u)); padding: calc(8 * var(--u)) calc(var(--row-inset) - 6 * var(--u));
+  border-radius: max(4px, calc(var(--radius-app) - 6 * var(--u))); cursor: pointer;
+}
+.publish-list label:hover { background: var(--a-hover); }
+.publish-list input, .publish-list svg { grid-area: 1 / 1; justify-self: center; }
+.publish-list input {
+  appearance: none; margin: 0; cursor: pointer; width: calc(16 * var(--u)); height: calc(16 * var(--u));
+  border: 1px solid var(--a-mute); border-radius: calc(4 * var(--u));
+}
+.publish-list input:checked { border-color: var(--app-accent); background: var(--app-accent); }
+.publish-list input:focus-visible { outline: 2px solid var(--app-accent); outline-offset: 2px; }
+.publish-list svg.s14 { pointer-events: none; stroke-width: 2.4; color: white; }
+.publish-list input:not(:checked) + svg { visibility: hidden; }
+.publish-list output {
+  display: block; margin: calc(6 * var(--u)) calc(var(--row-inset) - 6 * var(--u)) 0;
+  border-top: 1px solid var(--line); padding-block: calc(12 * var(--u)) calc(6 * var(--u));
+}
+.publish-list:has([value="database"]:checked) output { color: var(--a-fg); }
+@container (max-width: 310px) {
+  .publish-list output { min-height: calc(3lh + 1px); text-wrap: balance; }
+}
+@media (forced-colors: active) {
+  .publish-list input { appearance: auto; }
+  .publish-list svg { display: none; }
+}
+
+@container (max-width: 360px) {
+  .home-art > .shot { --row-inset: 12px; }
+  .connect-site img { width: 44px; height: 36px; object-fit: cover; }
+  .connect-sheet small { font-size: 13px; line-height: 18px; }
+  .checkpoint-sheet button:not(.demo-remove) { padding-inline: 8px; }
+}
+@container (max-width: 300px) {
+  .design-sheet .view-switch button { padding-inline: 6px; }
+  .demo-checkpoint, .checkpoint-auto { padding-block: 12px; }
+}
+@media (max-width: 720px) {
+  .home-examples { display: block; min-height: 0; }
+  .home-art > .shot { --u: clamp(1px, 0.2cqw, 1.16px); }
+  .home-examples details { width: 100%; }
+  .home-art { position: static; width: 100%; margin-bottom: var(--wp--preset--spacing--sm); }
+  .home-examples:not(:has(details[open]))::after { display: none; }
 }

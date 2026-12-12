@@ -1487,3 +1487,81 @@
     if (still.addEventListener) still.addEventListener('change', sync);
   });
 })();
+
+/* Sample actions stay inside the site editing examples. */
+document.querySelectorAll('.connect-sheet').forEach(function (sheet) {
+  var choices = sheet.querySelector('.connect-choices');
+  var preview = sheet.querySelector('.connect-preview');
+  var back = preview.querySelector('button');
+  var selected;
+  choices.querySelectorAll('button').forEach(function (button) {
+    button.addEventListener('click', function () {
+      selected = button;
+      preview.querySelector('.connect-bar span').textContent = button.dataset.address;
+      preview.querySelector('strong').textContent = button.dataset.mode;
+      choices.hidden = true;
+      preview.hidden = false;
+      back.focus({ preventScroll: true });
+      preview.querySelector('[role="status"]').textContent = button.dataset.note;
+    });
+  });
+  back.addEventListener('click', function () {
+    preview.hidden = true;
+    choices.hidden = false;
+    selected.focus({ preventScroll: true });
+  });
+});
+
+document.querySelectorAll('.demo-history').forEach(function (history) {
+  var sheet = history.closest('.checkpoint-sheet');
+  var removed = [], notice = sheet.querySelector('.demo-removed');
+  var dialog = sheet.closest('.home-art').querySelector('.demo-dialog');
+  var title = dialog.querySelector('h3');
+  var description = dialog.querySelector('[role="status"]');
+  var restore = dialog.querySelector('.btn-lg');
+  var question = title.textContent;
+  history.querySelectorAll('[data-version]').forEach(function (button) {
+    button.addEventListener('click', function () {
+      dialog.querySelector('.lt-hero').dataset.version = button.dataset.version;
+      title.textContent = question;
+      description.textContent = 'Restoring replaces local files and the database together. This demo only changes the sample cover.';
+      restore.hidden = false;
+      dialog.showModal();
+    });
+  });
+  restore.addEventListener('click', function () {
+    title.textContent = 'Sample restored';
+    description.textContent = 'The cover is back to its earlier design. Your chat history stays intact.';
+    restore.hidden = true;
+    dialog.querySelector('form button').focus();
+  });
+
+  var undo = notice.querySelector('button');
+  history.querySelectorAll('.demo-remove').forEach(function (button) {
+    button.addEventListener('click', function () {
+      var row = button.closest('.demo-checkpoint');
+      removed.push(row);
+      row.hidden = true;
+      notice.hidden = false;
+      undo.focus({ preventScroll: true });
+    });
+  });
+  undo.addEventListener('click', function () {
+    var row = removed.pop();
+    row.hidden = false;
+    notice.hidden = !removed.length;
+    row.querySelector('.demo-remove').focus({ preventScroll: true });
+  });
+});
+
+document.querySelectorAll('.demo-transfer').forEach(function (sheet) {
+  var note = sheet.querySelector('output');
+  var filesOnly = note.textContent;
+  sheet.addEventListener('change', function () {
+    if (sheet.querySelector('[value="database"]').checked) {
+      note.textContent = 'Replaces live posts, comments, and orders.';
+    } else {
+      note.textContent = sheet.querySelector('input:checked') ? filesOnly : 'Select something to publish.';
+    }
+  });
+});
