@@ -143,6 +143,8 @@ body.mono .closing, body.mono .footer { --font-sans: var(--wp--preset--font-fami
 }
 .display span { display: block; }
 .ctas { display: flex; flex-wrap: wrap; align-items: center; gap: var(--wp--preset--spacing--xs); }
+.hero-download { display: flex; align-items: center; gap: var(--wp--preset--spacing--sm); }
+.hero-download-options { font-size: var(--wp--preset--font-size--studio-small); line-height: 36px; text-decoration: underline; }
 
 .pill {
   display: flex; align-items: center; gap: 10px;
@@ -685,6 +687,8 @@ section.closing { border-radius: var(--radius-card); overflow: hidden; color: va
   .hero .meta-row { display: none; }
   /* On a phone the hero and closing buttons stack at full width, so they line up. The copy icon goes, and a tick shows once the prompt is copied. */
   .hero .ctas, .closing .ctas { flex-direction: column; align-items: stretch; align-self: stretch; }
+  .hero-download { flex-direction: column; align-items: stretch; gap: 0; text-align: center; }
+  .hero-download > .btn-lg { justify-content: center; }
   /* Stacked full width on a phone. Their height comes from the 44px touch size below. */
   .ctas > .btn-lg, .ctas > .pill { justify-content: center; }
   /* The buttons come before the pitch on the home page. */
