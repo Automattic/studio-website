@@ -1371,7 +1371,7 @@ section.closing { border-radius: var(--radius-card); overflow: hidden; color: va
 /* The pressed tool is a quiet grey, the app's hover fill for raised surfaces, with the icon in the plain text colour. No accent. */
 .shot-point .pt-tools button[aria-pressed="true"] { background: var(--a-tab); }
 .shot-point .pt-tools button[aria-pressed="true"] svg { color: var(--a-fg); }
-.ai-bar, .shot-pub .app-pub-menu, .shot-point .app-note, .shot-point .pt-tools, .shot.home-sheet, .connect-actions, .connect-preview, .checkpoint-auto, .demo-history { border: 0; outline: 0; box-shadow: inset 0 0 0 1px var(--line); }
+.ai-bar, .shot-pub .app-pub-menu, .shot-point .app-note, .shot-point .pt-tools, .shot.home-sheet, .connect-actions, .connect-preview, .design-file, .checkpoint-auto, .demo-history { border: 0; outline: 0; box-shadow: inset 0 0 0 1px var(--line); }
 /* The hero demo plays without a visible pointer. It is still there and still moves, so every step lands where it did. Delete this rule to show it again. */
 .app .app-cursor { visibility: hidden; }
 .pt-draw { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
@@ -1823,17 +1823,14 @@ body.mono .code pre { font-size: var(--wp--preset--font-size--label); line-heigh
 label.sheet-row { cursor: pointer; overflow-wrap: normal; }
 .sheet-row input { flex-shrink: 0; width: 16px; height: 16px; margin: 0; accent-color: var(--app-accent); }
 .demo-transfer output { display: block; padding-top: 12px; border-top: 1px solid var(--line); }
-.demo-type { font-size: 32px; min-height: 80px; gap: 16px; }
-.demo-type span { font: 400 16px/1.2 var(--wp--preset--font-family--geist-mono); }
-.demo-palette { height: 64px; border-radius: 8px; background: linear-gradient(to right, #1a2b2a 25%, #87998b 25% 50%, #dbc9a9 50% 75%, #f7f4ee 75%); }
 
-.shot.connect-sheet, .shot.checkpoint-sheet {
+.shot.connect-sheet, .shot.design-sheet, .shot.checkpoint-sheet {
   --u: clamp(1px, 0.2cqw, 1.35px);
   --row-inset: calc(16 * var(--u));
   --action-size: calc(32 * var(--u));
   display: block; pointer-events: auto;
 }
-#choose-where-to-work { scroll-margin-top: clamp(140px, 24vh, 260px); }
+#choose-where-to-work, #design-system { scroll-margin-top: clamp(140px, 24vh, 260px); }
 .connect-site, .connect-site > span, .connect-actions button, .connect-bar {
   display: flex; align-items: center; gap: calc(10 * var(--u));
 }
@@ -1857,6 +1854,53 @@ label.sheet-row { cursor: pointer; overflow-wrap: normal; }
 .connect-preview .lt { height: calc(142 * var(--u)); border-radius: max(4px, calc(var(--radius-app) - 6 * var(--u))); }
 .connect-preview .lt-list { font-size: calc(20 * var(--u)); }
 .connect-preview p[role="status"] { padding: calc(10 * var(--u)) calc(8 * var(--u)) calc(4 * var(--u)); color: var(--a-dim); }
+
+.design-bar, .design-bar h3, .design-bar button span { display: flex; align-items: center; gap: calc(8 * var(--u)); }
+.design-bar { justify-content: space-between; margin: 0 var(--row-inset) calc(12 * var(--u)); }
+.design-bar h3 { font: inherit; font-weight: 500; letter-spacing: normal; }
+.design-bar svg { stroke-width: 2; }
+.design-board, .design-file {
+  --board-pad: calc(20 * var(--u));
+  height: calc(232 * var(--u)); padding: var(--board-pad); margin: 0;
+  font: 400 calc(13 * var(--u))/1.3 var(--wp--preset--font-family--geist-mono);
+  border-radius: var(--radius-app);
+}
+.design-board {
+  display: grid; grid-template-columns: 2fr 3fr; grid-template-rows: auto 1fr; gap: var(--board-pad);
+  background: #0C0C0C; color: #FFFFFF;
+}
+.design-name { grid-column: 1 / -1; font-size: calc(30 * var(--u)); line-height: 1; text-transform: uppercase; }
+.design-type, .design-color { display: flex; flex-direction: column; border-top: 1px solid #FFFFFF33; padding-top: calc(8 * var(--u)); }
+.design-type { color: #8C8C8C; }
+.design-board .app-ds-label { color: #8C8C8C; font-weight: 500; }
+.design-specimen { flex: 1; display: flex; align-items: center; font-size: min(18cqw, calc(84 * var(--u))); line-height: 1; color: #FFFFFF; }
+.design-swatches {
+  display: grid; grid-template-columns: 1.15fr 1fr; grid-template-rows: repeat(3, 1fr);
+  gap: calc(3 * var(--u)); flex: 1; margin-top: calc(8 * var(--u)); font-size: calc(11 * var(--u)); line-height: 1.25;
+}
+.design-swatches > div { display: flex; flex-direction: column; justify-content: end; padding: calc(3 * var(--u)) calc(8 * var(--u)); }
+.design-swatches .primary { grid-row: span 2; }
+.design-swatches .background { box-shadow: inset 0 0 0 1px #FFFFFF33; }
+.design-swatches .primary, .design-swatches .text { color: #0C0C0C; }
+.design-swatches .surface { grid-column: span 2; }
+.design-file { background: var(--a-raise); color: var(--a-fg); line-height: calc(17 * var(--u)); user-select: text; -webkit-user-select: text; }
+.design-file span { color: var(--a-link); }
+.design-file i {
+  display: inline-block; width: .85em; height: .85em; margin-left: .65em; vertical-align: -.05em;
+  box-shadow: inset 0 0 0 1px var(--line); border-radius: .2em;
+}
+@container (max-width: 420px) {
+  .design-board, .design-file { height: 256px; --board-pad: 16px; }
+  .design-file { line-height: 20px; }
+  .design-board { grid-template-columns: 1fr; grid-template-rows: auto 1fr auto; gap: 12px; }
+  .design-name { font-size: min(7.6cqw, 26px); }
+  .design-type { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 16px; }
+  .design-specimen { grid-area: 1 / 1 / 3 / 2; font-size: 52px; }
+  .design-swatches { grid-template-columns: 1fr 1fr; grid-template-rows: auto auto; gap: 3px; margin-top: 6px; }
+  .design-swatches .primary, .design-swatches .surface { grid-area: auto; }
+  .design-swatches > div { padding: 5px 8px; }
+  .design-bar { margin-inline: 0; }
+}
 
 .checkpoint-sheet h3 {
   display: flex; align-items: center; gap: calc(8 * var(--u)); font: inherit; font-weight: 500;
@@ -1890,7 +1934,7 @@ label.sheet-row { cursor: pointer; overflow-wrap: normal; }
 }
 .checkpoint-sheet small { display: block; margin-top: calc(2 * var(--u)); }
 .checkpoint-actions { flex: none; }
-.checkpoint-sheet button {
+.design-bar button, .checkpoint-sheet button {
   display: grid; place-items: center; height: var(--action-size); padding-inline: calc(12 * var(--u));
   font-weight: 450; color: var(--a-fg); background: var(--a-raise); border: 1px solid var(--line);
   border-radius: calc(8 * var(--u));
@@ -1899,10 +1943,10 @@ label.sheet-row { cursor: pointer; overflow-wrap: normal; }
 .checkpoint-sheet .demo-remove { width: var(--action-size); padding: 0; }
 .demo-removed { padding: calc(12 * var(--u)) var(--row-inset) 0; }
 @container (max-width: 360px) {
-  .shot.connect-sheet, .shot.checkpoint-sheet { --row-inset: 12px; }
+  .shot.connect-sheet, .shot.design-sheet, .shot.checkpoint-sheet { --row-inset: 12px; }
   .connect-site img { width: 44px; height: 36px; object-fit: cover; }
   .connect-sheet small { font-size: 13px; line-height: 18px; }
-  .checkpoint-sheet button:not(.demo-remove) { padding-inline: 8px; }
+  .design-bar button, .checkpoint-sheet button:not(.demo-remove) { padding-inline: 8px; }
 }
 @container (max-width: 300px) {
   .demo-checkpoint, .checkpoint-auto { padding-block: 12px; }
@@ -1913,7 +1957,7 @@ label.sheet-row { cursor: pointer; overflow-wrap: normal; }
 }
 @media (max-width: 720px) {
   .home-examples { display: block; min-height: 0; }
-  .shot.connect-sheet, .shot.checkpoint-sheet { --u: clamp(1px, 0.2cqw, 1.16px); }
+  .shot.connect-sheet, .shot.design-sheet, .shot.checkpoint-sheet { --u: clamp(1px, 0.2cqw, 1.16px); }
   .home-examples details { width: 100%; }
   .home-art { position: static; width: 100%; margin-bottom: var(--wp--preset--spacing--sm); }
   .home-examples:not(:has(details[open]))::after { display: none; }

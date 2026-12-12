@@ -1512,6 +1512,19 @@ document.querySelectorAll('.connect-sheet').forEach(function (sheet) {
   });
 });
 
+document.querySelectorAll('.design-sheet').forEach(function (sheet) {
+  var button = sheet.querySelector('button');
+  var board = sheet.querySelector('.design-board');
+  var file = sheet.querySelector('.design-file');
+  button.hidden = false;
+  button.addEventListener('click', function () {
+    board.hidden = !board.hidden;
+    file.hidden = !board.hidden;
+    button.firstElementChild.hidden = board.hidden;
+    button.lastElementChild.hidden = file.hidden;
+  });
+});
+
 document.querySelectorAll('.demo-history').forEach(function (history) {
   var sheet = history.closest('.checkpoint-sheet');
   var removed = [], notice = sheet.querySelector('.demo-removed');
