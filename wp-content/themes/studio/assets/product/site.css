@@ -1855,18 +1855,23 @@ label.sheet-row { cursor: pointer; overflow-wrap: normal; }
 .connect-preview .lt-list { font-size: calc(20 * var(--u)); }
 .connect-preview p[role="status"] { padding: calc(10 * var(--u)) calc(8 * var(--u)) calc(4 * var(--u)); color: var(--a-dim); }
 
-.design-sheet .view-switch { margin-bottom: calc(12 * var(--u)); }
+.design-sheet {
+  --tab-height: max(36px, var(--action-size));
+  --panel-height: calc(232 * var(--u));
+  position: relative; height: calc(var(--tab-height) + 12 * var(--u) + var(--panel-height));
+}
+.design-sheet .view-switch { position: absolute; inset: 0 0 auto; margin: 0; }
 .design-sheet .view-switch button {
   display: flex; align-items: center; gap: calc(5 * var(--u)); color: var(--a-dim);
-  font: inherit; height: max(36px, var(--action-size)); padding-inline: var(--row-inset);
+  font: inherit; height: var(--tab-height); padding-inline: var(--row-inset);
 }
 .design-sheet .view-switch button:hover { color: var(--a-fg); }
 .design-sheet .view-switch button[aria-selected="true"] { color: var(--a-fg); background: var(--a-raise); }
 .design-sheet .view-switch svg { stroke-width: 2; color: inherit; }
-.design-sheet [data-off] { display: none; }
+.design-sheet [data-off] { visibility: hidden; }
 .design-board, .design-file {
   --board-pad: calc(20 * var(--u));
-  height: calc(232 * var(--u)); padding: var(--board-pad); margin: 0;
+  position: absolute; inset: auto 0 0; height: var(--panel-height); padding: var(--board-pad); margin: 0;
   font: 400 calc(13 * var(--u))/1.3 var(--wp--preset--font-family--geist-mono);
   border-radius: var(--radius-app);
 }
@@ -1894,7 +1899,8 @@ label.sheet-row { cursor: pointer; overflow-wrap: normal; }
   box-shadow: inset 0 0 0 1px var(--line); border-radius: .2em;
 }
 @container (max-width: 420px) {
-  .design-board, .design-file { height: 256px; --board-pad: 16px; }
+  .design-sheet { --panel-height: 256px; }
+  .design-board, .design-file { --board-pad: 16px; }
   .design-file { line-height: 22px; }
   .design-board { grid-template-columns: 1fr; grid-template-rows: 1fr auto; gap: 16px; }
   .design-type { display: grid; grid-template-columns: auto 1fr; align-content: center; gap: 4px 20px; }
