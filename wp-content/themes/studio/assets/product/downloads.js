@@ -25,6 +25,17 @@
 		return null;
 	}
 
+	const mobileCopy = document.querySelector( '.home-actions [data-copy]' );
+	if ( isMobile && mobileCopy ) {
+		mobileCopy.hidden = false;
+		const actions = mobileCopy.parentElement;
+		const installers = actions.querySelector( '[data-dl="hero"]' );
+		actions.prepend( mobileCopy );
+		actions.querySelector( '.muted' ).hidden = true;
+		installers.className = 'muted';
+		installers.textContent = 'All downloads';
+	}
+
 	const os = operatingSystem();
 	const detected = platforms[ os ];
 
