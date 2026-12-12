@@ -6,7 +6,7 @@
 <div class="demo-history">
 <?php
 $examples = array(
-	array( 'earlier', 'Put the issue number above the title.', 'Dec 12, 2026, 2:14 PM' ),
+	array( 'earlier', 'Add more space between these lines', 'Dec 12, 2026, 2:14 PM' ),
 	array( 'single', 'Before the redesign', 'Dec 12, 2026, 1:57 PM' ),
 	array( 'draft', 'First draft', 'Dec 11, 2026, 4:20 PM' ),
 );

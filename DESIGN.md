@@ -33,7 +33,7 @@ The theme’s `theme.json` defines the Studio light and dark color palettes, fon
 
 ## Product pages
 
-The homepage introduces WordPress Studio with a two-line headline and a download action underneath. Phones offer a copyable download link alongside the installer list. Three tabs above the app frame show one site from local build through annotation to a shareable preview. The Agents page demonstrates what an external coding agent can do. Developers and CLI pair a pixel display face with monospaced commands. Download gives each supported desktop platform a card. Start and the download confirmation link people into the app and the documentation.
+The homepage introduces WordPress Studio with a two-line headline and a download action underneath. Phones offer a copyable download link alongside the installer list. Desktop and CLI tabs above the frame show the same site in two animated walkthroughs. One playback control pauses either view. With reduced motion, wait for the visitor to press Play. The Agents page demonstrates what an external coding agent can do. Developers and CLI pair a pixel display face with monospaced commands. Download gives each supported desktop platform a card. Start and the download confirmation link people into the app and the documentation.
 
 The unlisted Cloud plans at `/cloud/` use their own header, footer, Instrument Sans typography and billing controls.
 
@@ -41,7 +41,7 @@ The unlisted Cloud plans at `/cloud/` use their own header, footer, Instrument S
 
 The layout has a maximum width of 1540px with fluid 20–64px side gutters. Headlines and buttons align with the main content edge. Product demos and wallpaper use generously rounded frames. Content sections use open space, fine dividers and short headings. The closing panel keeps its dark artwork in both color schemes. On phones, “Try WordPress Studio” scales to fit on one line, and the buttons stack with at least 16px of space on each side.
 
-On narrow screens the homepage stacks the site preview above the chat and places each feature illustration directly below its description. Keep the tabs outside the frame and shorten their labels on small phones.
+On narrow screens the homepage layers the chat or terminal over the site preview and places each feature illustration directly below its description. Keep the tabs and playback control outside the frame.
 
 The page follows the visitor’s system color scheme. In light mode the ground is warm white with black text and controls. Dark mode uses off-white text, a near-black ground, light grain and white primary controls. The featured installer card uses the matching platform’s wallpaper or illustration. Keep every installer accessible when the device cannot be identified.
 

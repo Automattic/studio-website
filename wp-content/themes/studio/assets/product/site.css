@@ -994,8 +994,12 @@ section.closing { border-radius: var(--radius-card); overflow: hidden; color: va
 .lt[data-scrolled] .lt-page { translate: 0 -90%; }
 .lt-hero { position: relative; display: grid; grid-template-columns: 1fr 1fr; height: 100%; }
 .lt-photo { background: center / cover no-repeat; }
-.lt-a { background-image: url(img/lente-a.jpg); }
-.lt-b { background-image: url(img/lente-b.jpg); }
+.lt-a { background-image: url(img/lente-a960.webp); }
+.lt-b { background-image: url(img/lente-b960.webp); }
+@media (max-width: 960px) and (max-resolution: 1dppx), (max-width: 480px) and (max-resolution: 2dppx) {
+  .lt-a { background-image: url(img/lente-a480.webp); }
+  .lt-b { background-image: url(img/lente-b480.webp); }
+}
 .lt-list { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 3.05cqw; line-height: 1.3; letter-spacing: 0.01em; text-align: center; white-space: nowrap; }
 /* The demo can open up the list. The change eases in, so you can see it happen. */
 .lt-list p { transition: line-height 500ms cubic-bezier(0.2, 0.8, 0, 1); }
@@ -1393,8 +1397,6 @@ section.closing { border-radius: var(--radius-card); overflow: hidden; color: va
 .view-switch button:hover { color: var(--color-text); }
 .ctas > [hidden] { display: none; }
 .view-switch button[aria-selected="true"] { background: var(--color-surface); color: var(--color-text); }
-/* One button under the window's bottom right corner pauses the demo, then turns into a play button that starts it again from the top.
-   It mirrors the Desktop and CLI switch above the top left corner, and sits in the same 22px of space off the window. */
 .feature { position: relative; }
 /* The Agents frame has the CLI and Agent plugins switch above it, the same as Home.
    Nothing sits under it, so it gives up that room at the bottom and the next heading comes one section gap later, like every other page. */
@@ -1768,53 +1770,18 @@ body.mono .code pre { font-size: var(--wp--preset--font-size--label); line-heigh
 
 /* Homepage demo. Keep the controls outside the frame and the example at app scale. */
 .hero .home-actions { flex-direction: row; align-items: center; gap: var(--wp--preset--spacing--sm); }
-.home-actions .muted, .demo-guide, .home-credit { color: var(--color-text-muted); font-size: var(--wp--preset--font-size--studio-small); }
-.home-actions .muted:hover, .demo-guide:hover { color: var(--color-text); }
-.home-demo { display: flex; flex-wrap: wrap; align-items: center; gap: var(--wp--preset--spacing--sm); }
-.home-demo .view-switch { margin: 0; }
-.demo-guide { display: flex; gap: 4px; align-items: center; margin-left: auto; }
-.demo-frame, .home-art { min-width: 0; padding: var(--media-inset); border-radius: var(--radius-card); background: var(--color-surface); }
-.demo-frame { width: 100%; }
-.home-demo .app, .shot.home-sheet { pointer-events: auto; background: var(--a-bg); border: 1px solid var(--line); border-radius: var(--radius-app); }
-.home-demo .app { height: auto; overflow: hidden; }
-.home-demo .app-chat { width: min(380px, 34%); height: auto; }
-.home-demo .app-preview { height: auto; }
-.home-demo .app-thread { flex: 1 0 auto; overflow: visible; }
-.home-demo .app-user p { max-width: min(288px, 100%); }
-.app:not([data-step="edit"]) .app-ref { display: none; }
-.app:not([data-step="edit"]) .app-user.noted p { border-top-right-radius: 21.5px; }
-.demo-cover {
-  position: relative; isolation: isolate; container-type: inline-size; overflow: hidden;
-  display: flex; align-items: center; justify-content: center; flex: 1 0 auto; width: 100%;
-  min-height: clamp(330px, 31vw, 502px); background: #1a2b2a;
-}
-.demo-cover img { position: absolute; z-index: -1; inset: 0; width: 50%; height: 100%; object-fit: cover; }
-.demo-cover img + img { left: 50%; }
-.demo-masthead {
-  display: flex; flex-direction: column; align-items: center; gap: 1.3cqw;
-  font: 400 9.5cqw/1.1 var(--wp--preset--font-family--geist-mono); color: white; text-transform: uppercase;
-}
-.demo-masthead span { position: relative; font-size: .43em; padding: .18em .4em; letter-spacing: .07em; }
-[data-step="edit"] .demo-masthead span { outline: 2px solid var(--app-accent); }
-[data-step="edit"] .demo-masthead span::after {
-  content: '1'; position: absolute; top: 0; right: 0; transform: translate(50%, -50%); border-radius: 50%;
-  background: var(--app-accent); color: white; font: 500 12px/28px var(--font-sans); width: 28px; text-align: center;
-}
-@container (max-width: 575px) {
-  [data-step="edit"] .demo-masthead span::after { width: 20px; font-size: 11px; line-height: 20px; transform: translate(78%, -78%); }
-}
-[data-step="build"] .demo-masthead span, [data-version="earlier"] .demo-masthead span { order: 1; }
-[data-version="single"] img + img { width: 100%; left: 0; }
-[data-version="draft"] :is(img, span) { display: none; }
-.demo-share {
-  display: none; position: absolute; top: 60px; right: 4%; width: min(290px, 92%); padding: 16px;
-  border: 1px solid var(--line); border-radius: 14px; background: var(--a-panel); box-shadow: var(--a-pop-shadow);
-}
-[data-step="share"] .demo-share { display: block; }
-.demo-share b, .home-sheet h3, .sheet-row, .demo-checkpoint, .checkpoint-actions, .demo-removed { display: flex; align-items: center; gap: 8px; }
-.app .demo-share p { margin: 12px 0; color: var(--a-dim); }
-.app .demo-open { color: var(--a-link); }
-.app .demo-open:hover { text-decoration: underline; }
+.home-actions .muted, .demo-open, .demo-playback, .home-credit { color: var(--color-text-muted); font-size: var(--wp--preset--font-size--studio-small); }
+.home-actions .muted:hover, .demo-open:hover, .demo-playback:hover { color: var(--color-text); }
+.demo-controls { display: flex; align-items: center; gap: var(--wp--preset--spacing--sm); position: relative; z-index: 1; margin-bottom: calc(16px - var(--feature-inset)); }
+.demo-controls .view-switch { flex-shrink: 0; margin: 0; }
+.demo-open, .demo-playback:not([hidden]) { display: flex; align-items: center; gap: 6px; min-height: 36px; }
+.demo-open { margin-left: auto; }
+.demo-playback::before { content: ''; width: 10px; height: 12px; border-inline: 3px solid; }
+.demo-playback[data-paused]::before { border: solid transparent; border-width: 6px 0 6px 10px; border-left-color: currentColor; }
+.home-demo .feature-media { padding-bottom: 0; }
+.home-art { min-width: 0; padding: var(--media-inset); border-radius: var(--radius-card); background: var(--color-surface); }
+.shot.home-sheet { pointer-events: auto; background: var(--a-bg); border: 1px solid var(--line); border-radius: var(--radius-app); }
+.home-sheet h3, .sheet-row, .demo-checkpoint, .checkpoint-actions, .demo-removed { display: flex; align-items: center; gap: 8px; }
 .demo-dialog {
   margin: auto; width: min(90vw, 640px); padding: var(--wp--preset--spacing--studio-24);
   border: 1px solid var(--line); border-radius: var(--radius-card); color: var(--color-text); background: var(--color-bg);
@@ -1822,8 +1789,11 @@ body.mono .code pre { font-size: var(--wp--preset--font-size--label); line-heigh
 .demo-dialog::backdrop { background: rgb(0 0 0 / 50%); }
 .demo-dialog form { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .demo-dialog form button { font-size: 24px; min-width: 32px; text-align: center; }
-.demo-dialog .demo-cover { min-height: 0; aspect-ratio: 1.65; border-radius: var(--radius-app); margin-block: 16px; }
-.demo-dialog p { color: var(--color-text-muted); }
+.demo-sample { height: auto; aspect-ratio: 1.65; border-radius: var(--radius-app); margin-block: 16px; }
+.demo-sample [data-version="single"] .lt-a { display: none; }
+.demo-sample [data-version="single"] .lt-b { grid-column: span 2; }
+.demo-sample [data-version="draft"] :is(.lt-photo, p:not(.lt-title)) { display: none; }
+.demo-dialog > p { color: var(--color-text-muted); }
 .demo-dialog .btn-lg { margin-top: 16px; }
 .demo-dialog [hidden] { display: none; }
 .home-credit { text-align: center; margin-top: var(--wp--preset--spacing--studio-24); }
@@ -1879,33 +1849,24 @@ label.sheet-row { cursor: pointer; }
 .demo-removed { padding-bottom: 0; }
 .demo-history:not(:has(.demo-checkpoint:not([hidden]))) { display: none; }
 @media (max-width: 1000px) {
-  .home-demo .app-thread { padding-inline: 16px; }
   .home-art, .shot.home-sheet { padding: 16px; }
   .demo-history { padding-inline: 12px; }
 }
 @media (max-width: 720px) {
-  .home-demo .app { flex-direction: column-reverse; }
-  .home-demo .app-chat { width: 100%; flex: none; border: 0; background-image: none; }
-  .home-demo .app-thread { flex: none; padding: 16px; gap: 16px; }
-  .home-demo :is(.app-chat-band, .app-tabs, .app-actions, .app-worked, .app-composer-wrap) { display: none; }
-  .home-demo .app-preview { flex: none; }
-  .home-demo .app-address { height: 40px; }
-  .demo-cover { flex: none; min-height: 0; aspect-ratio: 1.32; }
-  .demo-share { top: 48px; padding: 12px; }
-  .demo-guide { order: 3; margin-inline: auto; }
+  .home-demo .view-switch button { padding-inline: 12px; }
   .home-examples { display: block; min-height: 0; }
   .home-examples details { width: 100%; }
   .home-art { position: static; width: 100%; padding: 12px; margin-bottom: 16px; }
   .home-examples:not(:has(details[open]))::after { display: none; }
 }
 @media (max-width: 460px) {
-  .home-demo .view-switch button { font-size: 14px; padding-inline: 8px; }
+  .home-demo .view-switch button { font-size: 14px; padding-inline: 10px; }
   .demo-checkpoint { flex-direction: column; align-items: start; }
   .checkpoint-actions { align-self: flex-end; }
-  .home-demo .app-address-start { gap: 8px; }
-  .home-demo .app-url { padding: 0; white-space: nowrap; }
   .shot.home-sheet { padding: 12px; }
 }
-@media (max-width: 380px) {
-  .home-demo .wide-label, .home-demo .app-address-start svg:nth-child(2) { display: none; }
+@media (max-width: 520px) {
+  .demo-controls { gap: 8px; }
+  .demo-playback:not([hidden]) { font-size: 0; gap: 0; width: 36px; justify-content: center; }
+  .demo-open { font-size: 13px; }
 }
