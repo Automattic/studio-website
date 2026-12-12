@@ -1736,8 +1736,8 @@ body.studio-product { padding: 0; }
 .nav-items { display: flex; gap: inherit; align-items: center; }
 .nav-links .nav-items { gap: var(--wp--preset--spacing--md); }
 .hero .display em { font-style: normal; color: var(--color-text-muted); }
-.faq-list summary::after { content: ''; width: 9px; height: 9px; flex-shrink: 0; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); margin-inline: 6px; }
-.faq-list details[open] summary::after { transform: rotate(225deg); }
+:is(.faq-list, .home-examples) summary::after { content: ''; width: 9px; height: 9px; flex-shrink: 0; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); margin-inline: 6px; }
+:is(.faq-list, .home-examples) details[open] summary::after { transform: rotate(225deg); }
 .faq-list summary { list-style: none; }
 .studio-product .command-table { margin: 0; }
 .command-table table, .command-table tbody { display: block; width: 100%; border: 0; }
@@ -1792,16 +1792,14 @@ body.mono .code pre { font-size: var(--wp--preset--font-size--label); line-heigh
   position: relative; display: flex; flex-direction: column; justify-content: center;
   min-height: var(--card-h); margin-top: clamp(32px, 1.25rem + 1.4vw, 48px);
 }
-.home-examples details { width: 40%; border-top: 1px solid var(--line); }
-.home-examples details:last-child { border-bottom: 1px solid var(--line); }
+.home-examples details { width: 40%; }
+.home-examples details + details { border-top: 1px solid var(--line); }
 .home-examples summary {
   display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-block: .88em;
   cursor: pointer; list-style: none; font-size: var(--wp--preset--font-size--studio-title); letter-spacing: -.02em;
   line-height: var(--wp--custom--studio--typography--line-height--title);
 }
 .home-examples summary::-webkit-details-marker { display: none; }
-.home-examples summary::after { content: '+'; color: var(--color-text-muted); }
-.home-examples details[open] summary::after { content: '−'; }
 .home-examples details > p { color: var(--color-text-muted); }
 .home-examples details > p + p { padding-block: 12px 24px; color: var(--color-text); }
 .home-art, .home-examples:not(:has(details[open]))::after {
