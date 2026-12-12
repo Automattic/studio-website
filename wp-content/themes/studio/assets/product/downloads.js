@@ -28,25 +28,28 @@
 	const os = operatingSystem();
 	const detected = platforms[ os ];
 
-	function selectBuild( architecture ) {
+	function selectBuild( { architecture, bitness } = {} ) {
 		if ( ! detected ) return;
+		const isArm = /^(arm|arm64|aarch64)$/i.test( architecture || '' );
+		const isX86 = /^(x86|x86_64)$/i.test( architecture || '' );
 		let index = 0;
 		if ( os === 'mac' ) {
 			// Apple silicon also reports MacIntel. Only a client hint can distinguish it.
-			if ( /^(x86|x86_64)$/i.test( architecture ) ) index = 1;
-		} else if ( /^(arm|arm64|aarch64)$/i.test( architecture ) || /aarch64|arm64/i.test( ua + ' ' + platform ) ) {
+			if ( isX86 ) index = 1;
+		} else if ( isArm || ( ! isX86 && /aarch64|arm64/i.test( ua + ' ' + platform ) ) ) {
 			index = 1;
 		}
 		const build = detected.builds[ index ];
 		// Safari and Firefox may report MacIntel on either chip. Show both installers there.
-		const chooseMac = os === 'mac' && ! /^(arm|arm64|aarch64|x86|x86_64)$/i.test( architecture || '' );
-		for ( const link of document.querySelectorAll( '[data-dl="auto"]' ) ) {
+		const chooseMac = os === 'mac' && ! isArm && ! isX86;
+		// The Linux package requires Debian or Ubuntu, which the OS hint cannot identify.
+		const canDownloadFromHero = ( isArm || isX86 ) && ( os === 'mac' || ( os === 'windows' && bitness === '64' ) );
+		for ( const link of document.querySelectorAll( '[data-dl="auto"], [data-dl="hero"]' ) ) {
+			const isHero = link.dataset.dl === 'hero';
+			if ( isHero && ! canDownloadFromHero ) continue;
+			// The hero uses the native attachment link and stays on the homepage.
+			if ( ! isHero && ! chooseMac ) link.dataset.build = build;
 			link.href = chooseMac ? downloads + '#installers' : studioInstallers[ build ];
-			if ( chooseMac ) {
-				delete link.dataset.build;
-			} else {
-				link.dataset.build = build;
-			}
 			link.querySelector( '[data-download-label]' ).textContent = 'Download for ' + detected.name;
 			const icon = link.querySelector( 'img.os' );
 			icon.src = new URL( 'i-' + detected.icon + '.png', assets );
@@ -70,7 +73,7 @@
 	}
 	selectBuild();
 	if ( detected && hints?.getHighEntropyValues ) {
-		hints.getHighEntropyValues( [ 'architecture' ] ).then( ( { architecture } ) => selectBuild( architecture ) ).catch( () => {} );
+		hints.getHighEntropyValues( [ 'architecture', 'bitness' ] ).then( selectBuild ).catch( () => {} );
 	}
 
 	// Start a download once, on an intentional same-tab click. Modified clicks,
