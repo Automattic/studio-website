@@ -1392,8 +1392,8 @@ section.closing { border-radius: var(--radius-card); overflow: hidden; color: va
 
 /* The Desktop and CLI switch above the hero window. The two pictures are stacked in one spot and only one shows,
    so the window keeps its size and the page does not move when the switch changes. */
-.view-switch { position: relative; z-index: 1; display: flex; gap: 4px; margin-bottom: calc(16px - var(--feature-inset)); }
-.view-switch button { height: 36px; padding-inline: 16px; border-radius: var(--wp--custom--rounded--pill); color: var(--color-text-muted); font-family: var(--wp--preset--font-family--inter); font-size: 0.9375rem; line-height: 24px; transition: background-color 150ms ease, color 150ms ease; }
+.view-switch { --view-tab-height: 36px; position: relative; z-index: 1; display: flex; gap: 4px; margin-bottom: calc(16px - var(--feature-inset)); }
+.view-switch > button[role="tab"] { height: var(--view-tab-height); padding-inline: 16px; border-radius: var(--wp--custom--rounded--pill); color: var(--color-text-muted); font-family: var(--wp--preset--font-family--inter); font-size: 0.9375rem; line-height: 24px; transition: background-color 150ms ease, color 150ms ease; }
 .view-switch button:hover { color: var(--color-text); }
 /* The hero's first button changes with the switch. The one that is not showing takes no room. */
 .ctas > [hidden] { display: none; }
@@ -1736,8 +1736,8 @@ body.studio-product { padding: 0; }
 .nav-items { display: flex; gap: inherit; align-items: center; }
 .nav-links .nav-items { gap: var(--wp--preset--spacing--md); }
 .hero .display em { font-style: normal; color: var(--color-text-muted); }
-:is(.faq-list, .home-examples) summary::after { content: ''; width: 9px; height: 9px; flex-shrink: 0; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); margin-inline: 6px; }
-:is(.faq-list, .home-examples) details[open] summary::after { transform: rotate(225deg); }
+.faq-list summary::after { content: ''; width: 9px; height: 9px; flex-shrink: 0; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); margin-inline: 6px; }
+.faq-list details[open] summary::after { transform: rotate(225deg); }
 .faq-list summary { list-style: none; }
 .studio-product .command-table { margin: 0; }
 .command-table table, .command-table tbody { display: block; width: 100%; border: 0; }
@@ -1795,20 +1795,19 @@ body.mono .code pre { font-size: var(--wp--preset--font-size--label); line-heigh
 .home-examples details { width: 40%; }
 .home-examples details + details { border-top: 1px solid var(--line); }
 .home-examples summary {
-  display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-block: .88em;
+  position: relative; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-block: .88em;
   cursor: pointer; list-style: none; font-size: var(--wp--preset--font-size--studio-title); letter-spacing: -.02em;
   line-height: var(--wp--custom--studio--typography--line-height--title);
 }
 .home-examples summary::-webkit-details-marker { display: none; }
 .home-examples details > p { color: var(--color-text-muted); }
 .home-examples details > p + p { padding-block: 12px 24px; color: var(--color-text); }
-.home-art, .home-examples:not(:has(details[open]))::after {
-  position: absolute; inset: 0 0 0 auto; margin-block: auto; width: 56%;
+.home-examples summary::after { content: ''; flex: 0 0 12px; margin-inline: 4px; border-top: 1.5px solid; }
+.home-examples details:not([open]) > summary::before {
+  content: ''; position: absolute; inset-inline-end: 9px; top: 50%; translate: 0 -50%;
+  height: 12px; border-inline-start: 1.5px solid;
 }
-.home-examples:not(:has(details[open]))::after {
-  content: 'LENTE MAGAZINE'; height: var(--card-h); display: grid; place-items: center; color: white; font: 400 4vw/1 var(--wp--preset--font-family--geist-mono);
-  border-radius: var(--radius-card); background: #1a2b2a url(img/lente-a.jpg) center / cover;
-}
+.home-art { position: absolute; inset: 0 0 0 auto; margin-block: auto; width: 56%; }
 .home-art > .shot {
   --u: clamp(1px, 0.2cqw, 1.35px);
   --row-inset: calc(16 * var(--u));
@@ -1841,22 +1840,20 @@ body.mono .code pre { font-size: var(--wp--preset--font-size--label); line-heigh
 .connect-preview p[role="status"] { padding: calc(10 * var(--u)) calc(8 * var(--u)) calc(4 * var(--u)); color: var(--a-dim); }
 
 .design-sheet {
-  --tab-height: max(36px, var(--action-size));
   --panel-height: calc(232 * var(--u));
-  position: relative; height: calc(var(--tab-height) + 12 * var(--u) + var(--panel-height));
+  grid-template: auto minmax(var(--panel-height), 1fr) / minmax(0, 1fr);
+  gap: 12px; min-height: calc(var(--card-h) - 2 * var(--card-pad));
 }
-.design-sheet .view-switch { position: absolute; inset: 0 0 auto; margin: 0; }
-.design-sheet .view-switch button {
-  display: flex; align-items: center; gap: calc(5 * var(--u)); color: var(--a-dim);
-  font: inherit; height: var(--tab-height); padding-inline: var(--row-inset);
-}
+.home-art > .design-sheet { display: grid; }
+.design-sheet .view-switch { margin: 0; }
+.design-sheet .view-switch button { display: flex; align-items: center; gap: 6px; color: var(--a-dim); }
 .design-sheet .view-switch button:hover { color: var(--a-fg); }
 .design-sheet .view-switch button[aria-selected="true"] { color: var(--a-fg); background: var(--a-raise); }
-.design-sheet .view-switch svg { stroke-width: 2; color: inherit; }
+.design-sheet .view-switch svg { width: 16px; height: 16px; stroke-width: 2; color: inherit; }
 .design-sheet [data-off] { visibility: hidden; }
 .design-board, .design-file {
   --board-pad: calc(20 * var(--u));
-  position: absolute; inset: auto 0 0; height: var(--panel-height); padding: var(--board-pad); margin: 0;
+  grid-area: 2 / 1; padding: var(--board-pad); margin: 0;
   font: 400 calc(13 * var(--u))/1.3 var(--wp--preset--font-family--geist-mono);
   border-radius: var(--radius-app);
 }
@@ -1982,5 +1979,4 @@ body.mono .code pre { font-size: var(--wp--preset--font-size--label); line-heigh
   .home-art > .shot { --u: clamp(1px, 0.2cqw, 1.16px); }
   .home-examples details { width: 100%; }
   .home-art { position: static; width: 100%; margin-bottom: var(--wp--preset--spacing--sm); }
-  .home-examples:not(:has(details[open]))::after { display: none; }
 }
