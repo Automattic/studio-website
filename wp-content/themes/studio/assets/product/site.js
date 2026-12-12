@@ -1555,12 +1555,13 @@ document.querySelectorAll('.demo-history').forEach(function (history) {
 });
 
 document.querySelectorAll('.demo-transfer').forEach(function (sheet) {
+  var note = sheet.querySelector('output');
+  var filesOnly = note.textContent;
   sheet.addEventListener('change', function () {
-    var selected = sheet.querySelectorAll('input:checked');
-    var message = 'Live posts, comments, and orders stay in place.';
-    if (sheet.querySelector('[value="database"]').checked) message = 'Publishing the database replaces live content, including orders.';
-    else if (!selected.length) message = 'Select something to publish.';
-    else if (selected.length === 1 && selected[0].value === 'themes') message = 'Only theme files selected.';
-    sheet.querySelector('output').textContent = message;
+    if (sheet.querySelector('[value="database"]').checked) {
+      note.textContent = 'Replaces live posts, comments, and orders.';
+    } else {
+      note.textContent = sheet.querySelector('input:checked') ? filesOnly : 'Select something to publish.';
+    }
   });
 });
