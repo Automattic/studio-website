@@ -1371,7 +1371,7 @@ section.closing { border-radius: var(--radius-card); overflow: hidden; color: va
 /* The pressed tool is a quiet grey, the app's hover fill for raised surfaces, with the icon in the plain text colour. No accent. */
 .shot-point .pt-tools button[aria-pressed="true"] { background: var(--a-tab); }
 .shot-point .pt-tools button[aria-pressed="true"] svg { color: var(--a-fg); }
-.ai-bar, .shot-pub .app-pub-menu, .shot-point .app-note, .shot-point .pt-tools, .shot.home-sheet, .demo-history { border: 0; outline: 0; box-shadow: inset 0 0 0 1px var(--line); }
+.ai-bar, .shot-pub .app-pub-menu, .shot-point .app-note, .shot-point .pt-tools, .shot.home-sheet, .checkpoint-auto, .demo-history { border: 0; outline: 0; box-shadow: inset 0 0 0 1px var(--line); }
 /* The hero demo plays without a visible pointer. It is still there and still moves, so every step lands where it did. Delete this rule to show it again. */
 .app .app-cursor { visibility: hidden; }
 .pt-draw { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
@@ -1518,7 +1518,7 @@ section.closing { border-radius: var(--radius-card); overflow: hidden; color: va
 #view-desktop-panel > .app, .cli .cli-app, .cli-term { border: 0; border-radius: var(--radius-app); }
 #view-desktop-panel > .app::after, .cli .cli-app::after, .cli-term::after { content: ""; position: absolute; inset: 0; z-index: 20; border: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--line); pointer-events: none; }
 /* The list's corner is the window corner, and its rows sit concentric inside it: the list corner less the list's padding. */
-.shot-pub .app-pub-menu, .shot.home-sheet, .demo-history { border-radius: var(--radius-app); }
+.shot-pub .app-pub-menu, .shot.home-sheet, .checkpoint-auto, .demo-history { border-radius: var(--radius-app); }
 .shot-pub .app-pub-menu .opt { border-radius: max(4px, calc(var(--radius-app) - calc(6 * var(--u)))); }
 
 /* The /agents hero. The same frame as the CLI view on the home page: the site's browser on the right, and in front of it,
@@ -1784,7 +1784,6 @@ body.mono .code pre { font-size: var(--wp--preset--font-size--label); line-heigh
 .demo-sample { height: auto; aspect-ratio: 1.65; border-radius: var(--radius-app); margin-block: 16px; }
 .demo-sample [data-version="single"] .lt-a { display: none; }
 .demo-sample [data-version="single"] .lt-b { grid-column: span 2; }
-.demo-sample [data-version="draft"] :is(.lt-photo, p:not(.lt-title)) { display: none; }
 .demo-sample .lt-list { font-size: 6cqw; }
 .demo-dialog > p { color: var(--color-text-muted); }
 .demo-dialog .btn-lg { margin-top: 16px; }
@@ -1841,15 +1840,33 @@ label.sheet-row { cursor: pointer; overflow-wrap: normal; }
   display: flex; align-items: center; gap: calc(8 * var(--u)); font: inherit; font-weight: 500;
   margin: 0 var(--row-inset) calc(12 * var(--u));
 }
-.demo-history { padding-inline: var(--row-inset); background: var(--a-raise); }
+.checkpoint-sheet h3 svg { stroke-width: 2; }
+.checkpoint-auto, .demo-history { padding-inline: var(--row-inset); background: var(--a-raise); }
+.checkpoint-auto { margin-bottom: calc(12 * var(--u)); cursor: pointer; }
+.checkpoint-auto input {
+  appearance: none; flex: none; cursor: pointer; margin: 0; padding: calc(3 * var(--u)); border: 0;
+  width: calc(36 * var(--u)); height: calc(22 * var(--u)); border-radius: var(--wp--custom--rounded--pill);
+  background: var(--a-mute);
+}
+.checkpoint-auto input::before {
+  content: ""; display: block; width: calc(16 * var(--u)); height: 100%;
+  background: white; border-radius: 50%; box-shadow: var(--a-pop-shadow);
+}
+.checkpoint-auto input:checked { background: var(--app-accent); }
+.checkpoint-auto input:checked::before { margin-inline-start: auto; }
+.checkpoint-auto input:focus-visible { outline: 2px solid var(--app-accent); outline-offset: 2px; }
+@media (forced-colors: active) {
+  .checkpoint-auto input { appearance: auto; padding: 0; }
+  .checkpoint-auto input::before { display: none; }
+}
 .demo-history:not(:has(.demo-checkpoint:not([hidden]))) { display: none; }
-.demo-checkpoint, .checkpoint-actions, .demo-removed { display: flex; align-items: center; gap: calc(8 * var(--u)); }
-.demo-checkpoint, .demo-removed { justify-content: space-between; padding-block: calc(16 * var(--u)); }
+.checkpoint-auto, .demo-checkpoint, .checkpoint-actions, .demo-removed { display: flex; align-items: center; gap: calc(8 * var(--u)); }
+.checkpoint-auto, .demo-checkpoint, .demo-removed { justify-content: space-between; padding-block: calc(16 * var(--u)); }
 .demo-checkpoint:not([hidden]) ~ .demo-checkpoint { border-top: 1px solid var(--line); }
-.demo-checkpoint small, .demo-removed {
+.checkpoint-sheet small, .demo-removed {
   font-size: calc(13 * var(--u)); line-height: calc(18 * var(--u)); color: var(--a-dim);
 }
-.demo-checkpoint small { display: block; margin-top: calc(2 * var(--u)); }
+.checkpoint-sheet small { display: block; margin-top: calc(2 * var(--u)); }
 .checkpoint-actions { flex: none; }
 .checkpoint-sheet button {
   display: grid; place-items: center; height: var(--action-size); padding-inline: calc(12 * var(--u));
@@ -1863,9 +1880,8 @@ label.sheet-row { cursor: pointer; overflow-wrap: normal; }
   .shot.checkpoint-sheet { --row-inset: 12px; }
   .checkpoint-sheet button:not(.demo-remove) { padding-inline: 8px; }
 }
-@container (max-width: 280px) {
-  .demo-checkpoint { flex-direction: column; align-items: start; padding-block: 10px; }
-  .checkpoint-actions { align-self: flex-end; }
+@container (max-width: 300px) {
+  .demo-checkpoint, .checkpoint-auto { padding-block: 12px; }
 }
 @media (max-width: 1199px) {
   .shot.home-sheet { padding: var(--wp--preset--spacing--sm); }
@@ -1873,6 +1889,7 @@ label.sheet-row { cursor: pointer; overflow-wrap: normal; }
 }
 @media (max-width: 720px) {
   .home-examples { display: block; min-height: 0; }
+  .shot.checkpoint-sheet { --u: clamp(1px, 0.2cqw, 1.16px); }
   .home-examples details { width: 100%; }
   .home-art { position: static; width: 100%; margin-bottom: var(--wp--preset--spacing--sm); }
   .home-examples:not(:has(details[open]))::after { display: none; }

@@ -1,12 +1,15 @@
 <div class="card-media home-art">
 <div class="shot checkpoint-sheet">
-<h3><svg class="s16" aria-hidden="true"><use href="#ai-flag"></use></svg>Saved checkpoints</h3>
-<div class="demo-history">
+<h3><svg class="s16" aria-hidden="true"><use href="#ai-flag"></use></svg>Checkpoints</h3>
+<label class="checkpoint-auto">
+	<span>Save checkpoints automatically<small>Before chat messages, pulls, and imports.</small></span>
+	<input type="checkbox" role="switch" checked>
+</label>
+<div class="demo-history" role="group" aria-label="Saved checkpoints">
 <?php
 $examples = array(
 	array( 'earlier', 'New cover layout', 'Today, 2:14 PM' ),
-	array( 'single', 'Single photo cover', 'Today, 1:57 PM' ),
-	array( 'draft', 'First draft', 'Yesterday, 4:20 PM' ),
+	array( 'single', 'Original cover', 'Today, 1:57 PM' ),
 );
 foreach ( $examples as [ $version, $title, $date ] ) :
 	?>
