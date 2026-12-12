@@ -1371,7 +1371,7 @@ section.closing { border-radius: var(--radius-card); overflow: hidden; color: va
 /* The pressed tool is a quiet grey, the app's hover fill for raised surfaces, with the icon in the plain text colour. No accent. */
 .shot-point .pt-tools button[aria-pressed="true"] { background: var(--a-tab); }
 .shot-point .pt-tools button[aria-pressed="true"] svg { color: var(--a-fg); }
-.ai-bar, .shot-pub .app-pub-menu, .shot-point .app-note, .shot-point .pt-tools, .shot.home-sheet, .checkpoint-auto, .demo-history { border: 0; outline: 0; box-shadow: inset 0 0 0 1px var(--line); }
+.ai-bar, .shot-pub .app-pub-menu, .shot-point .app-note, .shot-point .pt-tools, .shot.home-sheet, .connect-actions, .connect-preview, .checkpoint-auto, .demo-history { border: 0; outline: 0; box-shadow: inset 0 0 0 1px var(--line); }
 /* The hero demo plays without a visible pointer. It is still there and still moves, so every step lands where it did. Delete this rule to show it again. */
 .app .app-cursor { visibility: hidden; }
 .pt-draw { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
@@ -1518,7 +1518,7 @@ section.closing { border-radius: var(--radius-card); overflow: hidden; color: va
 #view-desktop-panel > .app, .cli .cli-app, .cli-term { border: 0; border-radius: var(--radius-app); }
 #view-desktop-panel > .app::after, .cli .cli-app::after, .cli-term::after { content: ""; position: absolute; inset: 0; z-index: 20; border: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--line); pointer-events: none; }
 /* The list's corner is the window corner, and its rows sit concentric inside it: the list corner less the list's padding. */
-.shot-pub .app-pub-menu, .shot.home-sheet, .checkpoint-auto, .demo-history { border-radius: var(--radius-app); }
+.shot-pub .app-pub-menu, .shot.home-sheet, .connect-actions, .connect-preview, .checkpoint-auto, .demo-history { border-radius: var(--radius-app); }
 .shot-pub .app-pub-menu .opt { border-radius: max(4px, calc(var(--radius-app) - calc(6 * var(--u)))); }
 
 /* The /agents hero. The same frame as the CLI view on the home page: the site's browser on the right, and in front of it,
@@ -1819,9 +1819,7 @@ body.mono .code pre { font-size: var(--wp--preset--font-size--label); line-heigh
 .home-sheet h3 { font: 500 16px/24px var(--font-sans); letter-spacing: -.015em; margin-bottom: 16px; }
 .home-sheet small, .home-sheet output { font-size: 13px; line-height: 18px; color: var(--a-dim); }
 .sheet-row { min-height: 52px; border-top: 1px solid var(--line); }
-.home-sheet h3 small, .sheet-row > small { margin-left: auto; text-align: right; }
-.sheet-row div small { display: block; margin-top: 2px; }
-.sheet-row:has(div) { gap: 12px; padding-block: 14px; }
+.sheet-row > small { margin-left: auto; text-align: right; }
 label.sheet-row { cursor: pointer; overflow-wrap: normal; }
 .sheet-row input { flex-shrink: 0; width: 16px; height: 16px; margin: 0; accent-color: var(--app-accent); }
 .demo-transfer output { display: block; padding-top: 12px; border-top: 1px solid var(--line); }
@@ -1829,13 +1827,37 @@ label.sheet-row { cursor: pointer; overflow-wrap: normal; }
 .demo-type span { font: 400 16px/1.2 var(--wp--preset--font-family--geist-mono); }
 .demo-palette { height: 64px; border-radius: 8px; background: linear-gradient(to right, #1a2b2a 25%, #87998b 25% 50%, #dbc9a9 50% 75%, #f7f4ee 75%); }
 
-/* The saved list is the raised surface, as it is in the app's checkpoint settings. */
-.shot.checkpoint-sheet {
+.shot.connect-sheet, .shot.checkpoint-sheet {
   --u: clamp(1px, 0.2cqw, 1.35px);
   --row-inset: calc(16 * var(--u));
   --action-size: calc(32 * var(--u));
   display: block; pointer-events: auto;
 }
+#choose-where-to-work { scroll-margin-top: clamp(140px, 24vh, 260px); }
+.connect-site, .connect-site > span, .connect-actions button, .connect-bar {
+  display: flex; align-items: center; gap: calc(10 * var(--u));
+}
+.connect-site { margin: 0 var(--row-inset) var(--row-inset); }
+.connect-site img { width: calc(64 * var(--u)); height: calc(40 * var(--u)); border-radius: calc(6 * var(--u)); }
+.connect-site h3 { margin: 0; font: inherit; font-weight: 500; letter-spacing: normal; }
+.connect-site > span { margin-left: auto; gap: calc(5 * var(--u)); color: var(--a-dim); }
+.connect-sheet svg { stroke-width: 2; }
+.connect-sheet .connect-cloud { stroke-width: calc(1.33 * var(--u)); }
+.connect-actions, .connect-preview { background: var(--a-raise); padding: calc(6 * var(--u)); }
+.connect-actions button {
+  width: 100%; font-weight: 450; padding: calc(14 * var(--u)) calc(var(--row-inset) - 6 * var(--u));
+  border-radius: max(4px, calc(var(--radius-app) - 6 * var(--u)));
+}
+.connect-actions button span { flex: 1; }
+.connect-sheet small { display: block; font-weight: 400; color: var(--a-dim); margin-top: calc(2 * var(--u)); }
+.connect-actions button:is(:hover, :focus-visible), .connect-bar button:is(:hover, :focus-visible) { background: var(--a-hover); }
+.connect-bar { padding: calc(2 * var(--u)) calc(10 * var(--u)) calc(8 * var(--u)) calc(2 * var(--u)); }
+.connect-bar button { display: grid; place-items: center; width: var(--action-size); height: var(--action-size); border-radius: calc(8 * var(--u)); }
+.connect-bar strong { margin-left: auto; font-weight: 500; }
+.connect-preview .lt { height: calc(142 * var(--u)); border-radius: max(4px, calc(var(--radius-app) - 6 * var(--u))); }
+.connect-preview .lt-list { font-size: calc(20 * var(--u)); }
+.connect-preview p[role="status"] { padding: calc(10 * var(--u)) calc(8 * var(--u)) calc(4 * var(--u)); color: var(--a-dim); }
+
 .checkpoint-sheet h3 {
   display: flex; align-items: center; gap: calc(8 * var(--u)); font: inherit; font-weight: 500;
   margin: 0 var(--row-inset) calc(12 * var(--u));
@@ -1877,7 +1899,9 @@ label.sheet-row { cursor: pointer; overflow-wrap: normal; }
 .checkpoint-sheet .demo-remove { width: var(--action-size); padding: 0; }
 .demo-removed { padding: calc(12 * var(--u)) var(--row-inset) 0; }
 @container (max-width: 360px) {
-  .shot.checkpoint-sheet { --row-inset: 12px; }
+  .shot.connect-sheet, .shot.checkpoint-sheet { --row-inset: 12px; }
+  .connect-site img { width: 44px; height: 36px; object-fit: cover; }
+  .connect-sheet small { font-size: 13px; line-height: 18px; }
   .checkpoint-sheet button:not(.demo-remove) { padding-inline: 8px; }
 }
 @container (max-width: 300px) {
@@ -1889,7 +1913,7 @@ label.sheet-row { cursor: pointer; overflow-wrap: normal; }
 }
 @media (max-width: 720px) {
   .home-examples { display: block; min-height: 0; }
-  .shot.checkpoint-sheet { --u: clamp(1px, 0.2cqw, 1.16px); }
+  .shot.connect-sheet, .shot.checkpoint-sheet { --u: clamp(1px, 0.2cqw, 1.16px); }
   .home-examples details { width: 100%; }
   .home-art { position: static; width: 100%; margin-bottom: var(--wp--preset--spacing--sm); }
   .home-examples:not(:has(details[open]))::after { display: none; }

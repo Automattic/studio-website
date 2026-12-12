@@ -1489,6 +1489,29 @@
 })();
 
 /* Sample actions stay inside the site editing examples. */
+document.querySelectorAll('.connect-sheet').forEach(function (sheet) {
+  var choices = sheet.querySelector('.connect-choices');
+  var preview = sheet.querySelector('.connect-preview');
+  var back = preview.querySelector('button');
+  var selected;
+  choices.querySelectorAll('button').forEach(function (button) {
+    button.addEventListener('click', function () {
+      selected = button;
+      preview.querySelector('.connect-bar span').textContent = button.dataset.address;
+      preview.querySelector('strong').textContent = button.dataset.mode;
+      choices.hidden = true;
+      preview.hidden = false;
+      back.focus({ preventScroll: true });
+      preview.querySelector('[role="status"]').textContent = button.dataset.note;
+    });
+  });
+  back.addEventListener('click', function () {
+    preview.hidden = true;
+    choices.hidden = false;
+    selected.focus({ preventScroll: true });
+  });
+});
+
 document.querySelectorAll('.demo-history').forEach(function (history) {
   var sheet = history.closest('.checkpoint-sheet');
   var removed = [], notice = sheet.querySelector('.demo-removed');
