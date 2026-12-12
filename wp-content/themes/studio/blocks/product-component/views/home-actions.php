@@ -1,6 +1,6 @@
 <div class="ctas">
 <div class="hero-download" data-view-cta="desktop">
-	<a class="btn-lg solid" data-dl="hero" href="/download/#installers"><img alt="" class="os" hidden="" src="<?php echo esc_url( get_theme_file_uri( 'assets/product/' ) ); ?>img/i-apple.png"/><span data-download-label>View download options</span></a>
+	<a class="btn-lg solid" data-dl="hero" href="/download/#installers"><img alt="" class="os" hidden="" src="<?php echo esc_url( get_theme_file_uri( 'assets/product/' ) ); ?>img/i-apple.png"/><span data-download-label>Download</span></a>
 	<a class="hero-download-options" href="/download/#installers" hidden>All downloads</a>
 </div>
 <button aria-label="Copy install command" class="pill mono" data-copy="curl -fsSL https://wordpress.studio/install.sh | bash" data-view-cta="cli" hidden="" type="button">
