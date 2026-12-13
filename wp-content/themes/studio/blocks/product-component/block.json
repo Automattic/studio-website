@@ -42,7 +42,8 @@
 				"remix-featured",
 				"remix-community",
 				"remix-site",
-				"remix-shot"
+				"remix-shot",
+				"remix-propose"
 			],
 			"default": "home-preview"
 		}
