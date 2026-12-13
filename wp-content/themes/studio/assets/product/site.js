@@ -89,16 +89,20 @@
   /* The setup prompt, copied as written. One prompt for every agent: it installs the CLI, gives each agent its own
      connect command from the docs, and makes the first site with the CLI, because an agent only sees a newly added
      plugin or MCP server in its next session. */
+  // Each agent's own command to install the WordPress Studio plugin, from the docs.
+  var PLUGIN_INSTALLS = [
+    '   - In Claude Code, run claude plugin marketplace add Automattic/studio-plugins, then claude plugin install wp-studio@studio.',
+    '   - In Codex, run codex plugin marketplace add Automattic/studio-plugins, then codex plugin add wp-studio@studio.',
+    '   - In Grok Build, run grok plugin install Automattic/studio-plugins@claude-directory --trust.',
+    '   - In Google Antigravity, run agy plugin install https://github.com/Automattic/studio-plugins/tree/trunk/wp-studio.'
+  ];
   var SETUP = [
     'Set up WordPress Studio on this machine.',
     '',
     '1. Install the WordPress Studio CLI. On macOS or Linux, run curl -fsSL https://wordpress.studio/install.sh | bash. In Windows PowerShell, run irm https://wordpress.studio/install.ps1 | iex. The studio command is found in a new terminal, so open a new shell before you use it.',
     '',
-    '2. Connect WordPress Studio to this agent. Follow the one line that matches the agent you are.',
-    '   - In Claude Code, run claude plugin marketplace add Automattic/studio-plugins, then claude plugin install wp-studio@studio.',
-    '   - In Codex, run codex plugin marketplace add Automattic/studio-plugins, then codex plugin add wp-studio@studio.',
-    '   - In Grok Build, run grok plugin install Automattic/studio-plugins@claude-directory --trust.',
-    '   - In Google Antigravity, run agy plugin install https://github.com/Automattic/studio-plugins/tree/trunk/wp-studio.',
+    '2. Connect WordPress Studio to this agent. Follow the one line that matches the agent you are.'
+  ].concat(PLUGIN_INSTALLS, [
     '   - In Cursor, add a server named wordpress-studio to ~/.cursor/mcp.json, with the command studio and the argument mcp.',
     '   - In any other agent, add a local MCP server named wordpress-studio that runs studio mcp.',
     '   The plugins need Node.js 22 or later. If a plugin will not install, add the MCP server as in the last line.',
@@ -110,10 +114,11 @@
     '5. Tell me to start a new session, so the WordPress Studio tools are loaded next time.',
     '',
     'Docs: https://wordpress.studio/docs/mcp-on-studio/'
-  ].join('\n');
-  /* A WordPress Remix site's prompt: the site's page gives its title, page and bundle (remix.js). WordPress Studio's own
-     agent and a connected plugin or MCP server already have the studio command; any other agent installs it first. The
-     site is made with studio create, because WordPress Studio's site_create tool takes no Blueprint. */
+  ]).join('\n');
+  /* A WordPress Remix site's prompt: the site's page gives its title, page and bundle (remix.js). It works in WordPress
+     Studio's own agent and in one with its plugin or MCP server; any other agent gets the plugin, which loads in its next
+     session, or else the CLI, which works at once. The site is made with site_create when it takes a Blueprint, and
+     otherwise with studio create. */
   function remixPrompt(site) {
     var slug = site.remixTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'remix';
     return [
@@ -121,14 +126,17 @@
       '',
       '1. If you are the agent in WordPress Studio, or WordPress Studio\'s tools (its plugin or MCP server) are connected to you, go to step 3.',
       '',
-      '2. Install the WordPress Studio CLI. On macOS or Linux, run ' + INSTALL_UNIX + '. In Windows PowerShell, run ' + INSTALL_WIN + '. The studio command is found in a new terminal, so open a new shell before you use it.',
+      '2. Connect WordPress Studio to this agent with its plugin. Follow the one line that matches the agent you are.'
+    ].concat(PLUGIN_INSTALLS, [
+      '   The plugin needs Node.js 22 or later, and its tools load in a new session. Once it is installed, tell me to start a new session and paste this prompt again, and stop here.',
+      '   If there is no plugin for you (as in Cursor), or it will not install, install the WordPress Studio CLI instead. On macOS or Linux, run ' + INSTALL_UNIX + '. In Windows PowerShell, run ' + INSTALL_WIN + '. The studio command is found in a new terminal, so open a new shell, then go on to step 3.',
       '',
-      '3. Create the site from its Blueprint with the studio command (WordPress Studio\'s site_create tool can\'t take a Blueprint): studio create --name "' + site.remixTitle + '" --path ~/Studio/' + slug + ' --blueprint "' + site.remixBundle + '" --skip-browser. If that folder is taken, add a number to its name.',
+      '3. Create the site from its Blueprint. If your WordPress Studio site_create tool takes a Blueprint, use it with the name "' + site.remixTitle + '" and the Blueprint ' + site.remixBundle + '. Otherwise use the studio command, installing the CLI as in step 2 if it is missing: studio create --name "' + site.remixTitle + '" --path ~/Studio/' + slug + ' --blueprint "' + site.remixBundle + '" --skip-browser. If that folder is taken, add a number to its name.',
       '',
       '4. Tell me the site URL and how to log in.',
       '',
-      '5. Ask me what I would like to change first. If you did step 2, offer to connect WordPress Studio\'s tools to you so we can keep working on the site together: https://wordpress.studio/docs/mcp-on-studio/'
-    ].join('\n');
+      '5. Ask me what I would like to change first. If you installed the CLI in step 2, offer to connect WordPress Studio\'s tools to you as well, so we can keep working on the site together: https://wordpress.studio/docs/mcp-on-studio/'
+    ]).join('\n');
   }
 
   var PROMPTS = {
