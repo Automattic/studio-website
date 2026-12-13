@@ -34,12 +34,12 @@ Our own starter sites are uploaded with `Bearer <ADMIN_TOKEN>` in place of a tic
 | `/api/remix/<id>.zip` | The bundle. `?v=<updated>` (as `bundle_url` gives it) is cached for a year; without it, for a minute. |
 | `/api/remix/<id>/screenshot` | The screenshot, cached the same way. |
 
-Uploads must be a zip of at most 20 MiB with one `blueprint.json` (at the root or in one folder) holding a JSON object.
+Uploads must be a zip of at most 50 MiB with one `blueprint.json` (at the root or in one folder) holding a JSON object.
 
 ## How it works
 
 - **Tickets.** WordPress Studio never sends its WordPress.com token here. It asks WordPress.com for a ticket (`POST /wpcom/v2/studio-app/remix-ticket` → `{ ticket }`): an HS256 JWT with `sub` (the WordPress.com user id), `aud: "wordpress.studio/remix"`, `iat` and `exp`, valid for at most 15 minutes, signed with `TICKET_SECRET`. The worker checks the signature, the audience and the times, and keeps `sub` as the site's owner.
-- **Files** are stored in the Space's app storage through the Spacefast API, as private objects of at most 5 MiB (Spacefast's per-object limit), so a bundle is kept as up to four parts and read back as one stream. Workers have no storage binding, so the worker holds an API key, `STORAGE_TOKEN`, that can only reach this Space.
+- **Files** are stored in the Space's app storage through the Spacefast API, as private objects of at most 5 MiB (Spacefast's per-object limit), so a bundle is kept as up to ten parts, written at once, and read back as one stream. Workers have no storage binding, so the worker holds an API key, `STORAGE_TOKEN`, that can only reach this Space.
 - **Rows** are in the Space DB (`env.DB`), table `remix`: `id, user_id, title, description, preview_url, size, parts, screenshot, screenshot_type, featured, listed, categories, created, updated, removed`. Functions have no migration step; the worker creates the table on first use, and adds columns that came later.
 
 ## Settings

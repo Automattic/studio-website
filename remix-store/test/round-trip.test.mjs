@@ -104,7 +104,7 @@ test( 'round trip', async () => {
 	const noBlueprint = zip( { 'readme.txt': 'hi' } );
 	assert.equal( ( await send( 'POST', '/api/remix', { ticket: builder, body: noBlueprint } ) ).status, 422 );
 	assert.equal( ( await send( 'POST', '/api/remix', { ticket: builder, body: first, type: 'text/plain' } ) ).status, 415 );
-	const huge = zip( { 'blueprint.json': blueprint, 'big.bin': Buffer.alloc( 21 * 1024 * 1024 ) } );
+	const huge = zip( { 'blueprint.json': blueprint, 'big.bin': Buffer.alloc( 51 * 1024 * 1024 ) } );
 	assert.equal( ( await send( 'POST', '/api/remix', { ticket: builder, body: huge } ) ).status, 413 );
 	assert.equal( store.objects.size, 0 );
 

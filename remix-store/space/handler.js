@@ -3,7 +3,7 @@ import { deleteParts, putParts, readParts } from './lib/storage.js';
 import { verifyTicket } from './lib/ticket.js';
 import { checkBundle } from './lib/zip.js';
 
-export const MAX_BUNDLE_BYTES = 20 * 1024 * 1024;
+export const MAX_BUNDLE_BYTES = 50 * 1024 * 1024;
 const MAX_SCREENSHOT_BYTES = 2 * 1024 * 1024;
 const SCREENSHOT_TYPES = [ 'image/png', 'image/jpeg', 'image/webp' ];
 const ID_ALPHABET = 'abcdefghijkmnpqrstuvwxyz23456789';

@@ -17,13 +17,16 @@ async function failure( response, action ) {
 	return new Error( `Storage ${ action } answered ${ response.status } ${ detail.slice( 0, 200 ) }` );
 }
 
-/** Stores `bytes` as parts and returns their object ids, in order. */
+/** Stores `bytes` as parts, all at once to stay well within the request's 30 seconds, and returns their object ids, in order. */
 export async function putParts( env, name, bytes, type = 'application/octet-stream' ) {
-	const ids = [];
-	try {
-		for ( let start = 0, n = 1; start < bytes.byteLength; start += PART_BYTES, n++ ) {
+	const starts = [];
+	for ( let start = 0; start < bytes.byteLength; start += PART_BYTES ) {
+		starts.push( start );
+	}
+	const uploads = await Promise.allSettled(
+		starts.map( async ( start, index ) => {
 			const url = new URL( objectsUrl( env ) );
-			url.searchParams.set( 'filename', `${ name }.${ n }.part` );
+			url.searchParams.set( 'filename', `${ name }.${ index + 1 }.part` );
 			url.searchParams.set( 'public', 'false' );
 			const response = await fetch( url, {
 				method: 'POST',
@@ -34,11 +37,14 @@ export async function putParts( env, name, bytes, type = 'application/octet-stre
 				throw await failure( response, 'upload' );
 			}
 			const body = await response.json();
-			ids.push( ( body.data ?? body ).id );
-		}
-	} catch ( error ) {
+			return ( body.data ?? body ).id;
+		} )
+	);
+	const ids = uploads.filter( ( upload ) => upload.status === 'fulfilled' ).map( ( upload ) => upload.value );
+	const failed = uploads.find( ( upload ) => upload.status === 'rejected' );
+	if ( failed ) {
 		await deleteParts( env, ids );
-		throw error;
+		throw failed.reason;
 	}
 	return ids;
 }
