@@ -1,6 +1,9 @@
 /*
  * WordPress Remix: fills /remix and a site's page (/remix/<id>, which _redirects serves from /remix/site/) from
- * the WordPress Remix API (remix-store/ in this repository). Every link keeps the visitor's invite and utm_*.
+ * the WordPress Remix API (remix-store/ in this repository), and sends the proposals from /remix's form. A
+ * WordPress Studio preview's "Build one like this" link opens the same page as
+ * /remix/site/?blueprint=<bundle>&preview=<preview>&title=<title>, with the bundle on the preview's own host.
+ * Every link keeps the visitor's invite and utm_*.
  */
 ( function () {
 	'use strict';
@@ -28,6 +31,15 @@
 		utm.delete( 'invite' );
 		var path = invite ? '/invite/' + invite : '/download/';
 		return utm.size ? path + '?' + utm : path;
+	}
+
+	function httpsUrl( value ) {
+		try {
+			var url = new URL( value );
+			return url.protocol === 'https:' && value.length <= 500 ? url : null;
+		} catch ( e ) {
+			return null;
+		}
 	}
 
 	function get( url ) {
@@ -132,6 +144,52 @@
 		} );
 	}
 
+	// Propose a site: filled from the link a preview's page gives (see the site's page below).
+	var form = document.querySelector( '[data-remix-propose]' );
+	if ( form ) {
+		[ 'title', 'blueprint_url', 'preview_url' ].forEach( function ( name ) {
+			var value = params.get( name.replace( '_url', '' ) );
+			if ( value ) {
+				form.elements[ name ].value = value.slice( 0, 500 );
+			}
+		} );
+		form.addEventListener( 'submit', function ( event ) {
+			event.preventDefault();
+			var note = form.querySelector( '.remix-status' );
+			var button = form.querySelector( 'button' );
+			var body = { title: form.elements.title.value, blueprint_url: form.elements.blueprint_url.value };
+			if ( form.elements.preview_url.value ) {
+				body.preview_url = form.elements.preview_url.value;
+			}
+			button.disabled = true;
+			note.textContent = 'Sending…';
+			fetch( form.dataset.api + '/proposals', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify( body ),
+			} )
+				.then( function ( response ) {
+					return response.json().then( function ( data ) {
+						if ( ! response.ok ) {
+							throw data.message || 'The proposal didn’t go through.';
+						}
+					} );
+				} )
+				.then(
+					function () {
+						form.reset();
+						note.textContent = 'Thanks! The WordPress Studio team looks at every proposal before it goes on WordPress Remix.';
+					},
+					function ( reason ) {
+						note.textContent = ( typeof reason === 'string' ? reason : 'The proposal didn’t go through.' ) + ' Try again in a moment.';
+					}
+				)
+				.then( function () {
+					button.disabled = false;
+				} );
+		} );
+	}
+
 	var site = document.querySelector( '[data-remix-site]' );
 	if ( ! site ) {
 		return;
@@ -189,14 +247,24 @@
 		}
 	}
 
-	if ( ! id ) {
-		unavailable();
-		return;
+	// A WordPress Studio preview's site, from its "Build one like this" link: the bundle is on the preview's host.
+	function fromPreview() {
+		var blueprint = httpsUrl( params.get( 'blueprint' ) );
+		var preview = httpsUrl( params.get( 'preview' ) );
+		if ( ! blueprint || ! preview || blueprint.host !== preview.host ) {
+			return null;
+		}
+		return {
+			title: ( params.get( 'title' ) || '' ).trim().slice( 0, 200 ) || preview.host,
+			url: window.location.href,
+			bundle_url: blueprint.href,
+			preview_url: preview.href,
+		};
 	}
 
-	get( site.dataset.api + '/' + id ).then( function ( remix ) {
+	function show( remix, ref ) {
 		headline( remix.title, 'Made with WordPress Studio. Remix it into a site of your own.' );
-		open.href = 'wp-studio://add-site?blueprint_url=' + encodeURIComponent( remix.bundle_url ) + '&ref=remix';
+		open.href = 'wp-studio://add-site?blueprint_url=' + encodeURIComponent( remix.bundle_url ) + '&ref=' + ref;
 		copyPrompt.dataset.remixTitle = remix.title;
 		copyPrompt.dataset.remixPage = remix.url;
 		copyPrompt.dataset.remixBundle = remix.bundle_url;
@@ -217,7 +285,25 @@
 		if ( /Android|iPhone|iPad|iPod/i.test( navigator.userAgent ) || ( /Macintosh/.test( navigator.userAgent ) && navigator.maxTouchPoints > 1 ) ) {
 			say( 'WordPress Studio runs on macOS, Windows and Linux. Open this page on your computer to remix it.' );
 		}
-	}, failed );
+	}
+
+	if ( id ) {
+		get( site.dataset.api + '/' + id ).then( function ( remix ) {
+			show( remix, 'remix' );
+		}, failed );
+	} else if ( fromPreview() ) {
+		var preview = fromPreview();
+		show( preview, 'preview' );
+		var propose = shot.querySelector( '[data-remix-propose-link]' );
+		var query = new URLSearchParams( keep );
+		query.set( 'title', preview.title );
+		query.set( 'blueprint', preview.bundle_url );
+		query.set( 'preview', preview.preview_url );
+		propose.href = '/remix/?' + query + '#propose';
+		propose.hidden = false;
+	} else {
+		unavailable();
+	}
 
 	// When the page is still in front a moment after the click, WordPress Studio most likely didn't open.
 	var timer = null;

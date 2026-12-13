@@ -1,13 +1,26 @@
-import { findRemix, insertRemix, listRemixes, updateRemix } from './lib/db.js';
+import {
+	countProposals,
+	deleteProposal,
+	findProposal,
+	findProposalByUrl,
+	findRemix,
+	insertProposal,
+	insertRemix,
+	listProposals,
+	listRemixes,
+	listWaiting,
+	updateRemix,
+} from './lib/db.js';
+import { REVIEW_PAGE } from './lib/review-page.js';
 import { deleteParts, putParts, readParts } from './lib/storage.js';
-import { verifyTicket } from './lib/ticket.js';
 import { checkBundle } from './lib/zip.js';
 
 export const MAX_BUNDLE_BYTES = 50 * 1024 * 1024;
 const MAX_SCREENSHOT_BYTES = 2 * 1024 * 1024;
+const MAX_PROPOSALS = 300;
 const SCREENSHOT_TYPES = [ 'image/png', 'image/jpeg', 'image/webp' ];
 const ID_ALPHABET = 'abcdefghijkmnpqrstuvwxyz23456789';
-// WordPress Studio's own sites (featured starters) belong to this owner.
+// Every site belongs to the team: our starters, and the proposals it approved.
 const TEAM = '0';
 
 function json( body, status = 200, cache = 'no-store' ) {
@@ -38,10 +51,6 @@ function links( env, remix ) {
 	};
 }
 
-function bearer( request ) {
-	return request.headers.get( 'Authorization' )?.match( /^Bearer\s+(\S+)$/i )?.[ 1 ] ?? null;
-}
-
 async function sameSecret( a, b ) {
 	if ( ! a || ! b ) {
 		return false;
@@ -51,88 +60,62 @@ async function sameSecret( a, b ) {
 	return x.every( ( byte, i ) => byte === y[ i ] );
 }
 
-/** Who is asking: { admin } for the team's token, { userId } for a WordPress.com ticket, or null. */
-async function caller( request, env ) {
-	const token = bearer( request );
+/** The error response unless the request carries the team's key. */
+async function teamOnly( request, env ) {
+	const token = request.headers.get( 'Authorization' )?.match( /^Bearer\s+(\S+)$/i )?.[ 1 ];
 	if ( await sameSecret( token, env.ADMIN_TOKEN ) ) {
-		return { admin: true, userId: TEAM };
+		return null;
 	}
-	const userId = await verifyTicket( token, env.TICKET_SECRET );
-	return userId ? { admin: false, userId } : null;
+	return error( token ? 403 : 401, 'forbidden', 'Only the WordPress Studio team can do this.' );
 }
 
-/** The remix `id` if `who` may change it, or the error response. */
-async function owned( env, who, id ) {
-	const remix = await findRemix( env.DB, id );
-	if ( ! remix ) {
-		return { response: error( 404, 'not_found', 'There is no site with this id.' ) };
-	}
-	if ( ! who.admin && remix.user_id !== who.userId ) {
-		return { response: error( 403, 'forbidden', 'Only the person who shared this site can change it.' ) };
-	}
-	if ( remix.removed && ! who.admin ) {
-		return { response: error( 410, 'removed', 'This site was removed.' ) };
-	}
-	return { remix };
+function cleanTitle( value ) {
+	return typeof value === 'string' ? value.trim().replace( /\s+/g, ' ' ).slice( 0, 200 ) : '';
 }
 
 function readMetadata( request ) {
 	let title;
 	try {
-		title = decodeURIComponent( request.headers.get( 'X-Remix-Title' ) ?? '' ).trim().replace( /\s+/g, ' ' );
+		title = cleanTitle( decodeURIComponent( request.headers.get( 'X-Remix-Title' ) ?? '' ) );
 	} catch {
 		return { problem: 'X-Remix-Title must be URI-encoded.' };
 	}
 	if ( ! title ) {
 		return { problem: 'X-Remix-Title is required.' };
 	}
-	return { title: title.slice( 0, 200 ), previewUrl: httpsUrl( request.headers.get( 'X-Remix-Preview-Url' ) ) };
+	return { title, previewUrl: publicUrl( request.headers.get( 'X-Remix-Preview-Url' ) ) };
 }
 
-function httpsUrl( value ) {
+/** An https link to a public host, or null: no addresses, no localhost, no credentials. */
+function publicUrl( value ) {
 	try {
 		const url = new URL( value );
-		return url.protocol === 'https:' && value.length <= 500 ? url.href : null;
+		const host = url.hostname;
+		const local = host === 'localhost' || host.endsWith( '.localhost' ) || ! host.includes( '.' );
+		const address = /^[\d.]+$/.test( host ) || host.startsWith( '[' );
+		return url.protocol === 'https:' && ! local && ! address && ! url.username && value.length <= 500 ? url.href : null;
 	} catch {
 		return null;
 	}
 }
 
-async function readBody( request, limit ) {
-	if ( Number( request.headers.get( 'Content-Length' ) ) > limit ) {
+async function readBody( message, limit ) {
+	if ( Number( message.headers.get( 'Content-Length' ) ) > limit ) {
 		return null;
 	}
-	const bytes = new Uint8Array( await request.arrayBuffer() );
+	const bytes = new Uint8Array( await message.arrayBuffer() );
 	return bytes.byteLength > limit ? null : bytes;
 }
 
-const tooLarge = ( limit ) => error( 413, 'too_large', `The upload is limited to ${ limit / 1024 / 1024 } MiB.` );
+const tooLarge = ( limit ) => error( 413, 'too_large', `The bundle is limited to ${ limit / 1024 / 1024 } MiB.` );
 
-async function upload( request, env, id ) {
-	const who = await caller( request, env );
-	if ( ! who ) {
-		return error( 401, 'invalid_ticket', 'A valid WordPress.com ticket is required.' );
-	}
-	const { remix: existing, response } = id ? await owned( env, who, id ) : {};
-	if ( response ) {
-		return response;
-	}
-	const metadata = readMetadata( request );
-	if ( metadata.problem ) {
-		return error( 400, 'invalid_metadata', metadata.problem );
-	}
-	if ( ! /^application\/(zip|octet-stream)\b/i.test( request.headers.get( 'Content-Type' ) ?? '' ) ) {
-		return error( 415, 'unsupported_media_type', 'Send the bundle as application/zip.' );
-	}
-	const bytes = await readBody( request, MAX_BUNDLE_BYTES );
-	if ( ! bytes ) {
-		return tooLarge( MAX_BUNDLE_BYTES );
-	}
+/** Checks and stores a bundle as a new site, or in place of an existing one's. */
+async function store( env, bytes, { id, title, previewUrl, existing } ) {
 	const problem = await checkBundle( bytes );
 	if ( problem ) {
 		return error( 422, 'invalid_bundle', problem );
 	}
-	const remix = { id: id ?? newId(), userId: who.userId, ...metadata, size: bytes.byteLength, now: Date.now() };
+	const remix = { id: id ?? newId(), userId: TEAM, title, previewUrl, size: bytes.byteLength, now: Date.now() };
 	try {
 		remix.parts = await putParts( env, `${ remix.id }.zip`, bytes );
 	} catch ( failure ) {
@@ -148,14 +131,30 @@ async function upload( request, env, id ) {
 	return json( links( env, { ...existing, id: remix.id, updated: remix.now } ), existing ? 200 : 201 );
 }
 
-async function uploadScreenshot( request, env, id ) {
-	const who = await caller( request, env );
-	if ( ! who ) {
-		return error( 401, 'invalid_ticket', 'A valid WordPress.com ticket is required.' );
+/** Our own starter sites: the team uploads a bundle, or replaces one. */
+async function upload( request, env, id ) {
+	const existing = id ? await findRemix( env.DB, id ) : null;
+	if ( id && ! existing ) {
+		return error( 404, 'not_found', 'There is no site with this id.' );
 	}
-	const { remix, response } = await owned( env, who, id );
-	if ( response ) {
-		return response;
+	const metadata = readMetadata( request );
+	if ( metadata.problem ) {
+		return error( 400, 'invalid_metadata', metadata.problem );
+	}
+	if ( ! /^application\/(zip|octet-stream)\b/i.test( request.headers.get( 'Content-Type' ) ?? '' ) ) {
+		return error( 415, 'unsupported_media_type', 'Send the bundle as application/zip.' );
+	}
+	const bytes = await readBody( request, MAX_BUNDLE_BYTES );
+	if ( ! bytes ) {
+		return tooLarge( MAX_BUNDLE_BYTES );
+	}
+	return store( env, bytes, { id, ...metadata, existing } );
+}
+
+async function uploadScreenshot( request, env, id ) {
+	const remix = await findRemix( env.DB, id );
+	if ( ! remix || remix.removed ) {
+		return remix ? gone() : error( 404, 'not_found', 'There is no site with this id.' );
 	}
 	const type = ( request.headers.get( 'Content-Type' ) ?? '' ).split( ';' )[ 0 ].trim().toLowerCase();
 	if ( ! SCREENSHOT_TYPES.includes( type ) ) {
@@ -163,7 +162,7 @@ async function uploadScreenshot( request, env, id ) {
 	}
 	const bytes = await readBody( request, MAX_SCREENSHOT_BYTES );
 	if ( ! bytes ) {
-		return tooLarge( MAX_SCREENSHOT_BYTES );
+		return error( 413, 'too_large', `The screenshot is limited to ${ MAX_SCREENSHOT_BYTES / 1024 / 1024 } MiB.` );
 	}
 	let parts;
 	try {
@@ -180,17 +179,13 @@ async function uploadScreenshot( request, env, id ) {
 	return json( links( env, { ...remix, screenshot: parts[ 0 ], updated: now } ) );
 }
 
-/** The team features or lists a site, or edits how it shows on the showcase. */
 function categoryList( names ) {
 	const list = [ ...new Set( names.map( ( name ) => ( typeof name === 'string' ? name.trim() : '' ) ) ) ];
 	return list.length <= 5 && list.every( ( name ) => name && name.length <= 30 ) ? list : null;
 }
 
+/** The team features or lists a site, or edits how it shows on the showcase. */
 async function curate( request, env, id ) {
-	const who = await caller( request, env );
-	if ( ! who?.admin ) {
-		return error( who ? 403 : 401, 'forbidden', 'Only the WordPress Studio team can curate sites.' );
-	}
 	const remix = await findRemix( env.DB, id );
 	if ( ! remix || remix.removed ) {
 		return error( 404, 'not_found', 'There is no site with this id.' );
@@ -204,7 +199,7 @@ async function curate( request, env, id ) {
 	const changes = {
 		featured: Number.isInteger( body.featured ) && body.featured >= 0 ? body.featured : undefined,
 		listed: typeof body.listed === 'boolean' ? Number( body.listed ) : undefined,
-		title: typeof body.title === 'string' && body.title.trim() ? body.title.trim().slice( 0, 200 ) : undefined,
+		title: cleanTitle( body.title ) || undefined,
 		description: typeof body.description === 'string' ? body.description.trim().slice( 0, 300 ) || null : undefined,
 		categories: Array.isArray( body.categories ) ? categoryList( body.categories ) : undefined,
 	};
@@ -219,22 +214,81 @@ async function curate( request, env, id ) {
 	return json( links( env, { ...remix, updated: now } ) );
 }
 
-async function remove( request, env, id ) {
-	const who = await caller( request, env );
-	if ( ! who ) {
-		return error( 401, 'invalid_ticket', 'A valid WordPress.com ticket is required.' );
-	}
-	const { remix, response } = await owned( env, who, id );
-	if ( response?.status === 410 ) {
-		return new Response( null, { status: 204 } );
-	}
-	if ( response ) {
-		return response;
+async function remove( env, id ) {
+	const remix = await findRemix( env.DB, id );
+	if ( ! remix ) {
+		return error( 404, 'not_found', 'There is no site with this id.' );
 	}
 	if ( ! remix.removed ) {
 		await updateRemix( env.DB, id, { removed: Date.now(), parts: [], screenshot: null, featured: 0, listed: 0 }, Date.now() );
 		await deleteParts( env, [ ...remix.parts, ...( remix.screenshot ? [ remix.screenshot ] : [] ) ] );
 	}
+	return new Response( null, { status: 204 } );
+}
+
+/** Anyone proposes a site: its title, a link to its Blueprint bundle, and where to see it. */
+async function propose( request, env ) {
+	let body;
+	try {
+		body = await request.json();
+	} catch {
+		return error( 400, 'invalid_json', 'Send a JSON object.' );
+	}
+	const title = cleanTitle( body?.title );
+	const blueprintUrl = publicUrl( body?.blueprint_url );
+	const previewUrl = body?.preview_url ? publicUrl( body.preview_url ) : null;
+	if ( ! title || ! blueprintUrl || ( body?.preview_url && ! previewUrl ) ) {
+		return error( 400, 'invalid_proposal', 'Send a title, the https link to the site’s Blueprint bundle and, if you like, where to see the site.' );
+	}
+	const pending = await findProposalByUrl( env.DB, blueprintUrl );
+	if ( pending ) {
+		return json( { id: pending.id } );
+	}
+	if ( ( await countProposals( env.DB ) ) >= MAX_PROPOSALS ) {
+		return error( 429, 'too_many_proposals', 'Too many sites are waiting for review. Try again in a few days.' );
+	}
+	const id = newId();
+	await insertProposal( env.DB, { id, title, blueprintUrl, previewUrl, now: Date.now() } );
+	return json( { id }, 201 );
+}
+
+/** The review page's lists: the proposals, and the sites approved but not on the showcase yet. */
+async function review( env ) {
+	const [ proposals, waiting ] = await Promise.all( [ listProposals( env.DB ), listWaiting( env.DB ) ] );
+	return json( {
+		proposals: proposals.map( ( proposal ) => ( { ...proposal, created: new Date( proposal.created ).toISOString() } ) ),
+		waiting: waiting.map( ( remix ) => listing( env, remix ) ),
+	} );
+}
+
+/** Downloads the proposal's bundle and keeps a copy as a site, off the showcase until the team lists it. */
+async function approve( env, proposalId ) {
+	const proposal = await findProposal( env.DB, proposalId );
+	if ( ! proposal ) {
+		return error( 404, 'not_found', 'There is no proposal with this id.' );
+	}
+	let response;
+	try {
+		response = await fetch( proposal.blueprint_url, { redirect: 'follow' } );
+	} catch {
+		return error( 502, 'unreachable', 'The Blueprint could not be downloaded. Is its link still up?' );
+	}
+	if ( ! response.ok ) {
+		return error( 502, 'unreachable', `The Blueprint link answered ${ response.status }. Is it still up?` );
+	}
+	const bytes = await readBody( response, MAX_BUNDLE_BYTES );
+	if ( ! bytes ) {
+		return tooLarge( MAX_BUNDLE_BYTES );
+	}
+	const result = await store( env, bytes, { title: proposal.title, previewUrl: proposal.preview_url } );
+	if ( result.ok ) {
+		await deleteProposal( env.DB, proposalId );
+	}
+	return result;
+}
+
+async function discard( env, proposalId ) {
+	await deleteProposal( env.DB, proposalId );
 	return new Response( null, { status: 204 } );
 }
 
@@ -271,34 +325,75 @@ function listing( env, remix ) {
 	};
 }
 
+const reviewPage = () =>
+	new Response( REVIEW_PAGE, {
+		headers: {
+			'Content-Type': 'text/html; charset=utf-8',
+			'Cache-Control': 'no-store',
+			'Content-Security-Policy':
+				"default-src 'self'; img-src 'self' data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; frame-ancestors 'none'",
+			'X-Robots-Tag': 'noindex',
+		},
+	} );
+
+// The proposal form posts JSON from wordpress.studio, so the browser asks first.
+const preflight = () =>
+	new Response( null, {
+		status: 204,
+		headers: {
+			'Access-Control-Allow-Origin': '*',
+			'Access-Control-Allow-Methods': 'POST',
+			'Access-Control-Allow-Headers': 'Content-Type',
+			'Access-Control-Max-Age': '86400',
+		},
+	} );
+
+const notAllowed = () => error( 405, 'method_not_allowed', 'See the WordPress Remix API in remix-store/README.md.' );
+
+async function proposals( request, env, proposalId, approving ) {
+	if ( ! proposalId && request.method === 'OPTIONS' ) return preflight();
+	if ( ! proposalId && request.method === 'POST' ) return propose( request, env );
+	const refused = await teamOnly( request, env );
+	if ( refused ) return refused;
+	if ( ! proposalId && request.method === 'GET' ) return review( env );
+	if ( proposalId && approving && request.method === 'POST' ) return approve( env, proposalId );
+	if ( proposalId && ! approving && request.method === 'DELETE' ) return discard( env, proposalId );
+	return notAllowed();
+}
+
 export default {
 	async fetch( request, env ) {
 		const url = new URL( request.url );
 		const read = request.method === 'GET' || request.method === 'HEAD';
+		if ( /^\/review\/?$/.test( url.pathname ) ) {
+			return read ? reviewPage() : notAllowed();
+		}
+		const proposal = url.pathname.match( /^\/api\/remix\/proposals(?:\/([a-z2-9]{12})(\/approve)?)?\/?$/ );
+		if ( proposal ) {
+			return proposals( request, env, proposal[ 1 ], Boolean( proposal[ 2 ] ) );
+		}
 		const match = url.pathname.match( /^\/api\/remix(?:\/([a-z2-9]{12})(\.zip|\/screenshot)?)?\/?$/ );
 		if ( ! match ) {
 			return error( 404, 'not_found', 'There is no such endpoint.' );
 		}
 		const [ , id, part ] = match;
-		if ( ! id ) {
-			if ( read ) {
+		if ( read ) {
+			if ( ! id ) {
 				const remixes = await listRemixes( env.DB );
 				return json( { remixes: remixes.map( ( remix ) => listing( env, remix ) ) }, 200, 'public, max-age=60' );
 			}
-			if ( request.method === 'POST' ) return upload( request, env );
-		} else if ( part ) {
-			if ( read ) return file( request, env, id, url, part === '.zip' ? 'zip' : 'screenshot' );
-			if ( part === '/screenshot' && request.method === 'PUT' ) return uploadScreenshot( request, env, id );
-		} else {
-			if ( read ) {
-				const remix = await findRemix( env.DB, id );
-				if ( ! remix ) return error( 404, 'not_found', 'There is no site with this id.' );
-				return remix.removed ? gone() : json( listing( env, remix ), 200, 'public, max-age=60' );
-			}
-			if ( request.method === 'PUT' ) return upload( request, env, id );
-			if ( request.method === 'PATCH' ) return curate( request, env, id );
-			if ( request.method === 'DELETE' ) return remove( request, env, id );
+			if ( part ) return file( request, env, id, url, part === '.zip' ? 'zip' : 'screenshot' );
+			const remix = await findRemix( env.DB, id );
+			if ( ! remix ) return error( 404, 'not_found', 'There is no site with this id.' );
+			return remix.removed ? gone() : json( listing( env, remix ), 200, 'public, max-age=60' );
 		}
-		return error( 405, 'method_not_allowed', 'See the WordPress Remix API in remix-store/README.md.' );
+		const refused = await teamOnly( request, env );
+		if ( refused ) return refused;
+		if ( ! id && request.method === 'POST' ) return upload( request, env );
+		if ( part === '/screenshot' && request.method === 'PUT' ) return uploadScreenshot( request, env, id );
+		if ( id && ! part && request.method === 'PUT' ) return upload( request, env, id );
+		if ( id && ! part && request.method === 'PATCH' ) return curate( request, env, id );
+		if ( id && ! part && request.method === 'DELETE' ) return remove( env, id );
+		return notAllowed();
 	},
 };

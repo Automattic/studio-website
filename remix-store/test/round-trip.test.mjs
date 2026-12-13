@@ -1,11 +1,11 @@
-// POST → site → bundle → PUT → DELETE against the local store, then the showcase. BUNDLE and BUNDLE_2 name
-// real bundles from `studio export <file>.zip --mode blueprint`; without them the test makes its own.
+// The team's POST → site → bundle → PUT → DELETE against the local store, the showcase, and a proposal from
+// proposed to approved and listed. BUNDLE and BUNDLE_2 name real bundles from
+// `studio export <file>.zip --mode blueprint`; without them the test makes its own.
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { after, before, test } from 'node:test';
 import { start } from '../dev/server.mjs';
-import { signTicket } from '../space/lib/ticket.js';
 
 const crcTable = Array.from( { length: 256 }, ( _, n ) => {
 	for ( let k = 0; k < 8; k++ ) n = n & 1 ? 0xedb88320 ^ ( n >>> 1 ) : n >>> 1;
@@ -58,19 +58,29 @@ const second = process.env.BUNDLE_2
 	: zip( { 'blueprint.json': blueprint, 'uploads.zip': randomBytes( 12 * 1024 * 1024 ) } );
 
 let store;
-let builder;
-let stranger;
+
+// Proposed Blueprints live on public https hosts; the worker's downloads of them are answered here.
+const hosted = new Map();
+const realFetch = globalThis.fetch;
+globalThis.fetch = ( input, init ) => {
+	const url = String( input instanceof Request ? input.url : input );
+	if ( url.startsWith( 'https://preview.example.com/' ) ) {
+		return Promise.resolve( hosted.has( url ) ? new Response( hosted.get( url ) ) : new Response( 'Not found', { status: 404 } ) );
+	}
+	return realFetch( input, init );
+};
 
 before( async () => {
 	store = await start();
-	builder = await signTicket( 1001, store.env.TICKET_SECRET );
-	stranger = await signTicket( 2002, store.env.TICKET_SECRET );
 } );
 after( () => store.stop() );
 
-function send( method, path, { ticket, body, title = 'Family Farm', preview, type = 'application/zip' } = {} ) {
+const admin = () => store.env.ADMIN_TOKEN;
+const png = Buffer.concat( [ Buffer.from( '89504e470d0a1a0a', 'hex' ), randomBytes( 64 ) ] );
+
+function send( method, path, { token = admin(), body, title = 'Family Farm', preview, type = 'application/zip' } = {} ) {
 	const headers = { 'Content-Type': type, 'X-Remix-Title': encodeURIComponent( title ) };
-	if ( ticket ) headers.Authorization = `Bearer ${ ticket }`;
+	if ( token ) headers.Authorization = `Bearer ${ token }`;
 	if ( preview ) headers[ 'X-Remix-Preview-Url' ] = preview;
 	return fetch( store.origin + path, { method, headers, body } );
 }
@@ -82,10 +92,6 @@ async function download( url ) {
 	return Buffer.from( await response.arrayBuffer() );
 }
 
-
-const admin = () => store.env.ADMIN_TOKEN;
-const png = Buffer.concat( [ Buffer.from( '89504e470d0a1a0a', 'hex' ), randomBytes( 64 ) ] );
-
 function curate( id, body, token = admin() ) {
 	return fetch( `${ store.origin }/api/remix/${ id }`, {
 		method: 'PATCH',
@@ -94,22 +100,37 @@ function curate( id, body, token = admin() ) {
 	} );
 }
 
-test( 'round trip', async () => {
-	assert.equal( ( await send( 'POST', '/api/remix', { body: first } ) ).status, 401 );
-	const expired = await signTicket( 1001, store.env.TICKET_SECRET, { now: Math.floor( Date.now() / 1000 ) - 3600 } );
-	assert.equal( ( await send( 'POST', '/api/remix', { ticket: expired, body: first } ) ).status, 401 );
-	const forged = await signTicket( 1001, 'another-secret' );
-	assert.equal( ( await send( 'POST', '/api/remix', { ticket: forged, body: first } ) ).status, 401 );
-	assert.equal( ( await send( 'POST', '/api/remix', { ticket: builder, body: 'not a zip' } ) ).status, 422 );
-	const noBlueprint = zip( { 'readme.txt': 'hi' } );
-	assert.equal( ( await send( 'POST', '/api/remix', { ticket: builder, body: noBlueprint } ) ).status, 422 );
-	assert.equal( ( await send( 'POST', '/api/remix', { ticket: builder, body: first, type: 'text/plain' } ) ).status, 415 );
+function screenshot( id ) {
+	return fetch( `${ store.origin }/api/remix/${ id }/screenshot`, {
+		method: 'PUT',
+		headers: { Authorization: `Bearer ${ admin() }`, 'Content-Type': 'image/png' },
+		body: png,
+	} );
+}
+
+function propose( body ) {
+	return fetch( `${ store.origin }/api/remix/proposals`, {
+		method: 'POST',
+		headers: { 'Content-Type': 'application/json' },
+		body: JSON.stringify( body ),
+	} );
+}
+
+function review( method = 'GET', path = '', token = admin() ) {
+	return fetch( `${ store.origin }/api/remix/proposals${ path }`, { method, headers: token ? { Authorization: `Bearer ${ token }` } : {} } );
+}
+
+test( 'the team uploads, replaces and removes a site', async () => {
+	assert.equal( ( await send( 'POST', '/api/remix', { token: null, body: first } ) ).status, 401 );
+	assert.equal( ( await send( 'POST', '/api/remix', { token: 'not-the-key', body: first } ) ).status, 403 );
+	assert.equal( ( await send( 'POST', '/api/remix', { body: 'not a zip' } ) ).status, 422 );
+	assert.equal( ( await send( 'POST', '/api/remix', { body: zip( { 'readme.txt': 'hi' } ) } ) ).status, 422 );
+	assert.equal( ( await send( 'POST', '/api/remix', { body: first, type: 'text/plain' } ) ).status, 415 );
 	const huge = zip( { 'blueprint.json': blueprint, 'big.bin': Buffer.alloc( 51 * 1024 * 1024 ) } );
-	assert.equal( ( await send( 'POST', '/api/remix', { ticket: builder, body: huge } ) ).status, 413 );
+	assert.equal( ( await send( 'POST', '/api/remix', { body: huge } ) ).status, 413 );
 	assert.equal( store.objects.size, 0 );
 
 	const created = await send( 'POST', '/api/remix', {
-		ticket: builder,
 		body: first,
 		title: 'Family Farm & Co <3',
 		preview: 'https://example-preview.wpcomstaging.com/',
@@ -130,9 +151,9 @@ test( 'round trip', async () => {
 	assert.deepEqual( await download( remix.bundle_url ), first );
 	assert.deepEqual( await download( `${ store.origin }/api/remix/${ remix.id }.zip` ), first );
 
-	assert.equal( ( await send( 'PUT', `/api/remix/${ remix.id }`, { ticket: stranger, body: second } ) ).status, 403 );
-	assert.equal( ( await send( 'PUT', '/api/remix/aaaaaaaaaaaa', { ticket: builder, body: second } ) ).status, 404 );
-	const replaced = await send( 'PUT', `/api/remix/${ remix.id }`, { ticket: builder, body: second, title: 'Family Farm 3' } );
+	assert.equal( ( await send( 'PUT', `/api/remix/${ remix.id }`, { token: null, body: second } ) ).status, 401 );
+	assert.equal( ( await send( 'PUT', '/api/remix/aaaaaaaaaaaa', { body: second } ) ).status, 404 );
+	const replaced = await send( 'PUT', `/api/remix/${ remix.id }`, { body: second, title: 'Family Farm 3' } );
 	assert.equal( replaced.status, 200 );
 	const update = await replaced.json();
 	assert.equal( update.id, remix.id );
@@ -141,11 +162,7 @@ test( 'round trip', async () => {
 	assert.equal( store.objects.size, Math.ceil( second.length / ( 5 * 1024 * 1024 ) ) );
 	assert.equal( ( await ( await site() ).json() ).title, 'Family Farm 3' );
 
-	const shot = await fetch( `${ store.origin }/api/remix/${ remix.id }/screenshot`, {
-		method: 'PUT',
-		headers: { Authorization: `Bearer ${ builder }`, 'Content-Type': 'image/png' },
-		body: png,
-	} );
+	const shot = await screenshot( remix.id );
 	assert.equal( shot.status, 200 );
 	const { screenshot_url } = await shot.json();
 	const image = await fetch( screenshot_url );
@@ -153,32 +170,26 @@ test( 'round trip', async () => {
 	assert.deepEqual( Buffer.from( await image.arrayBuffer() ), png );
 	assert.equal( ( await ( await site() ).json() ).screenshot_url, screenshot_url );
 
-	assert.equal( ( await send( 'DELETE', `/api/remix/${ remix.id }`, { ticket: stranger } ) ).status, 403 );
-	assert.equal( ( await send( 'DELETE', `/api/remix/${ remix.id }`, { ticket: builder } ) ).status, 204 );
-	assert.equal( ( await send( 'DELETE', `/api/remix/${ remix.id }`, { ticket: builder } ) ).status, 204 );
+	assert.equal( ( await send( 'DELETE', `/api/remix/${ remix.id }`, { token: null } ) ).status, 401 );
+	assert.equal( ( await send( 'DELETE', `/api/remix/${ remix.id }` ) ).status, 204 );
+	assert.equal( ( await send( 'DELETE', `/api/remix/${ remix.id }` ) ).status, 204 );
 	assert.equal( store.objects.size, 0 );
 	assert.equal( ( await site() ).status, 410 );
 	assert.equal( ( await fetch( update.bundle_url ) ).status, 410 );
 	assert.equal( ( await fetch( screenshot_url ) ).status, 410 );
-	assert.equal( ( await send( 'PUT', `/api/remix/${ remix.id }`, { ticket: builder, body: first } ) ).status, 410 );
 	assert.equal( ( await fetch( `${ store.origin }/api/remix/zzzzzzzzzzzz` ) ).status, 404 );
 	assert.equal( ( await fetch( `${ store.origin }/remix` ) ).status, 404 );
 } );
 
 test( 'the showcase lists featured and listed sites only', async () => {
-	const starter = await ( await send( 'POST', '/api/remix', { ticket: admin(), body: first, title: 'Bakery starter' } ) ).json();
-	const shared = await ( await send( 'POST', '/api/remix', { ticket: builder, body: first, title: 'Lente Magazine' } ) ).json();
-	const hidden = await ( await send( 'POST', '/api/remix', { ticket: builder, body: first, title: 'Not listed' } ) ).json();
+	const starter = await ( await send( 'POST', '/api/remix', { body: first, title: 'Bakery starter' } ) ).json();
+	const shared = await ( await send( 'POST', '/api/remix', { body: first, title: 'Lente Magazine' } ) ).json();
+	const hidden = await ( await send( 'POST', '/api/remix', { body: first, title: 'Not listed' } ) ).json();
 
-	assert.equal( ( await curate( shared.id, { listed: true }, builder ) ).status, 403 );
+	assert.equal( ( await curate( shared.id, { listed: true }, 'not-the-key' ) ).status, 403 );
 	assert.equal( ( await curate( shared.id, { listed: true } ) ).status, 409 );
-	for ( const { id } of [ starter, shared ] ) {
-		await fetch( `${ store.origin }/api/remix/${ id }/screenshot`, {
-			method: 'PUT',
-			headers: { Authorization: `Bearer ${ admin() }`, 'Content-Type': 'image/png' },
-			body: png,
-		} );
-	}
+	await screenshot( starter.id );
+	await screenshot( shared.id );
 	assert.equal( ( await curate( starter.id, { categories: [ 'Store', 'x'.repeat( 31 ) ] } ) ).status, 400 );
 	assert.equal( ( await curate( starter.id, { categories: 'Store' } ) ).status, 200 );
 	assert.equal(
@@ -195,9 +206,86 @@ test( 'the showcase lists featured and listed sites only', async () => {
 	assert.equal( remixes[ 0 ].description, 'A warm bakery with a menu' );
 	assert.deepEqual( remixes.map( ( remix ) => remix.categories ), [ [ 'Store', 'Business' ], [] ] );
 
-	assert.equal( ( await send( 'DELETE', `/api/remix/${ shared.id }`, { ticket: admin() } ) ).status, 204 );
+	assert.equal( ( await send( 'DELETE', `/api/remix/${ shared.id }` ) ).status, 204 );
 	assert.equal( ( await fetch( `${ store.origin }/api/remix/${ shared.id }` ) ).status, 410 );
 	const after = await ( await fetch( `${ store.origin }/api/remix` ) ).json();
 	assert.deepEqual( after.remixes.map( ( remix ) => remix.title ), [ 'Bakery starter' ] );
 	assert.equal( ( await fetch( `${ store.origin }/api/remix/${ hidden.id }` ) ).status, 200 );
+	await send( 'DELETE', `/api/remix/${ starter.id }` );
+	await send( 'DELETE', `/api/remix/${ hidden.id }` );
+} );
+
+test( 'anyone proposes a site; the team approves or discards it', async () => {
+	const preflight = await fetch( `${ store.origin }/api/remix/proposals`, { method: 'OPTIONS' } );
+	assert.equal( preflight.status, 204 );
+	assert.equal( preflight.headers.get( 'access-control-allow-origin' ), '*' );
+	assert.match( preflight.headers.get( 'access-control-allow-headers' ), /Content-Type/ );
+
+	const bundleUrl = 'https://preview.example.com/remix.zip';
+	for ( const bad of [
+		{ title: 'No link' },
+		{ title: 'Not https', blueprint_url: 'http://preview.example.com/remix.zip' },
+		{ title: 'Local', blueprint_url: 'https://localhost/remix.zip' },
+		{ title: 'Address', blueprint_url: 'https://10.0.0.1/remix.zip' },
+		{ title: 'Bad preview', blueprint_url: bundleUrl, preview_url: 'javascript:alert(1)' },
+		{ title: '  ', blueprint_url: bundleUrl },
+	] ) {
+		assert.equal( ( await propose( bad ) ).status, 400, bad.title );
+	}
+
+	const proposed = await propose( { title: '  Lente   Magazine ', blueprint_url: bundleUrl, preview_url: 'https://preview.example.com/' } );
+	assert.equal( proposed.status, 201 );
+	const { id } = await proposed.json();
+	assert.deepEqual( await ( await propose( { title: 'Again', blueprint_url: bundleUrl } ) ).json(), { id } );
+	const other = await ( await propose( { title: 'Gone soon', blueprint_url: 'https://preview.example.com/other.zip' } ) ).json();
+
+	assert.equal( ( await review( 'GET', '', null ) ).status, 401 );
+	assert.equal( ( await review( 'GET', '', 'not-the-key' ) ).status, 403 );
+	assert.equal( ( await review( 'POST', `/${ id }/approve`, null ) ).status, 401 );
+	assert.equal( ( await review( 'DELETE', `/${ id }`, null ) ).status, 401 );
+	const before = await ( await review() ).json();
+	assert.deepEqual(
+		before.proposals.map( ( proposal ) => [ proposal.title, proposal.blueprint_url, proposal.preview_url ] ),
+		[ [ 'Lente Magazine', bundleUrl, 'https://preview.example.com/' ], [ 'Gone soon', 'https://preview.example.com/other.zip', null ] ]
+	);
+	assert.deepEqual( before.waiting, [] );
+
+	const unreachable = await review( 'POST', `/${ id }/approve` );
+	assert.equal( unreachable.status, 502 );
+	hosted.set( bundleUrl, 'not a zip' );
+	assert.equal( ( await review( 'POST', `/${ id }/approve` ) ).status, 422 );
+	assert.equal( ( await ( await review() ).json() ).proposals.length, 2 );
+
+	hosted.set( bundleUrl, first );
+	const approved = await review( 'POST', `/${ id }/approve` );
+	assert.equal( approved.status, 201 );
+	const remix = await approved.json();
+	assert.deepEqual( await download( remix.bundle_url ), first );
+	assert.equal( ( await review( 'POST', `/${ id }/approve` ) ).status, 404 );
+
+	const middle = await ( await review() ).json();
+	assert.deepEqual( middle.proposals.map( ( proposal ) => proposal.title ), [ 'Gone soon' ] );
+	assert.deepEqual( middle.waiting.map( ( site ) => [ site.id, site.title, site.preview_url ] ), [
+		[ remix.id, 'Lente Magazine', 'https://preview.example.com/' ],
+	] );
+	assert.deepEqual( ( await ( await fetch( `${ store.origin }/api/remix` ) ).json() ).remixes, [] );
+
+	await screenshot( remix.id );
+	assert.equal( ( await curate( remix.id, { listed: true, categories: [ 'Magazine' ] } ) ).status, 200 );
+	const { remixes } = await ( await fetch( `${ store.origin }/api/remix` ) ).json();
+	assert.deepEqual( remixes.map( ( site ) => [ site.title, site.categories ] ), [ [ 'Lente Magazine', [ 'Magazine' ] ] ] );
+
+	assert.equal( ( await review( 'DELETE', `/${ other.id }` ) ).status, 204 );
+	const last = await ( await review() ).json();
+	assert.deepEqual( last, { proposals: [], waiting: [] } );
+} );
+
+test( 'the review page is served to anyone and holds no data', async () => {
+	const page = await fetch( `${ store.origin }/review` );
+	assert.equal( page.status, 200 );
+	assert.match( page.headers.get( 'content-type' ), /^text\/html/ );
+	assert.match( page.headers.get( 'content-security-policy' ), /frame-ancestors 'none'/ );
+	assert.equal( page.headers.get( 'x-robots-tag' ), 'noindex' );
+	assert.match( await page.text(), /Team key/ );
+	assert.equal( ( await fetch( `${ store.origin }/review`, { method: 'POST' } ) ).status, 405 );
 } );

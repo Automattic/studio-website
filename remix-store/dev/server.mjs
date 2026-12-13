@@ -1,12 +1,11 @@
 // Local stand-in for the WordPress Remix Space, since `sf dev` doesn't run Functions: the worker behind a
 // Node server, env.DB on SQLite, and the Spacefast storage API (5 MiB objects) in memory.
-// `npm run dev` signs a test ticket and prints the admin token to use with curl.
+// `npm run dev` prints the team key for the review page (/review) and curl.
 import { randomBytes } from 'node:crypto';
 import http from 'node:http';
 import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
 import worker from '../space/handler.js';
-import { signTicket } from '../space/lib/ticket.js';
 
 const OBJECT_LIMIT = 5 * 1024 * 1024;
 
@@ -53,7 +52,6 @@ async function readBody( request ) {
 export async function start( { port = 0, db = ':memory:', env: overrides = {} } = {} ) {
 	const objects = new Map();
 	const env = {
-		TICKET_SECRET: 'test-ticket-secret',
 		ADMIN_TOKEN: 'test-admin-token',
 		STORAGE_TOKEN: 'test-storage-token',
 		SPACE_ID: 'spc_local',
@@ -102,6 +100,5 @@ if ( process.argv[ 1 ] === fileURLToPath( import.meta.url ) ) {
 		port: Number( process.env.PORT ?? 8787 ),
 		db: process.env.DB_FILE ?? ':memory:',
 	} );
-	const ticket = await signTicket( 1, store.env.TICKET_SECRET );
-	console.log( `WordPress Remix store on ${ store.origin }\nTicket for user 1 (10 minutes): ${ ticket }\nAdmin token: ${ store.env.ADMIN_TOKEN }` );
+	console.log( `WordPress Remix store on ${ store.origin }, review page ${ store.origin }/review\nTeam key: ${ store.env.ADMIN_TOKEN }` );
 }
