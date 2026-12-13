@@ -4,7 +4,7 @@ The WordPress Studio website and its documentation.
 
 - The repository root is the site's folder: the `studio` block theme, the `studio-docs` plugin, the uploads, the SQLite database and `DESIGN.md`. WordPress core is not tracked, because Studio installs it when it creates a site.
 - `video/` is the Remotion project for the original product video.
-- `remix-store/` is WordPress Remix, the showcase of WordPress sites to start from, our starter sites and the ones people share from WordPress Studio. Its pages, `/remix` and `/remix/<id>`, are WordPress pages here; `remix-store/` is the API behind them, in its own Space at `https://studio-remix.space.fast/api/remix`. See [its README](remix-store/README.md).
+- WordPress Remix, the showcase of WordPress sites to start from, has its pages here: `/remix`, `/remix/propose` and `/remix/<id>` are WordPress pages. The API behind them and the team's admin are in [Automattic/studio-remix](https://github.a8c.com/Automattic/studio-remix), in their own Space at `https://studio-remix.space.fast/api/remix`.
 
 ## Load the site in Studio
 
@@ -86,7 +86,7 @@ The site is published as static files to a [Spacefast](https://spacefast.com) Sp
 
 The [Deploy workflow](.github/workflows/deploy.yml) builds the site on GitHub Actions and publishes it to production:
 
-- on every push to `main`, unless it only touches `video/` or `remix-store/`;
+- on every push to `main`, unless it only touches `video/`;
 - every day at 06:17 UTC, when the docs in Automattic/studio are ahead of the live site (`npm run docs:check`), so docs changes reach the site without a commit here;
 - by hand: **Actions → Deploy → Run workflow**, with a choice of `production` or `preview`. Production runs only from `main`; a preview can be built from any branch and gets its own URL.
 
