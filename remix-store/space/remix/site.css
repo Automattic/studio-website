@@ -1,0 +1,143 @@
+/* WordPress Remix pages. The rules and class names are the website's (wp-content/themes/studio/assets/product/site.css
+   and theme.json, values resolved), so these pages read as part of wordpress.studio. Keep them in step. */
+@font-face { font-family: Inter; src: url(/remix/inter.woff2) format("woff2"); font-weight: 400 700; font-display: swap; }
+
+:root {
+  color-scheme: dark;
+  --color-bg: #0E0E0E;
+  --color-surface: #232323;
+  --color-text: #EBEBEB;
+  --color-text-muted: #848484;
+  --color-text-muted-on-surface: #8A8A8A;
+  --color-strong: #FFFFFF;
+  --color-strong-hover: #E6E6E6;
+  --line: #ffffff1a;
+  --font-sans: Inter, "Inter fallback: Arial", ui-sans-serif, system-ui, sans-serif;
+  --body-line-height: 1.55;
+  --text-2xl: clamp(1.75rem, 1.5rem + 1.111vw, 2.5rem);
+  --gutter: clamp(20px, 4vw, 64px);
+  --page-max: 1540px;
+  --section-top: clamp(72px, 4rem + 4.4vw, 136px);
+  --block-gap: clamp(48px, 2.4rem + 3.3vw, 88px);
+  --grid-gap: clamp(12px, 0.5rem + 1.1vw, 24px);
+  --row-pad: clamp(20px, 1rem + 1.1vw, 32px);
+  --radius-card: clamp(24px, 2.5vw, 36px);
+  --media-inset: clamp(12px, 2.8vw, 40px);
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+    --color-bg: #FDFCFC;
+    --color-surface: #F1F0EE;
+    --color-text: #000000;
+    --color-text-muted: #777169;
+    --color-text-muted-on-surface: #726C64;
+    --color-strong: #000000;
+    --color-strong-hover: #292524;
+    --line: #0000000d;
+  }
+}
+
+html { -webkit-text-size-adjust: 100%; }
+body {
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding-inline: var(--gutter);
+  background-color: var(--color-bg);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 320px;
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: var(--body-line-height);
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-wrap: anywhere;
+  overflow-x: hidden;
+}
+@media (prefers-color-scheme: light) { body { background-image: none; } }
+h1, h2, h3, p, ul, ol { margin: 0; padding: 0; font-weight: 400; }
+h1, h2, h3 { text-wrap: balance; }
+p { text-wrap: pretty; }
+ul, ol { list-style: none; }
+a { color: inherit; text-decoration: none; }
+img { display: block; max-width: 100%; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--color-strong); outline-offset: 3px; }
+
+/* Nav */
+.nav { position: relative; display: flex; align-items: center; justify-content: space-between; padding-top: 16px; }
+.nav .logo a { position: relative; display: flex; align-items: center; gap: 9px; font: 500 18px/28px var(--font-sans); letter-spacing: -0.04em; white-space: nowrap; }
+.nav .logo a::before { content: ""; flex: none; width: 28px; height: 28px; border-radius: 6px; background: var(--color-strong); }
+.nav .logo a::after { content: ""; position: absolute; inset-inline-start: 3.5px; width: 21px; height: 21px; background: var(--color-bg); mask: url(/remix/wordpress-mark.svg) center / contain no-repeat; -webkit-mask: url(/remix/wordpress-mark.svg) center / contain no-repeat; }
+.nav-items { display: flex; gap: inherit; align-items: center; }
+.nav-links { position: absolute; left: 50%; translate: -50%; display: flex; align-items: center; gap: 32px; font-size: 1rem; line-height: 24px; color: var(--color-text-muted); }
+.nav-links a:hover, .nav-links a[aria-current], .nav-actions .text-link:hover, .footer a:hover { color: var(--color-text); }
+.nav-actions { display: flex; align-items: center; gap: 24px; font-size: 1rem; line-height: 24px; }
+.nav-actions .text-link { color: var(--color-text-muted); }
+.nav-download a { display: flex; align-items: center; height: 36px; padding-inline: 16px; background: var(--color-strong); color: var(--color-bg); border-radius: 999px; font-size: 0.9375rem; line-height: 24px; transition: background-color 150ms ease, color 150ms ease; }
+.nav-download a:hover, .btn-lg.solid:hover { background: var(--color-strong-hover); }
+
+/* Hero */
+.hero {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 24px;
+  padding-top: calc(var(--block-gap) - var(--text-2xl) * 0.22 - 4px);
+  padding-bottom: var(--block-gap);
+}
+.display { font-size: var(--text-2xl); font-weight: 400; letter-spacing: -0.04em; line-height: 1.22; text-wrap: balance; }
+.hero .display em { font-style: normal; color: var(--color-text-muted); }
+.lede { max-width: 29em; color: var(--color-text-muted); }
+.ctas { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.btn-lg { display: flex; align-items: center; height: 36px; padding-inline: 16px; border-radius: 999px; font-size: 0.9375rem; line-height: 24px; white-space: nowrap; }
+.btn-lg.solid { background: var(--color-strong); color: var(--color-bg); }
+.btn-lg.outline { border: 1px solid var(--color-surface); transition: background-color 150ms ease; }
+.btn-lg.outline:hover { background: var(--color-surface); }
+.start-status { color: var(--color-text-muted); }
+.start-status:empty { display: none; }
+.start-status a { color: var(--color-text); }
+
+/* The site's screenshot in a rounded frame, like the product demos. */
+.frame { display: block; overflow: hidden; border-radius: var(--radius-card); background: var(--color-surface); padding: var(--media-inset) var(--media-inset) 0; }
+.frame img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; border-radius: calc(var(--radius-card) * 0.45) calc(var(--radius-card) * 0.45) 0 0; }
+.frame-caption { display: flex; justify-content: space-between; gap: 16px; padding-block: 16px 32px; color: var(--color-text-muted); }
+.frame-caption a { color: var(--color-text); }
+.frame-caption a:hover { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+
+/* Showcase */
+.section { padding-bottom: var(--section-top); }
+.section-title { padding-bottom: clamp(32px, 1.25rem + 1.4vw, 48px); font-size: clamp(1.125rem, 1rem + 0.556vw, 1.5rem); letter-spacing: -0.02em; line-height: 1.4; }
+.remixes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--grid-gap); }
+.remixes a { display: flex; flex-direction: column; height: 100%; overflow: hidden; border-radius: var(--radius-card); background: var(--color-surface); }
+.remixes .shot { aspect-ratio: 16 / 10; margin: var(--media-inset) var(--media-inset) 0; border-radius: calc(var(--radius-card) * 0.45) calc(var(--radius-card) * 0.45) 0 0; background: var(--color-bg); object-fit: cover; object-position: top; }
+.remixes .label { display: flex; flex-direction: column; gap: 4px; padding: var(--row-pad); }
+.remixes .label span { color: var(--color-text-muted-on-surface); }
+.remixes a:hover strong { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.remixes strong { font-weight: 400; }
+.empty { color: var(--color-text-muted); }
+
+/* Footer */
+.footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px; padding-block: 32px; color: var(--color-text-muted); }
+.footer ul { display: flex; flex-wrap: wrap; gap: 16px 32px; }
+
+@media (max-width: 1100px) { .remixes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 900px) {
+  .nav { flex-wrap: wrap; row-gap: 16px; }
+  .hero { padding-top: calc(var(--block-gap) - var(--text-2xl) * 0.22 - 10px); }
+  .nav-links { position: static; translate: none; order: 3; width: 100%; gap: 24px; font-size: 0.875rem; }
+}
+@media (max-width: 640px) {
+  :root { --text-2xl: 1.625rem; }
+  .nav-actions .text-link { display: none; }
+  .nav .logo a { font-size: 1rem; }
+  .hero { padding-top: calc(var(--block-gap) - var(--text-2xl) * 0.22 - 2px); }
+  .hero .ctas { flex-direction: column; align-items: stretch; align-self: stretch; }
+  .ctas > .btn-lg { justify-content: center; }
+  .remixes { grid-template-columns: minmax(0, 1fr); }
+  .footer { flex-direction: column; align-items: flex-start; gap: 32px; }
+  .footer ul { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .footer > p { order: 1; }
+}
+@media (pointer: coarse) {
+  .btn-lg { height: auto; min-height: 44px; padding-inline: 20px; }
+  .footer a, .nav-links a { padding-block: 8px; }
+}

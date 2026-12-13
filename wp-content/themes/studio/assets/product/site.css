@@ -586,6 +586,12 @@ section.closing { border-radius: var(--radius-card); overflow: hidden; color: va
 .steps strong { font-size: var(--wp--preset--font-size--studio-title); letter-spacing: -0.02em; line-height: var(--wp--custom--studio--typography--line-height--title); }
 .steps span { color: var(--color-text-muted); }
 
+/* /new: the prompt from a "Build one like this" card, shown once start.js has read it from the link. */
+.new-prompt { display: none; flex-direction: column; gap: var(--wp--preset--spacing--xs); padding: var(--row-pad); border-radius: var(--radius-app); background: var(--color-surface); }
+.new-prompt.has-prompt { display: flex; }
+.new-prompt .new-prompt-label { color: var(--color-text-muted-on-surface); font-size: var(--wp--preset--font-size--studio-small); }
+.new-prompt .new-prompt-text { max-height: 18em; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+
 /* /agents */
 
 /* /developers */

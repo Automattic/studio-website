@@ -1,0 +1,69 @@
+# WordPress Remix
+
+WordPress Remix is the showcase of WordPress sites to start from, at `wordpress.studio/remix`: our featured starter sites and the sites people share from WordPress Studio. Every site has its own page with **Remix this site**, which opens it in WordPress Studio as a new site of the visitor's own. WordPress Studio lists the same sites (`GET /api/remix`) where you pick a Blueprint for a new site.
+
+When a WordPress Studio preview allows remixes, `studio preview create/update` uploads a Blueprint bundle of the site here, and the preview's badge (“Made with WordPress Studio · Build one like this”) links to the site's page. A shared site is on the showcase only once the team lists it.
+
+This folder is a Spacefast Functions worker in its own Space (`studio-remix` in the `studio` team), so worker code, uploaded bundles and secrets stay out of the website's Space, which is republished whole on every merge. wordpress.studio proxies `/remix` and `/api/remix` to it (`_redirects` at the repository root).
+
+The pages use the website's own markup and styles (`space/remix/site.css` repeats the rules of `wp-content/themes/studio/assets/product/site.css` with the values of `theme.json`), so they read as part of wordpress.studio in light and dark. Change both together.
+
+## API
+
+| URL | |
+|---|---|
+| `GET /api/remix` | The showcase: `{ remixes: [{ id, url, bundle_url, screenshot_url, title, description, preview_url, featured, updated }] }`, featured sites first in their order, then the listed ones, newest first. |
+| `POST /api/remix` | New site. Body: the zip (`application/zip`). Headers: `Authorization: Bearer <ticket>`, `X-Remix-Title` (URI-encoded), optional `X-Remix-Preview-Url` (https). → `201 { id, url, bundle_url }` |
+| `PUT /api/remix/<id>` | Replace the bundle, title and preview link. Only the person who shared it. → `200 { id, url, bundle_url }` |
+| `PUT /api/remix/<id>/screenshot` | The site's screenshot (PNG, JPEG or WebP, at most 2 MiB). → `200 { …, screenshot_url }` |
+| `PATCH /api/remix/<id>` | The team only (`Bearer <ADMIN_TOKEN>`). JSON with any of `featured` (order, `0` takes it off), `listed` (`true` puts a shared site on the showcase), `title`, `description`. A site needs a screenshot first. |
+| `DELETE /api/remix/<id>` | Remove the site, its bundle and screenshot. The person who shared it, or the team for a takedown. → `204` |
+
+Our own starter sites are uploaded with `Bearer <ADMIN_TOKEN>` in place of a ticket, then given a screenshot and featured.
+
+| Page | |
+|---|---|
+| `/remix` | The showcase: Featured, then From the community. Indexed. |
+| `/remix/<id>` | The site: **Remix this site** (`wp-studio://add-site?blueprint_url=…&ref=remix`) and Download WordPress Studio, through `/invite/<code>` when the link has `invite`. `utm_*` and `invite` are kept on every link. Indexed once the site is on the showcase, `noindex` until then. A removed site answers 410 with a “no longer available” page. |
+| `/remix/<id>.zip` | The bundle. `?v=<updated>` (as `bundle_url` gives it) is cached for a year; without it, for a minute. |
+| `/remix/<id>/screenshot` | The screenshot, cached the same way. |
+
+Uploads must be a zip of at most 20 MiB with one `blueprint.json` (at the root or in one folder) holding a JSON object.
+
+## How it works
+
+- **Tickets.** WordPress Studio never sends its WordPress.com token here. It asks WordPress.com for a ticket (`POST /wpcom/v2/studio-app/remix-ticket` → `{ ticket }`): an HS256 JWT with `sub` (the WordPress.com user id), `aud: "wordpress.studio/remix"`, `iat` and `exp`, valid for at most 15 minutes, signed with `TICKET_SECRET`. The worker checks the signature, the audience and the times, and keeps `sub` as the site's owner.
+- **Files** are stored in the Space's app storage through the Spacefast API, as private objects of at most 5 MiB (Spacefast's per-object limit), so a bundle is kept as up to four parts and read back as one stream. Workers have no storage binding, so the worker holds an API key, `STORAGE_TOKEN`, that can only reach this Space.
+- **Rows** are in the Space DB (`env.DB`), table `remix`: `id, user_id, title, description, preview_url, size, parts, screenshot, screenshot_type, featured, listed, created, updated, removed`. Functions have no migration step; the worker creates the table on first use.
+- Everything else (`/remix/site.css`, the font and the WordPress mark) is a static file in `space/remix/`.
+
+## Settings
+
+Space variables (`sf env set NAME --space studio-remix`, secrets unless noted):
+
+| Name | |
+|---|---|
+| `TICKET_SECRET` | Shared with WordPress.com, which signs the tickets. |
+| `STORAGE_TOKEN` | Spacefast API key with storage read and write on this Space only. |
+| `SPACE_ID` | This Space's id (`spc_…`), not secret. |
+| `ADMIN_TOKEN` | The team's key, for curating, our own uploads and takedowns. |
+| `PUBLIC_ORIGIN` | Optional, not secret. The origin in the links the store returns; `https://wordpress.studio` by default. |
+
+## Develop and test
+
+`sf dev` doesn't run Functions, so `dev/server.mjs` runs the worker behind a Node server, with SQLite for `env.DB` and the storage API in memory:
+
+```bash
+npm test                 # POST → page → bundle → PUT → screenshot → DELETE, the showcase, and the refusals
+npm run dev              # the store on http://127.0.0.1:8787, a ticket for user 1 and the admin token
+```
+
+`BUNDLE=<file> BUNDLE_2=<file> npm test` runs the round trip with real bundles from `studio export <file>.zip --mode blueprint`.
+
+## Deploy
+
+The [Deploy WordPress Remix workflow](../.github/workflows/deploy-remix-store.yml) tests and publishes `space/` on every push to `main` that touches this folder (the website's deploy skips it). It uses the website's deploy key, the repository secret `SPACEFAST_TOKEN`; if that key turns out to be limited to the website's Space, give this workflow a key of its own. By hand:
+
+```bash
+npm test && sf publish space --team studio --space studio-remix
+```

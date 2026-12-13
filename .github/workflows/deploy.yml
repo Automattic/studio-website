@@ -6,7 +6,7 @@ name: Deploy
 on:
   push:
     branches: [main]
-    paths-ignore: ['video/**']
+    paths-ignore: ['video/**', 'remix-store/**']
   schedule:
     - cron: '17 6 * * *'
   workflow_dispatch:

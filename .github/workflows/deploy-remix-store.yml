@@ -1,0 +1,58 @@
+# Tests WordPress Remix and publishes remix-store/space to its own Spacefast Space on every push to main
+# that touches it, and by hand from the Actions tab. See remix-store/README.md.
+name: Deploy WordPress Remix
+
+on:
+  push:
+    branches: [main]
+    paths: ['remix-store/**', '.github/workflows/deploy-remix-store.yml']
+  pull_request:
+    paths: ['remix-store/**']
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Publish to production, or to a preview version with its own URL
+        type: choice
+        options: [production, preview]
+        default: production
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - working-directory: remix-store
+        run: npm test
+
+  deploy:
+    needs: test
+    if: >-
+      github.event_name != 'pull_request' && github.repository == 'Automattic/studio-website'
+      && (github.ref == 'refs/heads/main' || inputs.target == 'preview')
+    runs-on: ubuntu-latest
+    concurrency:
+      group: deploy-remix-store
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - name: Publish to Spacefast
+        env:
+          SPACEFAST_TOKEN: ${{ secrets.SPACEFAST_TOKEN }}
+          SPACEFAST_NON_INTERACTIVE: 1
+          TARGET: ${{ inputs.target || 'production' }}
+        run: |
+          npx --yes spacefast@0.9.0 publish remix-store/space --team studio --space studio-remix \
+            --target "$TARGET" --yes --wait --message "$(git log -1 --format=%s)"

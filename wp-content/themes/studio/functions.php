@@ -364,15 +364,16 @@ add_action( 'wp_head', function () {
 	echo '<script type="application/ld+json">' . wp_json_encode( $graph, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG ) . "</script>\n";
 }, 1 );
 
-// The app entry, download confirmation, and Cloud plans are available by direct link.
-const STUDIO_HIDDEN_PAGES = array( 'start', 'download/thanks', 'cloud' );
+// The app entry, download confirmation, Cloud plans and the "Build one like this" page are available by
+// direct link.
+const STUDIO_HIDDEN_PAGES = array( 'start', 'download/thanks', 'cloud', 'new' );
 
 add_filter( 'wp_robots', function ( $robots ) {
 	return is_page() && in_array( get_page_uri(), STUDIO_HIDDEN_PAGES, true ) ? array_merge( $robots, array( 'noindex' => true, 'follow' => true ) ) : $robots;
 } );
 
 add_action( 'wp_enqueue_scripts', function () {
-	if ( ! is_page( 'start' ) ) {
+	if ( ! is_page( array( 'start', 'new' ) ) ) {
 		return;
 	}
 	wp_enqueue_script(

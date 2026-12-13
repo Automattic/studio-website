@@ -11,3 +11,9 @@
 
 # Studio invite links. WordPress.com remembers the invite before sending the friend back here.
 /invite/:code  https://wordpress.com/studio/invite/:code/  302
+
+# WordPress Remix, the showcase of sites to start from, lives in its own Space (remix-store/ in this repository).
+/remix         https://studio-remix.space.fast/remix              200
+/remix/*       https://studio-remix.space.fast/remix/:splat       200
+/api/remix     https://studio-remix.space.fast/api/remix          200
+/api/remix/*   https://studio-remix.space.fast/api/remix/:splat   200
