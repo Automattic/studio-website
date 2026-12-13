@@ -68,19 +68,66 @@
 		return item;
 	}
 
+	// The showcase: one list per section, and filters for the categories its sites are in (?category= keeps one).
 	var lists = document.querySelectorAll( '[data-remixes]' );
+	var filters = document.querySelector( '[data-remix-filters]' );
 	if ( lists.length ) {
 		get( lists[ 0 ].dataset.api ).then( function ( data ) {
 			lists.forEach( function ( list ) {
 				var featured = list.dataset.remixes === 'featured';
-				var remixes = data.remixes.filter( function ( remix ) {
-					return remix.featured === featured;
+				data.remixes.forEach( function ( remix ) {
+					if ( remix.featured === featured ) {
+						var item = card( list.dataset.api, remix );
+						item.dataset.categories = JSON.stringify( remix.categories || [] );
+						list.appendChild( item );
+					}
 				} );
-				remixes.forEach( function ( remix ) {
-					list.appendChild( card( list.dataset.api, remix ) );
-				} );
-				list.closest( 'section' ).hidden = ! remixes.length;
 			} );
+			var counts = {};
+			data.remixes.forEach( function ( remix ) {
+				( remix.categories || [] ).forEach( function ( name ) {
+					counts[ name ] = true;
+				} );
+			} );
+			var names = Object.keys( counts ).sort( function ( a, b ) {
+				return a.localeCompare( b );
+			} );
+			var chosen = params.get( 'category' );
+			show( names.indexOf( chosen ) === -1 ? null : chosen );
+			if ( filters && names.length ) {
+				[ null ].concat( names ).forEach( function ( name ) {
+					var button = document.createElement( 'button' );
+					button.type = 'button';
+					button.textContent = name || 'All';
+					button.setAttribute( 'aria-pressed', String( name === chosen || ( ! name && names.indexOf( chosen ) === -1 ) ) );
+					button.addEventListener( 'click', function () {
+						filters.querySelectorAll( 'button' ).forEach( function ( other ) {
+							other.setAttribute( 'aria-pressed', String( other === button ) );
+						} );
+						show( name );
+						var url = new URL( window.location.href );
+						if ( name ) {
+							url.searchParams.set( 'category', name );
+						} else {
+							url.searchParams.delete( 'category' );
+						}
+						history.replaceState( null, '', url );
+					} );
+					filters.appendChild( button );
+				} );
+				filters.hidden = false;
+			}
+		} );
+	}
+
+	function show( name ) {
+		lists.forEach( function ( list ) {
+			var any = false;
+			list.querySelectorAll( 'li' ).forEach( function ( item ) {
+				item.hidden = !! name && JSON.parse( item.dataset.categories ).indexOf( name ) === -1;
+				any = any || ! item.hidden;
+			} );
+			list.closest( 'section' ).hidden = ! any;
 		} );
 	}
 

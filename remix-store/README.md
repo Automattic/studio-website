@@ -13,18 +13,18 @@ The pages are WordPress pages of the website, edited like the others:
 | `remix` (`/remix`) | The showcase: Featured, then From the community. |
 | `remix/site` | The page every site is shown on: `_redirects` serves it for `/remix/<id>`. Hidden from search (`STUDIO_HIDDEN_PAGES`). |
 
-`wp-content/themes/studio/assets/js/remix.js` fills them from `GET /api/remix` and `GET /api/remix/<id>`: the cards, then the site's title, its picture, **Remix this site** (`wp-studio://add-site?blueprint_url=…&ref=remix`) and Download WordPress Studio, through `/invite/<code>` when the link has `invite`. `utm_*` and `invite` are kept on every link. A removed or unknown site shows “This site is no longer available”. The lists and buttons are the `remix-*` WordPress Studio components (`blocks/product-component/views/`). `STUDIO_REMIX_API` in `functions.php` is where they read from; set it in a local `mu-plugins` file to try the pages against `npm run dev` (which allows any origin).
+`wp-content/themes/studio/assets/js/remix.js` fills them from `GET /api/remix` and `GET /api/remix/<id>`: the cards and a filter for each category the sites are in (`?category=` picks one), then the site's title, its picture, **Remix this site** (`wp-studio://add-site?blueprint_url=…&ref=remix`) and Download WordPress Studio, through `/invite/<code>` when the link has `invite`. `utm_*` and `invite` are kept on every link. A removed or unknown site shows “This site is no longer available”. The lists and buttons are the `remix-*` WordPress Studio components (`blocks/product-component/views/`). `STUDIO_REMIX_API` in `functions.php` is where they read from; set it in a local `mu-plugins` file to try the pages against `npm run dev` (which allows any origin).
 
 ## API
 
 | URL | |
 |---|---|
-| `GET /api/remix` | The showcase, readable from any origin: `{ remixes: [{ id, url, bundle_url, screenshot_url, title, description, preview_url, featured, updated }] }`, featured sites first in their order, then the listed ones, newest first. |
+| `GET /api/remix` | The showcase, readable from any origin: `{ remixes: [{ id, url, bundle_url, screenshot_url, title, description, preview_url, featured, categories, updated }] }`, featured sites first in their order, then the listed ones, newest first. |
 | `GET /api/remix/<id>` | One site, as in the showcase, listed or not. `404` unknown, `410` removed. |
 | `POST /api/remix` | New site. Body: the zip (`application/zip`). Headers: `Authorization: Bearer <ticket>`, `X-Remix-Title` (URI-encoded), optional `X-Remix-Preview-Url` (https). → `201 { id, url, bundle_url }` |
 | `PUT /api/remix/<id>` | Replace the bundle, title and preview link. Only the person who shared it. → `200 { id, url, bundle_url }` |
 | `PUT /api/remix/<id>/screenshot` | The site's screenshot (PNG, JPEG or WebP, at most 2 MiB). → `200 { …, screenshot_url }` |
-| `PATCH /api/remix/<id>` | The team only (`Bearer <ADMIN_TOKEN>`). JSON with any of `featured` (order, `0` takes it off), `listed` (`true` puts a shared site on the showcase), `title`, `description`. A site needs a screenshot first. |
+| `PATCH /api/remix/<id>` | The team only (`Bearer <ADMIN_TOKEN>`). JSON with any of `featured` (order, `0` takes it off), `listed` (`true` puts a shared site on the showcase), `title`, `description`, `categories` (up to 5 names, such as `["Blog"]`; the showcase's filters). A site needs a screenshot first. |
 | `DELETE /api/remix/<id>` | Remove the site, its bundle and screenshot. The person who shared it, or the team for a takedown. → `204` |
 
 Our own starter sites are uploaded with `Bearer <ADMIN_TOKEN>` in place of a ticket, then given a screenshot and featured.
@@ -40,7 +40,7 @@ Uploads must be a zip of at most 20 MiB with one `blueprint.json` (at the root o
 
 - **Tickets.** WordPress Studio never sends its WordPress.com token here. It asks WordPress.com for a ticket (`POST /wpcom/v2/studio-app/remix-ticket` → `{ ticket }`): an HS256 JWT with `sub` (the WordPress.com user id), `aud: "wordpress.studio/remix"`, `iat` and `exp`, valid for at most 15 minutes, signed with `TICKET_SECRET`. The worker checks the signature, the audience and the times, and keeps `sub` as the site's owner.
 - **Files** are stored in the Space's app storage through the Spacefast API, as private objects of at most 5 MiB (Spacefast's per-object limit), so a bundle is kept as up to four parts and read back as one stream. Workers have no storage binding, so the worker holds an API key, `STORAGE_TOKEN`, that can only reach this Space.
-- **Rows** are in the Space DB (`env.DB`), table `remix`: `id, user_id, title, description, preview_url, size, parts, screenshot, screenshot_type, featured, listed, created, updated, removed`. Functions have no migration step; the worker creates the table on first use.
+- **Rows** are in the Space DB (`env.DB`), table `remix`: `id, user_id, title, description, preview_url, size, parts, screenshot, screenshot_type, featured, listed, categories, created, updated, removed`. Functions have no migration step; the worker creates the table on first use, and adds columns that came later.
 
 ## Settings
 

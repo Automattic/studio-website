@@ -180,6 +180,11 @@ async function uploadScreenshot( request, env, id ) {
 }
 
 /** The team features or lists a site, or edits how it shows on the showcase. */
+function categoryList( names ) {
+	const list = [ ...new Set( names.map( ( name ) => ( typeof name === 'string' ? name.trim() : '' ) ) ) ];
+	return list.length <= 5 && list.every( ( name ) => name && name.length <= 30 ) ? list : null;
+}
+
 async function curate( request, env, id ) {
 	const who = await caller( request, env );
 	if ( ! who?.admin ) {
@@ -200,7 +205,11 @@ async function curate( request, env, id ) {
 		listed: typeof body.listed === 'boolean' ? Number( body.listed ) : undefined,
 		title: typeof body.title === 'string' && body.title.trim() ? body.title.trim().slice( 0, 200 ) : undefined,
 		description: typeof body.description === 'string' ? body.description.trim().slice( 0, 300 ) || null : undefined,
+		categories: Array.isArray( body.categories ) ? categoryList( body.categories ) : undefined,
 	};
+	if ( changes.categories === null ) {
+		return error( 400, 'invalid_categories', 'Send categories as a list of at most 5 names of at most 30 characters.' );
+	}
 	if ( ( changes.featured > 0 || changes.listed ) && ! remix.screenshot ) {
 		return error( 409, 'no_screenshot', 'Add a screenshot before the site goes on the showcase.' );
 	}
@@ -256,6 +265,7 @@ function listing( env, remix ) {
 		description: remix.description,
 		preview_url: remix.preview_url,
 		featured: remix.featured > 0,
+		categories: remix.categories,
 		updated: new Date( remix.updated ).toISOString(),
 	};
 }

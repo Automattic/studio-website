@@ -179,7 +179,12 @@ test( 'the showcase lists featured and listed sites only', async () => {
 			body: png,
 		} );
 	}
-	assert.equal( ( await curate( starter.id, { featured: 1, description: 'A warm bakery with a menu' } ) ).status, 200 );
+	assert.equal( ( await curate( starter.id, { categories: [ 'Store', 'x'.repeat( 31 ) ] } ) ).status, 400 );
+	assert.equal( ( await curate( starter.id, { categories: 'Store' } ) ).status, 200 );
+	assert.equal(
+		( await curate( starter.id, { featured: 1, description: 'A warm bakery with a menu', categories: [ 'Store', ' Business ', 'Store' ] } ) ).status,
+		200
+	);
 	assert.equal( ( await curate( shared.id, { listed: true } ) ).status, 200 );
 
 	const { remixes } = await ( await fetch( `${ store.origin }/api/remix` ) ).json();
@@ -188,6 +193,7 @@ test( 'the showcase lists featured and listed sites only', async () => {
 		[ [ 'Bakery starter', true ], [ 'Lente Magazine', false ] ]
 	);
 	assert.equal( remixes[ 0 ].description, 'A warm bakery with a menu' );
+	assert.deepEqual( remixes.map( ( remix ) => remix.categories ), [ [ 'Store', 'Business' ], [] ] );
 
 	assert.equal( ( await send( 'DELETE', `/api/remix/${ shared.id }`, { ticket: admin() } ) ).status, 204 );
 	assert.equal( ( await fetch( `${ store.origin }/api/remix/${ shared.id }` ) ).status, 410 );

@@ -592,7 +592,16 @@ section.closing { border-radius: var(--radius-card); overflow: hidden; color: va
 .new-prompt .new-prompt-label { color: var(--color-text-muted-on-surface); font-size: var(--wp--preset--font-size--studio-small); }
 .new-prompt .new-prompt-text { max-height: 18em; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
 
-/* /remix: the cards follow the testimonials (surface, card radius, grid gap), with the site's picture on top. */
+/* /remix: the filters look like the homepage's Desktop and CLI switch. The cards follow the testimonials (surface,
+   card radius, grid gap), with the site's picture on top. The page ends a section's distance above the closing banner. */
+#page-remix, #page-remix-site { padding-bottom: var(--section-top); }
+.remix-filters { display: flex; flex-wrap: wrap; gap: 4px; }
+.remix-filters[hidden] { display: none; }
+.remix-filters button { height: 36px; padding-inline: 16px; border-radius: var(--wp--custom--rounded--pill); color: var(--color-text-muted); font-family: var(--wp--preset--font-family--inter); font-size: 0.9375rem; line-height: 24px; transition: background-color 150ms ease, color 150ms ease; }
+.remix-filters button:hover { color: var(--color-text); }
+.remix-filters button[aria-pressed="true"] { background: var(--color-surface); color: var(--color-text); }
+.remix-list[hidden] { display: none; }
+.remix-list[hidden] + .remix-list { padding-top: 0; }
 .remixes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--grid-gap); margin-top: var(--wp--preset--spacing--md); }
 .remixes a { display: flex; flex-direction: column; height: 100%; overflow: hidden; border-radius: var(--radius-card); background: var(--color-surface); }
 .remixes img { aspect-ratio: 16 / 10; width: calc(100% - 2 * var(--media-inset)); margin: var(--media-inset) var(--media-inset) 0; border-radius: var(--radius-app) var(--radius-app) 0 0; background: var(--color-bg); object-fit: cover; object-position: top; }
@@ -609,7 +618,7 @@ section.closing { border-radius: var(--radius-card); overflow: hidden; color: va
 .remix-status { color: var(--color-text-muted); }
 .remix-status:empty { display: none; }
 .remix-status a { color: var(--color-text); }
-.remix-shot { margin: 0 0 var(--section-top); }
+.remix-shot { margin: 0; }
 .remix-frame { overflow: hidden; padding: var(--media-inset) var(--media-inset) 0; border-radius: var(--radius-card); background: var(--color-surface); }
 .remix-frame img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; border-radius: var(--radius-app) var(--radius-app) 0 0; }
 .remix-frame:has(img:not([src])) { display: none; }
