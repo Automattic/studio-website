@@ -614,16 +614,34 @@ section.closing { border-radius: var(--radius-card); overflow: hidden; color: va
 
 /* A WordPress Remix site: remix.js fills the heading, the buttons and the picture. */
 #page-remix-site:not(.is-ready, .is-unavailable) .remix-actions { visibility: hidden; }
-#page-remix-site.is-unavailable :is(.lede, .remix-shot) { display: none; }
+#page-remix-site.is-unavailable :is(.lede, .remix-shot, .remix-offer, .remix-more) { display: none; }
 .remix-status { color: var(--color-text-muted); }
 .remix-status:empty { display: none; }
 .remix-status a { color: var(--color-text); }
 .remix-shot { margin: 0; }
-.remix-frame { overflow: hidden; padding: var(--media-inset) var(--media-inset) 0; border-radius: var(--radius-card); background: var(--color-surface); }
-.remix-frame img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; border-radius: var(--radius-app) var(--radius-app) 0 0; }
-.remix-frame:has(img:not([src])) { display: none; }
-.remix-shot figcaption { display: flex; justify-content: space-between; gap: var(--wp--preset--spacing--sm); padding-top: var(--wp--preset--spacing--sm); color: var(--color-text-muted); }
-.remix-shot figcaption a:hover { color: var(--color-text); }
+.remix-frame { overflow: hidden; padding: 0 var(--media-inset); border-radius: var(--radius-card); background: var(--color-surface); }
+.remix-chrome { display: flex; align-items: center; gap: var(--wp--preset--spacing--sm); min-height: 44px; color: var(--color-text-muted-on-surface); font-size: 0.875rem; }
+.remix-dots { display: flex; gap: 6px; }
+.remix-dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--color-bg); }
+.remix-host { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; }
+.remix-chrome a { color: var(--color-text); white-space: nowrap; }
+.remix-chrome a:hover { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.remix-frame img, .remix-live { display: block; width: 100%; aspect-ratio: 16 / 10; border-radius: var(--radius-app) var(--radius-app) 0 0; background: var(--color-bg); }
+.remix-frame img { object-fit: cover; object-position: top; }
+.remix-frame :is(img, .remix-live)[hidden] { display: none; }
+.remix-live { position: relative; overflow: hidden; }
+.remix-live iframe { position: absolute; top: 0; left: 0; width: 1280px; height: 800px; border: 0; transform-origin: 0 0; pointer-events: none; }
+.remix-offer { display: flex; align-items: center; gap: var(--wp--preset--spacing--sm); margin-top: var(--wp--preset--spacing--sm); padding: var(--row-pad); border-radius: var(--radius-card); background: var(--color-surface); }
+.remix-offer[hidden] { display: none; }
+.remix-offer p { flex: 1; margin: 0; }
+.remix-offer strong { display: block; font-weight: 500; }
+.remix-offer span { color: var(--color-text-muted-on-surface); }
+.remix-offer .btn-lg.outline { flex: none; padding-left: 14px; border-color: var(--color-bg); }
+.remix-offer .btn-lg.outline:hover { background: var(--color-bg); }
+.remix-more { margin: var(--wp--preset--spacing--sm) 0 0; }
+.remix-more a { color: var(--color-text-muted); }
+.remix-more a:hover { color: var(--color-text); }
+@media (max-width: 640px) { .remix-offer { flex-direction: column; align-items: stretch; } .remix-offer .btn-lg.outline { justify-content: center; } }
 
 /* /remix/propose: a community Blueprint. */
 .remix-propose { display: grid; gap: var(--wp--preset--spacing--sm); width: 100%; max-width: 560px; margin-top: var(--wp--preset--spacing--md); }
