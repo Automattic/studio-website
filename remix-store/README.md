@@ -10,7 +10,7 @@ The pages are WordPress pages of the website, edited like the others:
 
 | Page | |
 |---|---|
-| `remix` (`/remix`) | The showcase: Featured, then From the community. |
+| `remix` (`/remix`) | The showcase: Featured, then From the community. Hidden from search until launch (`STUDIO_HIDDEN_PAGES`). |
 | `remix/site` | The page every site is shown on: `_redirects` serves it for `/remix/<id>`. Hidden from search (`STUDIO_HIDDEN_PAGES`). |
 
 `wp-content/themes/studio/assets/js/remix.js` fills them from `GET /api/remix` and `GET /api/remix/<id>`: the cards, then the site's title, its picture, **Remix this site** (`wp-studio://add-site?blueprint_url=…&ref=remix`) and Download WordPress Studio, through `/invite/<code>` when the link has `invite`. `utm_*` and `invite` are kept on every link. A removed or unknown site shows “This site is no longer available”. The lists and buttons are the `remix-*` WordPress Studio components (`blocks/product-component/views/`). `STUDIO_REMIX_API` in `functions.php` is where they read from; set it in a local `mu-plugins` file to try the pages against `npm run dev` (which allows any origin).
