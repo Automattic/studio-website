@@ -141,6 +141,7 @@
 	var status = page.querySelector( '.remix-status' );
 	var open = site.querySelector( '[data-remix-open]' );
 	var downloadLink = site.querySelector( '[data-remix-download]' );
+	var copyPrompt = site.querySelector( '[data-remix-copy]' );
 	var shot = page.querySelector( '.remix-shot' );
 	var id = ( window.location.pathname.match( /^\/remix\/([a-z2-9]{12})\/?$/ ) || [] )[ 1 ];
 
@@ -196,6 +197,10 @@
 	get( site.dataset.api + '/' + id ).then( function ( remix ) {
 		headline( remix.title, 'Made with WordPress Studio. Remix it into a site of your own.' );
 		open.href = 'wp-studio://add-site?blueprint_url=' + encodeURIComponent( remix.bundle_url ) + '&ref=remix';
+		copyPrompt.dataset.remixTitle = remix.title;
+		copyPrompt.dataset.remixPage = remix.url;
+		copyPrompt.dataset.remixBundle = remix.bundle_url;
+		copyPrompt.hidden = false;
 		page.classList.add( 'is-ready' );
 		if ( remix.screenshot_url ) {
 			var img = shot.querySelector( '[data-remix-shot]' );

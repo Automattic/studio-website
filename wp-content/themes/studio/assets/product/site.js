@@ -111,7 +111,24 @@
     '',
     'Docs: https://wordpress.studio/docs/mcp-on-studio/'
   ].join('\n');
+  /* A WordPress Remix site's prompt: the site's page gives its title, page and bundle (remix.js). It makes the site with
+     the studio command, which takes a Blueprint bundle's URL, so it works the same in WordPress Studio's own agent. */
+  function remixPrompt(site) {
+    return [
+      'Create a local WordPress site from "' + site.remixTitle + '" on WordPress Remix (' + site.remixPage + '), with WordPress Studio.',
+      '',
+      '1. Check that the studio command works: run studio --version. If it is missing, install the WordPress Studio CLI. On macOS or Linux, run ' + INSTALL_UNIX + '. In Windows PowerShell, run ' + INSTALL_WIN + '. The studio command is found in a new terminal, so open a new shell before you use it.',
+      '',
+      '2. Create the site from its Blueprint bundle, in a new folder named after it in my WordPress Studio sites folder (~/Studio by default): studio create --name "' + site.remixTitle + '" --path <that folder> --blueprint "' + site.remixBundle + '". Run studio create --help to check the options.',
+      '',
+      '3. Run studio status in that folder, then tell me the site URL and how to log in.',
+      '',
+      '4. Ask me what I would like to change first. If the WordPress Studio tools are not connected to you, offer to connect them so we can keep working on the site together: https://wordpress.studio/docs/mcp-on-studio/'
+    ].join('\n');
+  }
+
   var PROMPTS = {
+    remix: function (btn) { return remixPrompt(btn.dataset); },
     setup: function () { return SETUP; },
     cli: function () { return SETUP; },
     plugin: function () { return SETUP; }
@@ -168,7 +185,7 @@
     btn.addEventListener('click', function () { copy(btn.dataset.copy, btn); });
   });
   $$('[data-copy-prompt]').forEach(function (btn) {
-    btn.addEventListener('click', function () { copy(PROMPTS[btn.dataset.copyPrompt](), btn); });
+    btn.addEventListener('click', function () { copy(PROMPTS[btn.dataset.copyPrompt](btn), btn); });
   });
   $$('.code pre').forEach(function (pre) {
     pre.tabIndex = 0;
