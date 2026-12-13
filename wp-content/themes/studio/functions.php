@@ -364,9 +364,9 @@ add_action( 'wp_head', function () {
 	echo '<script type="application/ld+json">' . wp_json_encode( $graph, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG ) . "</script>\n";
 }, 1 );
 
-// The app entry, download confirmation, Cloud plans, the "Build one like this" page and WordPress Remix
-// (not launched yet: remove 'remix' to list it) are available by direct link.
-const STUDIO_HIDDEN_PAGES = array( 'start', 'download/thanks', 'cloud', 'new', 'remix', 'remix/site' );
+// The app entry, download confirmation, Cloud plans, the "Build one like this" page and the page every
+// WordPress Remix site is shown on are available by direct link.
+const STUDIO_HIDDEN_PAGES = array( 'start', 'download/thanks', 'cloud', 'new', 'remix/site' );
 
 // The WordPress Remix API (remix-store/), which _redirects serves from the site's own origin.
 if ( ! defined( 'STUDIO_REMIX_API' ) ) {
