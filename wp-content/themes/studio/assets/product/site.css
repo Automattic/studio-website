@@ -586,6 +586,45 @@ section.closing { border-radius: var(--radius-card); overflow: hidden; color: va
 .steps strong { font-size: var(--wp--preset--font-size--studio-title); letter-spacing: -0.02em; line-height: var(--wp--custom--studio--typography--line-height--title); }
 .steps span { color: var(--color-text-muted); }
 
+/* /new: the prompt from a "Build one like this" card, shown once start.js has read it from the link. */
+.new-prompt { display: none; flex-direction: column; gap: var(--wp--preset--spacing--xs); padding: var(--row-pad); border-radius: var(--radius-app); background: var(--color-surface); }
+.new-prompt.has-prompt { display: flex; }
+.new-prompt .new-prompt-label { color: var(--color-text-muted-on-surface); font-size: var(--wp--preset--font-size--studio-small); }
+.new-prompt .new-prompt-text { max-height: 18em; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* /remix: the filters look like the homepage's Desktop and CLI switch. The cards follow the testimonials (surface,
+   card radius, grid gap), with the site's picture on top. The page ends a section's distance above the closing banner. */
+#page-remix, #page-remix-site { padding-bottom: var(--section-top); }
+.remix-filters { display: flex; flex-wrap: wrap; gap: 4px; }
+.remix-filters[hidden] { display: none; }
+.remix-filters button { height: 36px; padding-inline: 16px; border-radius: var(--wp--custom--rounded--pill); color: var(--color-text-muted); font-family: var(--wp--preset--font-family--inter); font-size: 0.9375rem; line-height: 24px; transition: background-color 150ms ease, color 150ms ease; }
+.remix-filters button:hover { color: var(--color-text); }
+.remix-filters button[aria-pressed="true"] { background: var(--color-surface); color: var(--color-text); }
+.remix-list[hidden] { display: none; }
+.remix-list[hidden] + .remix-list { padding-top: 0; }
+.remixes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--grid-gap); margin-top: var(--wp--preset--spacing--md); }
+.remixes a { display: flex; flex-direction: column; height: 100%; overflow: hidden; border-radius: var(--radius-card); background: var(--color-surface); }
+.remixes img { aspect-ratio: 16 / 10; width: calc(100% - 2 * var(--media-inset)); margin: var(--media-inset) var(--media-inset) 0; border-radius: var(--radius-app) var(--radius-app) 0 0; background: var(--color-bg); object-fit: cover; object-position: top; }
+.remixes .label { display: flex; flex-direction: column; gap: 4px; padding: var(--row-pad); }
+.remixes strong { font-weight: 400; }
+.remixes .label span { color: var(--color-text-muted-on-surface); }
+.remixes a:hover strong { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+@media (max-width: 1100px) { .remixes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .remixes { grid-template-columns: minmax(0, 1fr); } }
+
+/* A WordPress Remix site: remix.js fills the heading, the buttons and the picture. */
+#page-remix-site:not(.is-ready, .is-unavailable) .remix-actions { visibility: hidden; }
+#page-remix-site.is-unavailable :is(.lede, .remix-shot) { display: none; }
+.remix-status { color: var(--color-text-muted); }
+.remix-status:empty { display: none; }
+.remix-status a { color: var(--color-text); }
+.remix-shot { margin: 0; }
+.remix-frame { overflow: hidden; padding: var(--media-inset) var(--media-inset) 0; border-radius: var(--radius-card); background: var(--color-surface); }
+.remix-frame img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; border-radius: var(--radius-app) var(--radius-app) 0 0; }
+.remix-frame:has(img:not([src])) { display: none; }
+.remix-shot figcaption { display: flex; justify-content: space-between; gap: var(--wp--preset--spacing--sm); padding-top: var(--wp--preset--spacing--sm); color: var(--color-text-muted); }
+.remix-shot figcaption a:hover { color: var(--color-text); }
+
 /* /agents */
 
 /* /developers */

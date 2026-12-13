@@ -1,0 +1,5 @@
+{
+	"$schema": "https://spacefast.com/schemas/sf.json",
+	"name": "WordPress Remix",
+	"runtime": { "kind": "functions", "entry": "handler.js" }
+}
