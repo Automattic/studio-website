@@ -93,6 +93,7 @@ export async function start( { port = 0, db = ':memory:', env: overrides = {} } 
 	const origin = `http://127.0.0.1:${ server.address().port }`;
 	env.STORAGE_API_URL = origin;
 	env.PUBLIC_ORIGIN ??= origin;
+	env.FILES_ORIGIN ??= origin;
 	return { origin, env, objects, stop: () => new Promise( ( resolve ) => server.close( resolve ) ) };
 }
 
