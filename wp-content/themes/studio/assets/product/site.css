@@ -600,7 +600,7 @@ section.closing { border-radius: var(--radius-card); overflow: hidden; color: va
 .remix-filters button { height: 36px; padding-inline: 16px; border-radius: var(--wp--custom--rounded--pill); color: var(--color-text-muted); font-family: var(--wp--preset--font-family--inter); font-size: 0.9375rem; line-height: 24px; transition: background-color 150ms ease, color 150ms ease; }
 .remix-filters button:hover { color: var(--color-text); }
 .remix-filters button[aria-pressed="true"] { background: var(--color-surface); color: var(--color-text); }
-.remix-list[hidden] { display: none; }
+:root:not(.remix-loaded) .remix-list, .remix-list[hidden] { display: none; }
 .remix-list[hidden] + .remix-list { padding-top: 0; }
 .remixes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--grid-gap); margin-top: var(--wp--preset--spacing--md); }
 .remixes a { display: flex; flex-direction: column; height: 100%; overflow: hidden; border-radius: var(--radius-card); background: var(--color-surface); }
