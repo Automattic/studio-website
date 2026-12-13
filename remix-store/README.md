@@ -1,6 +1,6 @@
 # WordPress Remix
 
-WordPress Remix is the showcase of WordPress sites to start from, at `wordpress.studio/remix`: our featured starter sites and the sites people share from WordPress Studio. Every site has its own page with **Remix this site**, which opens it in WordPress Studio as a new site of the visitor's own. WordPress Studio lists the same sites (`GET /api/remix`) where you pick a Blueprint for a new site.
+WordPress Remix is the showcase of WordPress sites to start from, at `wordpress.studio/remix`: our featured starter sites and the sites people share from WordPress Studio. Every site has its own page with **Remix in WordPress Studio**, which opens it in WordPress Studio as a new site of the visitor's own. WordPress Studio lists the same sites (`GET /api/remix`) where you pick a Blueprint for a new site.
 
 When a WordPress Studio preview allows remixes, `studio preview create/update` uploads a Blueprint bundle of the site here, and the preview's badge (“Made with WordPress Studio · Build one like this”) links to the site's page. A shared site is on the showcase only once the team lists it.
 
@@ -13,7 +13,7 @@ The pages are WordPress pages of the website, edited like the others:
 | `remix` (`/remix`) | The showcase: Featured, then From the community. |
 | `remix/site` | The page every site is shown on: `_redirects` serves it for `/remix/<id>`. Hidden from search (`STUDIO_HIDDEN_PAGES`). |
 
-`wp-content/themes/studio/assets/js/remix.js` fills them from `GET /api/remix` and `GET /api/remix/<id>`: the cards and a filter for each category the sites are in (`?category=` picks one), then the site's title, its picture, **Remix this site** (`wp-studio://add-site?blueprint_url=…&ref=remix`) and Download WordPress Studio, through `/invite/<code>` when the link has `invite`. `utm_*` and `invite` are kept on every link. A removed or unknown site shows “This site is no longer available”. The lists and buttons are the `remix-*` WordPress Studio components (`blocks/product-component/views/`). `STUDIO_REMIX_API` in `functions.php` is where they read from; set it in a local `mu-plugins` file to try the pages against `npm run dev` (which allows any origin).
+`wp-content/themes/studio/assets/js/remix.js` fills them from `GET /api/remix` and `GET /api/remix/<id>`: the cards and a filter for each category the sites are in (`?category=` picks one), then the site's title, its picture, **Remix in WordPress Studio** (`wp-studio://add-site?blueprint_url=…&ref=remix`), **Copy prompt** (a prompt for any agent, or WordPress Studio's own, to make the site with `studio create --blueprint <bundle_url>`; in `assets/product/site.js`) and Download WordPress Studio, through `/invite/<code>` when the link has `invite`. `utm_*` and `invite` are kept on every link. A removed or unknown site shows “This site is no longer available”. The lists and buttons are the `remix-*` WordPress Studio components (`blocks/product-component/views/`). `STUDIO_REMIX_API` in `functions.php` is where they read from; set it in a local `mu-plugins` file to try the pages against `npm run dev` (which allows any origin).
 
 ## API
 

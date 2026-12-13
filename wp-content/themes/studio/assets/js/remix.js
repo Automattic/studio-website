@@ -111,6 +111,13 @@
 				} );
 				filters.hidden = false;
 			}
+			document.documentElement.classList.add( 'remix-loaded' );
+		}, function () {
+			var note = document.createElement( 'p' );
+			note.className = 'remix-status';
+			note.setAttribute( 'role', 'status' );
+			note.textContent = 'The sites didn’t load. Reload the page to try again.';
+			( filters || lists[ 0 ] ).after( note );
 		} );
 	}
 
@@ -134,6 +141,7 @@
 	var status = page.querySelector( '.remix-status' );
 	var open = site.querySelector( '[data-remix-open]' );
 	var downloadLink = site.querySelector( '[data-remix-download]' );
+	var copyPrompt = site.querySelector( '[data-remix-copy]' );
 	var shot = page.querySelector( '.remix-shot' );
 	var id = ( window.location.pathname.match( /^\/remix\/([a-z2-9]{12})\/?$/ ) || [] )[ 1 ];
 
@@ -158,6 +166,19 @@
 		downloadLink.hidden = true;
 	}
 
+	// A network failure, or a challenge from the Space's bot protection, is not a removed site.
+	function failed( reason ) {
+		if ( reason === 404 || reason === 410 ) {
+			unavailable();
+			return;
+		}
+		headline( 'This site didn’t load', 'Reload the page to try again.' );
+		page.classList.add( 'is-unavailable' );
+		open.textContent = 'Try again';
+		open.href = window.location.href;
+		downloadLink.hidden = true;
+	}
+
 	function say( text, linkText ) {
 		status.textContent = text;
 		if ( linkText ) {
@@ -176,6 +197,10 @@
 	get( site.dataset.api + '/' + id ).then( function ( remix ) {
 		headline( remix.title, 'Made with WordPress Studio. Remix it into a site of your own.' );
 		open.href = 'wp-studio://add-site?blueprint_url=' + encodeURIComponent( remix.bundle_url ) + '&ref=remix';
+		copyPrompt.dataset.remixTitle = remix.title;
+		copyPrompt.dataset.remixPage = remix.url;
+		copyPrompt.dataset.remixBundle = remix.bundle_url;
+		copyPrompt.hidden = false;
 		page.classList.add( 'is-ready' );
 		if ( remix.screenshot_url ) {
 			var img = shot.querySelector( '[data-remix-shot]' );
@@ -192,7 +217,7 @@
 		if ( /Android|iPhone|iPad|iPod/i.test( navigator.userAgent ) || ( /Macintosh/.test( navigator.userAgent ) && navigator.maxTouchPoints > 1 ) ) {
 			say( 'WordPress Studio runs on macOS, Windows and Linux. Open this page on your computer to remix it.' );
 		}
-	}, unavailable );
+	}, failed );
 
 	// When the page is still in front a moment after the click, WordPress Studio most likely didn't open.
 	var timer = null;
