@@ -111,19 +111,23 @@
     '',
     'Docs: https://wordpress.studio/docs/mcp-on-studio/'
   ].join('\n');
-  /* A WordPress Remix site's prompt: the site's page gives its title, page and bundle (remix.js). It makes the site with
-     the studio command, which takes a Blueprint bundle's URL, so it works the same in WordPress Studio's own agent. */
+  /* A WordPress Remix site's prompt: the site's page gives its title, page and bundle (remix.js). WordPress Studio's own
+     agent and a connected plugin or MCP server already have the studio command; any other agent installs it first. The
+     site is made with studio create, because WordPress Studio's site_create tool takes no Blueprint. */
   function remixPrompt(site) {
+    var slug = site.remixTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'remix';
     return [
       'Create a local WordPress site from "' + site.remixTitle + '" on WordPress Remix (' + site.remixPage + '), with WordPress Studio.',
       '',
-      '1. Check that the studio command works: run studio --version. If it is missing, install the WordPress Studio CLI. On macOS or Linux, run ' + INSTALL_UNIX + '. In Windows PowerShell, run ' + INSTALL_WIN + '. The studio command is found in a new terminal, so open a new shell before you use it.',
+      '1. If you are the agent in WordPress Studio, or WordPress Studio\'s tools (its plugin or MCP server) are connected to you, go to step 3.',
       '',
-      '2. Create the site from its Blueprint bundle, in a new folder named after it in my WordPress Studio sites folder (~/Studio by default): studio create --name "' + site.remixTitle + '" --path <that folder> --blueprint "' + site.remixBundle + '". Run studio create --help to check the options.',
+      '2. Install the WordPress Studio CLI. On macOS or Linux, run ' + INSTALL_UNIX + '. In Windows PowerShell, run ' + INSTALL_WIN + '. The studio command is found in a new terminal, so open a new shell before you use it.',
       '',
-      '3. Run studio status in that folder, then tell me the site URL and how to log in.',
+      '3. Create the site from its Blueprint with the studio command (WordPress Studio\'s site_create tool can\'t take a Blueprint): studio create --name "' + site.remixTitle + '" --path ~/Studio/' + slug + ' --blueprint "' + site.remixBundle + '" --skip-browser. If that folder is taken, add a number to its name.',
       '',
-      '4. Ask me what I would like to change first. If the WordPress Studio tools are not connected to you, offer to connect them so we can keep working on the site together: https://wordpress.studio/docs/mcp-on-studio/'
+      '4. Tell me the site URL and how to log in.',
+      '',
+      '5. Ask me what I would like to change first. If you did step 2, offer to connect WordPress Studio\'s tools to you so we can keep working on the site together: https://wordpress.studio/docs/mcp-on-studio/'
     ].join('\n');
   }
 
