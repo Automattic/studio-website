@@ -30,12 +30,6 @@
 		return utm.size ? path + '?' + utm : path;
 	}
 
-	// The site's files are served next to the API, which is wordpress.studio itself once live.
-	function file( api, url ) {
-		var at = new URL( url );
-		return new URL( at.pathname + at.search, new URL( api, window.location.href ) ).href;
-	}
-
 	function get( url ) {
 		return fetch( url ).then( function ( response ) {
 			if ( ! response.ok ) {
@@ -45,14 +39,14 @@
 		} );
 	}
 
-	function card( api, remix ) {
+	function card( remix ) {
 		var item = document.createElement( 'li' );
 		var link = document.createElement( 'a' );
 		link.href = within( '/remix/' + remix.id );
 		var shot = document.createElement( 'img' );
 		shot.alt = '';
 		shot.loading = 'lazy';
-		shot.src = file( api, remix.screenshot_url );
+		shot.src = remix.screenshot_url;
 		var label = document.createElement( 'span' );
 		label.className = 'label';
 		var title = document.createElement( 'strong' );
@@ -77,7 +71,7 @@
 				var featured = list.dataset.remixes === 'featured';
 				data.remixes.forEach( function ( remix ) {
 					if ( remix.featured === featured ) {
-						var item = card( list.dataset.api, remix );
+						var item = card( remix );
 						item.dataset.categories = JSON.stringify( remix.categories || [] );
 						list.appendChild( item );
 					}
@@ -185,7 +179,7 @@
 		page.classList.add( 'is-ready' );
 		if ( remix.screenshot_url ) {
 			var img = shot.querySelector( '[data-remix-shot]' );
-			img.src = file( site.dataset.api, remix.screenshot_url );
+			img.src = remix.screenshot_url;
 			img.alt = remix.title + ', home page';
 			shot.hidden = false;
 		}

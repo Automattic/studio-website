@@ -4,7 +4,7 @@ WordPress Remix is the showcase of WordPress sites to start from, at `wordpress.
 
 When a WordPress Studio preview allows remixes, `studio preview create/update` uploads a Blueprint bundle of the site here, and the preview's badge (“Made with WordPress Studio · Build one like this”) links to the site's page. A shared site is on the showcase only once the team lists it.
 
-This folder is the API behind it: a Spacefast Functions worker in its own Space (`studio-remix` in the `studio` team), so worker code, uploaded bundles and secrets stay out of the website's Space, which is republished whole on every merge. wordpress.studio proxies `/api/remix` to it (`_redirects` at the repository root).
+This folder is the API behind it: a Spacefast Functions worker in its own Space (`studio-remix` in the `studio` team), so worker code, uploaded bundles and secrets stay out of the website's Space, which is republished whole on every merge. The website's pages and WordPress Studio call it at the Space's own address, `https://studio-remix.space.fast/api/remix`, which any site may read. (wordpress.studio can't proxy it: Spacefast refuses a proxy to a Space.)
 
 The pages are WordPress pages of the website, edited like the others:
 
@@ -52,7 +52,8 @@ Space variables (`sf env set NAME --space studio-remix`, secrets unless noted):
 | `STORAGE_TOKEN` | Spacefast API key with storage read and write on this Space only. |
 | `SPACE_ID` | This Space's id (`spc_…`), not secret. |
 | `ADMIN_TOKEN` | The team's key, for curating, our own uploads and takedowns. |
-| `PUBLIC_ORIGIN` | Optional, not secret. The origin in the links the store returns; `https://wordpress.studio` by default. |
+| `PUBLIC_ORIGIN` | Optional, not secret. The origin of the sites' pages in the links the store returns; `https://wordpress.studio` by default. |
+| `FILES_ORIGIN` | Optional, not secret. The origin of the bundles and screenshots; `https://studio-remix.space.fast` by default. |
 
 ## Develop and test
 

@@ -4,7 +4,7 @@ The WordPress Studio website and its documentation.
 
 - The repository root is the site's folder: the `studio` block theme, the `studio-docs` plugin, the uploads, the SQLite database and `DESIGN.md`. WordPress core is not tracked, because Studio installs it when it creates a site.
 - `video/` is the Remotion project for the original product video.
-- `remix-store/` is WordPress Remix, the showcase of WordPress sites to start from, our starter sites and the ones people share from WordPress Studio. Its pages, `/remix` and `/remix/<id>`, are WordPress pages here; `remix-store/` is the API behind them, `/api/remix`, in its own Space. See [its README](remix-store/README.md).
+- `remix-store/` is WordPress Remix, the showcase of WordPress sites to start from, our starter sites and the ones people share from WordPress Studio. Its pages, `/remix` and `/remix/<id>`, are WordPress pages here; `remix-store/` is the API behind them, in its own Space at `https://studio-remix.space.fast/api/remix`. See [its README](remix-store/README.md).
 
 ## Load the site in Studio
 

@@ -26,9 +26,10 @@ function origin( env ) {
 	return ( env.PUBLIC_ORIGIN || 'https://wordpress.studio' ).replace( /\/$/, '' );
 }
 
-// The site's page is on the website; its files are served here, next to the API.
+// The site's page is on the website; its files are served here, next to the API, at the Space's own address
+// (Spacefast doesn't proxy one Space to another, so wordpress.studio can't serve them).
 function links( env, remix ) {
-	const files = `${ origin( env ) }/api/remix/${ remix.id }`;
+	const files = `${ ( env.FILES_ORIGIN || 'https://studio-remix.space.fast' ).replace( /\/$/, '' ) }/api/remix/${ remix.id }`;
 	return {
 		id: remix.id,
 		url: `${ origin( env ) }/remix/${ remix.id }`,

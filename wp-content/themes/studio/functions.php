@@ -368,9 +368,9 @@ add_action( 'wp_head', function () {
 // WordPress Remix site is shown on are available by direct link.
 const STUDIO_HIDDEN_PAGES = array( 'start', 'download/thanks', 'cloud', 'new', 'remix/site' );
 
-// The WordPress Remix API (remix-store/), which _redirects serves from the site's own origin.
+// The WordPress Remix API (remix-store/), at its Space's own address, which lets any site read it.
 if ( ! defined( 'STUDIO_REMIX_API' ) ) {
-	define( 'STUDIO_REMIX_API', '/api/remix' );
+	define( 'STUDIO_REMIX_API', 'https://studio-remix.space.fast/api/remix' );
 }
 
 add_filter( 'wp_robots', function ( $robots ) {
