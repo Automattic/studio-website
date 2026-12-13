@@ -117,8 +117,7 @@
   ]).join('\n');
   /* A WordPress Remix site's prompt: the site's page gives its title, page and bundle (remix.js). It works in WordPress
      Studio's own agent and in one with its plugin or MCP server; any other agent gets the plugin, which loads in its next
-     session, or else the CLI, which works at once. The site is made with site_create when it takes a Blueprint, and
-     otherwise with studio create. */
+     session, or else the CLI, which works at once and makes the site with studio create. */
   function remixPrompt(site) {
     var slug = site.remixTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'remix';
     return [
@@ -131,7 +130,7 @@
       '   The plugin needs Node.js 22 or later, and its tools load in a new session. Once it is installed, tell me to start a new session and paste this prompt again, and stop here.',
       '   If there is no plugin for you (as in Cursor), or it will not install, install the WordPress Studio CLI instead. On macOS or Linux, run ' + INSTALL_UNIX + '. In Windows PowerShell, run ' + INSTALL_WIN + '. The studio command is found in a new terminal, so open a new shell, then go on to step 3.',
       '',
-      '3. Create the site from its Blueprint. If your WordPress Studio site_create tool takes a Blueprint, use it with the name "' + site.remixTitle + '" and the Blueprint ' + site.remixBundle + '. Otherwise use the studio command, installing the CLI as in step 2 if it is missing: studio create --name "' + site.remixTitle + '" --path ~/Studio/' + slug + ' --blueprint "' + site.remixBundle + '" --skip-browser. If that folder is taken, add a number to its name.',
+      '3. Create the site with WordPress Studio\'s site_create tool, with the name "' + site.remixTitle + '" and the Blueprint ' + site.remixBundle + '. If you installed the CLI in step 2 instead of the plugin, run: studio create --name "' + site.remixTitle + '" --path ~/Studio/' + slug + ' --blueprint "' + site.remixBundle + '" --skip-browser. If that folder is taken, add a number to its name.',
       '',
       '4. Tell me the site URL and how to log in.',
       '',
