@@ -13,5 +13,5 @@
 /invite/:code  https://wordpress.com/studio/invite/:code/  302
 
 # WordPress Remix: /remix and the page every site is shown on are pages here. remix.js fills them from the API at
-# https://studio-remix.space.fast/api/remix (remix-store/ in this repository): Spacefast doesn't proxy to a Space.
+# https://studio-remix.space.fast/api/remix (Automattic/studio-remix): Spacefast doesn't proxy to a Space.
 /remix/:id     /remix/site/                                       200

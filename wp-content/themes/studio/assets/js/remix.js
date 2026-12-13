@@ -1,6 +1,6 @@
 /*
  * WordPress Remix: fills /remix and a site's page (/remix/<id>, which _redirects serves from /remix/site/) from
- * the WordPress Remix API (remix-store/ in this repository), and sends the proposals from /remix/propose. A
+ * the WordPress Remix API (Automattic/studio-remix), and sends the proposals from /remix/propose. A
  * WordPress Studio preview's "Build one like this" link opens the same page as
  * /remix/site/?blueprint=<bundle>&preview=<preview>&title=<title>, with the bundle on the preview's own host.
  * Every link keeps the visitor's invite and utm_*.
