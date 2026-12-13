@@ -262,6 +262,29 @@
 		};
 	}
 
+	// A WordPress.com preview has no screenshot until the team approves it: it's shown live, as a picture
+	// that takes no clicks or focus. Its share link lets the frame in without cookies.
+	function showLive( url, title ) {
+		var live = shot.querySelector( '[data-remix-live]' );
+		var frame = document.createElement( 'iframe' );
+		frame.src = url;
+		frame.title = title + ', home page';
+		frame.loading = 'lazy';
+		frame.tabIndex = -1;
+		frame.setAttribute( 'sandbox', 'allow-scripts' );
+		frame.setAttribute( 'aria-hidden', 'true' );
+		live.append( frame );
+		live.hidden = false;
+		shot.hidden = false;
+		function fit() {
+			frame.style.transform = 'scale(' + live.clientWidth / frame.offsetWidth + ')';
+		}
+		fit();
+		if ( window.ResizeObserver ) {
+			new ResizeObserver( fit ).observe( live );
+		}
+	}
+
 	function present( remix, ref ) {
 		headline( remix.title, 'Made with WordPress Studio. Remix it into a site of your own.' );
 		open.href = 'wp-studio://add-site?blueprint_url=' + encodeURIComponent( remix.bundle_url ) + '&ref=' + ref;
@@ -270,17 +293,21 @@
 		copyPrompt.dataset.remixBundle = remix.bundle_url;
 		copyPrompt.hidden = false;
 		page.classList.add( 'is-ready' );
+		var previewUrl = remix.preview_url && httpsUrl( remix.preview_url );
+		if ( previewUrl ) {
+			var original = shot.querySelector( '[data-remix-original]' );
+			original.href = previewUrl.href;
+			original.hidden = false;
+			shot.querySelector( '[data-remix-host]' ).textContent = previewUrl.host;
+		}
 		if ( remix.screenshot_url ) {
 			var img = shot.querySelector( '[data-remix-shot]' );
 			img.src = remix.screenshot_url;
 			img.alt = remix.title + ', home page';
+			img.hidden = false;
 			shot.hidden = false;
-		}
-		if ( remix.preview_url ) {
-			var original = shot.querySelector( '[data-remix-original]' );
-			original.href = remix.preview_url;
-			original.hidden = false;
-			shot.hidden = false;
+		} else if ( previewUrl && /\.wpcomstaging\.com$/.test( previewUrl.host ) ) {
+			showLive( previewUrl.href, remix.title );
 		}
 		if ( /Android|iPhone|iPad|iPod/i.test( navigator.userAgent ) || ( /Macintosh/.test( navigator.userAgent ) && navigator.maxTouchPoints > 1 ) ) {
 			say( 'WordPress Studio runs on macOS, Windows and Linux. Open this page on your computer to remix it.' );
@@ -294,13 +321,14 @@
 	} else if ( fromPreview() ) {
 		var preview = fromPreview();
 		present( preview, 'preview' );
-		var propose = shot.querySelector( '[data-remix-propose-link]' );
+		var offer = page.querySelector( '[data-remix-offer]' );
+		var propose = offer.querySelector( '[data-remix-propose-link]' );
 		var query = new URLSearchParams( keep );
 		query.set( 'title', preview.title );
 		query.set( 'blueprint', preview.bundle_url );
 		query.set( 'preview', preview.preview_url );
 		propose.href = '/remix/propose/?' + query;
-		propose.hidden = false;
+		offer.hidden = false;
 	} else {
 		unavailable();
 	}
