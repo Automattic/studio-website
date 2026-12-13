@@ -1,6 +1,6 @@
 /*
  * WordPress Remix: fills /remix and a site's page (/remix/<id>, which _redirects serves from /remix/site/) from
- * the WordPress Remix API (remix-store/ in this repository), and sends the proposals from /remix's form. A
+ * the WordPress Remix API (remix-store/ in this repository), and sends the proposals from /remix/propose. A
  * WordPress Studio preview's "Build one like this" link opens the same page as
  * /remix/site/?blueprint=<bundle>&preview=<preview>&title=<title>, with the bundle on the preview's own host.
  * Every link keeps the visitor's invite and utm_*.
@@ -144,7 +144,7 @@
 		} );
 	}
 
-	// Propose a site: filled from the link a preview's page gives (see the site's page below).
+	// /remix/propose: a community Blueprint, filled from the link a preview's page gives (see the site's page below).
 	var form = document.querySelector( '[data-remix-propose]' );
 	if ( form ) {
 		[ 'title', 'blueprint_url', 'preview_url' ].forEach( function ( name ) {
@@ -178,7 +178,7 @@
 				.then(
 					function () {
 						form.reset();
-						note.textContent = 'Thanks! The WordPress Studio team looks at every proposal before it goes on WordPress Remix.';
+						note.textContent = 'Thanks! The WordPress Studio team looks at every proposal before it joins the community Blueprints.';
 					},
 					function ( reason ) {
 						note.textContent = ( typeof reason === 'string' ? reason : 'The proposal didn’t go through.' ) + ' Try again in a moment.';
@@ -262,7 +262,7 @@
 		};
 	}
 
-	function show( remix, ref ) {
+	function present( remix, ref ) {
 		headline( remix.title, 'Made with WordPress Studio. Remix it into a site of your own.' );
 		open.href = 'wp-studio://add-site?blueprint_url=' + encodeURIComponent( remix.bundle_url ) + '&ref=' + ref;
 		copyPrompt.dataset.remixTitle = remix.title;
@@ -289,17 +289,17 @@
 
 	if ( id ) {
 		get( site.dataset.api + '/' + id ).then( function ( remix ) {
-			show( remix, 'remix' );
+			present( remix, 'remix' );
 		}, failed );
 	} else if ( fromPreview() ) {
 		var preview = fromPreview();
-		show( preview, 'preview' );
+		present( preview, 'preview' );
 		var propose = shot.querySelector( '[data-remix-propose-link]' );
 		var query = new URLSearchParams( keep );
 		query.set( 'title', preview.title );
 		query.set( 'blueprint', preview.bundle_url );
 		query.set( 'preview', preview.preview_url );
-		propose.href = '/remix/?' + query + '#propose';
+		propose.href = '/remix/propose/?' + query;
 		propose.hidden = false;
 	} else {
 		unavailable();

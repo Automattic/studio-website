@@ -391,7 +391,7 @@ add_action( 'wp_enqueue_scripts', function () {
 } );
 
 add_action( 'wp_enqueue_scripts', function () {
-	if ( ! is_page() || ! in_array( get_page_uri(), array( 'remix', 'remix/site' ), true ) ) {
+	if ( ! is_page() || ! in_array( get_page_uri(), array( 'remix', 'remix/site', 'remix/propose' ), true ) ) {
 		return;
 	}
 	wp_enqueue_script(
