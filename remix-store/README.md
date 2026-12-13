@@ -4,15 +4,23 @@ WordPress Remix is the showcase of WordPress sites to start from, at `wordpress.
 
 When a WordPress Studio preview allows remixes, `studio preview create/update` uploads a Blueprint bundle of the site here, and the preview's badge (“Made with WordPress Studio · Build one like this”) links to the site's page. A shared site is on the showcase only once the team lists it.
 
-This folder is a Spacefast Functions worker in its own Space (`studio-remix` in the `studio` team), so worker code, uploaded bundles and secrets stay out of the website's Space, which is republished whole on every merge. wordpress.studio proxies `/remix` and `/api/remix` to it (`_redirects` at the repository root).
+This folder is the API behind it: a Spacefast Functions worker in its own Space (`studio-remix` in the `studio` team), so worker code, uploaded bundles and secrets stay out of the website's Space, which is republished whole on every merge. wordpress.studio proxies `/api/remix` to it (`_redirects` at the repository root).
 
-The pages use the website's own markup and styles (`space/remix/site.css` repeats the rules of `wp-content/themes/studio/assets/product/site.css` with the values of `theme.json`), so they read as part of wordpress.studio in light and dark. Change both together.
+The pages are WordPress pages of the website, edited like the others:
+
+| Page | |
+|---|---|
+| `remix` (`/remix`) | The showcase: Featured, then From the community. |
+| `remix/site` | The page every site is shown on: `_redirects` serves it for `/remix/<id>`. Hidden from search (`STUDIO_HIDDEN_PAGES`). |
+
+`wp-content/themes/studio/assets/js/remix.js` fills them from `GET /api/remix` and `GET /api/remix/<id>`: the cards, then the site's title, its picture, **Remix this site** (`wp-studio://add-site?blueprint_url=…&ref=remix`) and Download WordPress Studio, through `/invite/<code>` when the link has `invite`. `utm_*` and `invite` are kept on every link. A removed or unknown site shows “This site is no longer available”. The lists and buttons are the `remix-*` WordPress Studio components (`blocks/product-component/views/`). `STUDIO_REMIX_API` in `functions.php` is where they read from; set it in a local `mu-plugins` file to try the pages against `npm run dev` (which allows any origin).
 
 ## API
 
 | URL | |
 |---|---|
-| `GET /api/remix` | The showcase: `{ remixes: [{ id, url, bundle_url, screenshot_url, title, description, preview_url, featured, updated }] }`, featured sites first in their order, then the listed ones, newest first. |
+| `GET /api/remix` | The showcase, readable from any origin: `{ remixes: [{ id, url, bundle_url, screenshot_url, title, description, preview_url, featured, updated }] }`, featured sites first in their order, then the listed ones, newest first. |
+| `GET /api/remix/<id>` | One site, as in the showcase, listed or not. `404` unknown, `410` removed. |
 | `POST /api/remix` | New site. Body: the zip (`application/zip`). Headers: `Authorization: Bearer <ticket>`, `X-Remix-Title` (URI-encoded), optional `X-Remix-Preview-Url` (https). → `201 { id, url, bundle_url }` |
 | `PUT /api/remix/<id>` | Replace the bundle, title and preview link. Only the person who shared it. → `200 { id, url, bundle_url }` |
 | `PUT /api/remix/<id>/screenshot` | The site's screenshot (PNG, JPEG or WebP, at most 2 MiB). → `200 { …, screenshot_url }` |
@@ -21,12 +29,10 @@ The pages use the website's own markup and styles (`space/remix/site.css` repeat
 
 Our own starter sites are uploaded with `Bearer <ADMIN_TOKEN>` in place of a ticket, then given a screenshot and featured.
 
-| Page | |
+| File | |
 |---|---|
-| `/remix` | The showcase: Featured, then From the community. Indexed. |
-| `/remix/<id>` | The site: **Remix this site** (`wp-studio://add-site?blueprint_url=…&ref=remix`) and Download WordPress Studio, through `/invite/<code>` when the link has `invite`. `utm_*` and `invite` are kept on every link. Indexed once the site is on the showcase, `noindex` until then. A removed site answers 410 with a “no longer available” page. |
-| `/remix/<id>.zip` | The bundle. `?v=<updated>` (as `bundle_url` gives it) is cached for a year; without it, for a minute. |
-| `/remix/<id>/screenshot` | The screenshot, cached the same way. |
+| `/api/remix/<id>.zip` | The bundle. `?v=<updated>` (as `bundle_url` gives it) is cached for a year; without it, for a minute. |
+| `/api/remix/<id>/screenshot` | The screenshot, cached the same way. |
 
 Uploads must be a zip of at most 20 MiB with one `blueprint.json` (at the root or in one folder) holding a JSON object.
 
@@ -35,7 +41,6 @@ Uploads must be a zip of at most 20 MiB with one `blueprint.json` (at the root o
 - **Tickets.** WordPress Studio never sends its WordPress.com token here. It asks WordPress.com for a ticket (`POST /wpcom/v2/studio-app/remix-ticket` → `{ ticket }`): an HS256 JWT with `sub` (the WordPress.com user id), `aud: "wordpress.studio/remix"`, `iat` and `exp`, valid for at most 15 minutes, signed with `TICKET_SECRET`. The worker checks the signature, the audience and the times, and keeps `sub` as the site's owner.
 - **Files** are stored in the Space's app storage through the Spacefast API, as private objects of at most 5 MiB (Spacefast's per-object limit), so a bundle is kept as up to four parts and read back as one stream. Workers have no storage binding, so the worker holds an API key, `STORAGE_TOKEN`, that can only reach this Space.
 - **Rows** are in the Space DB (`env.DB`), table `remix`: `id, user_id, title, description, preview_url, size, parts, screenshot, screenshot_type, featured, listed, created, updated, removed`. Functions have no migration step; the worker creates the table on first use.
-- Everything else (`/remix/site.css`, the font and the WordPress mark) is a static file in `space/remix/`.
 
 ## Settings
 
@@ -54,7 +59,7 @@ Space variables (`sf env set NAME --space studio-remix`, secrets unless noted):
 `sf dev` doesn't run Functions, so `dev/server.mjs` runs the worker behind a Node server, with SQLite for `env.DB` and the storage API in memory:
 
 ```bash
-npm test                 # POST → page → bundle → PUT → screenshot → DELETE, the showcase, and the refusals
+npm test                 # POST → site → bundle → PUT → screenshot → DELETE, the showcase, and the refusals
 npm run dev              # the store on http://127.0.0.1:8787, a ticket for user 1 and the admin token
 ```
 

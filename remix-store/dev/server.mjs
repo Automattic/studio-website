@@ -1,17 +1,13 @@
 // Local stand-in for the WordPress Remix Space, since `sf dev` doesn't run Functions: the worker behind a
-// Node server, static files first (as Spacefast serves them), env.DB on SQLite, and the Spacefast
-// storage API (5 MiB objects) in memory. `npm run dev` signs a test ticket and prints the admin token to use with curl.
+// Node server, env.DB on SQLite, and the Spacefast storage API (5 MiB objects) in memory.
+// `npm run dev` signs a test ticket and prints the admin token to use with curl.
 import { randomBytes } from 'node:crypto';
-import { readFile } from 'node:fs/promises';
 import http from 'node:http';
-import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
 import worker from '../space/handler.js';
 import { signTicket } from '../space/lib/ticket.js';
 
-const root = fileURLToPath( new URL( '../space', import.meta.url ) );
-const STATIC = { '.woff2': 'font/woff2', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml' };
 const OBJECT_LIMIT = 5 * 1024 * 1024;
 
 function d1( file ) {
@@ -68,23 +64,12 @@ export async function start( { port = 0, db = ':memory:', env: overrides = {} } 
 	const server = http.createServer( async ( request, response ) => {
 		try {
 			const body = await readBody( request );
-			const pathname = request.url.split( '?' )[ 0 ];
 			if ( request.url.startsWith( '/v1/spaces/' ) ) {
 				const [ status, payload ] = storageApi( objects, request, body );
 				const binary = Buffer.isBuffer( payload );
 				response.writeHead( status, { 'Content-Type': binary ? 'application/octet-stream' : 'application/json' } );
 				response.end( payload === null ? undefined : binary ? payload : JSON.stringify( payload ) );
 				return;
-			}
-			const file = path.join( root, path.normalize( pathname ) );
-			const type = STATIC[ path.extname( pathname ) ];
-			if ( type && request.method === 'GET' && file.startsWith( root + path.sep ) ) {
-				const bytes = await readFile( file ).catch( () => null );
-				if ( bytes ) {
-					response.writeHead( 200, { 'Content-Type': type } );
-					response.end( bytes );
-					return;
-				}
 			}
 			const result = await worker.fetch(
 				new Request( new URL( request.url, env.STORAGE_API_URL ), {

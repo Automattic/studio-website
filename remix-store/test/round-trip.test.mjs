@@ -1,4 +1,4 @@
-// POST → page → bundle → PUT → DELETE against the local store, then the showcase. BUNDLE and BUNDLE_2 name
+// POST → site → bundle → PUT → DELETE against the local store, then the showcase. BUNDLE and BUNDLE_2 name
 // real bundles from `studio export <file>.zip --mode blueprint`; without them the test makes its own.
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
@@ -119,22 +119,16 @@ test( 'round trip', async () => {
 	assert.match( remix.id, /^[a-z2-9]{12}$/ );
 	assert.equal( remix.url, `${ store.origin }/remix/${ remix.id }` );
 
-	const page = await fetch( `${ remix.url }?invite=abc123&utm_source=preview-badge&utm_campaign=build-one-like-this&evil=1` );
-	assert.equal( page.status, 200 );
-	const html = await page.text();
-	assert.match( html, /<meta name="robots" content="noindex, follow">/ );
-	assert.match( html, /<h1 class="display">Family Farm &amp; Co &lt;3<br><em>Made with WordPress Studio/ );
-	assert.ok( html.includes( `wp-studio://add-site?blueprint_url=${ encodeURIComponent( remix.bundle_url ) }&amp;ref=remix` ) );
-	assert.match( html, />Remix this site</ );
-	assert.ok( html.includes( 'href="https://wordpress.studio/invite/abc123?utm_source=preview-badge&amp;utm_campaign=build-one-like-this"' ) );
-	assert.ok( html.includes( 'href="/remix?utm_source=preview-badge&amp;utm_campaign=build-one-like-this&amp;invite=abc123"' ) );
-	assert.ok( html.includes( 'href="https://example-preview.wpcomstaging.com/"' ) );
-	assert.ok( ! html.includes( 'evil' ) );
-	const plain = await ( await fetch( remix.url ) ).text();
-	assert.ok( plain.includes( 'href="https://wordpress.studio/download/"' ) );
+	const site = () => fetch( `${ store.origin }/api/remix/${ remix.id }` );
+	const details = await ( await site() ).json();
+	assert.equal( details.title, 'Family Farm & Co <3' );
+	assert.equal( details.preview_url, 'https://example-preview.wpcomstaging.com/' );
+	assert.equal( details.bundle_url, remix.bundle_url );
+	assert.equal( details.featured, false );
+	assert.match( remix.bundle_url, new RegExp( `^${ store.origin }/api/remix/${ remix.id }\\.zip\\?v=\\d+$` ) );
 
 	assert.deepEqual( await download( remix.bundle_url ), first );
-	assert.deepEqual( await download( `${ remix.url }.zip` ), first );
+	assert.deepEqual( await download( `${ store.origin }/api/remix/${ remix.id }.zip` ), first );
 
 	assert.equal( ( await send( 'PUT', `/api/remix/${ remix.id }`, { ticket: stranger, body: second } ) ).status, 403 );
 	assert.equal( ( await send( 'PUT', '/api/remix/aaaaaaaaaaaa', { ticket: builder, body: second } ) ).status, 404 );
@@ -145,7 +139,7 @@ test( 'round trip', async () => {
 	assert.notEqual( update.bundle_url, remix.bundle_url );
 	assert.deepEqual( await download( update.bundle_url ), second );
 	assert.equal( store.objects.size, Math.ceil( second.length / ( 5 * 1024 * 1024 ) ) );
-	assert.match( await ( await fetch( remix.url ) ).text(), /<h1 class="display">Family Farm 3<br>/ );
+	assert.equal( ( await ( await site() ).json() ).title, 'Family Farm 3' );
 
 	const shot = await fetch( `${ store.origin }/api/remix/${ remix.id }/screenshot`, {
 		method: 'PUT',
@@ -157,19 +151,18 @@ test( 'round trip', async () => {
 	const image = await fetch( screenshot_url );
 	assert.equal( image.headers.get( 'content-type' ), 'image/png' );
 	assert.deepEqual( Buffer.from( await image.arrayBuffer() ), png );
-	assert.match( await ( await fetch( remix.url ) ).text(), /<div class="frame"><img alt="Family Farm 3, home page"/ );
+	assert.equal( ( await ( await site() ).json() ).screenshot_url, screenshot_url );
 
 	assert.equal( ( await send( 'DELETE', `/api/remix/${ remix.id }`, { ticket: stranger } ) ).status, 403 );
 	assert.equal( ( await send( 'DELETE', `/api/remix/${ remix.id }`, { ticket: builder } ) ).status, 204 );
 	assert.equal( ( await send( 'DELETE', `/api/remix/${ remix.id }`, { ticket: builder } ) ).status, 204 );
 	assert.equal( store.objects.size, 0 );
-	const gone = await fetch( remix.url );
-	assert.equal( gone.status, 410 );
-	assert.match( await gone.text(), /This site is no longer available/ );
+	assert.equal( ( await site() ).status, 410 );
 	assert.equal( ( await fetch( update.bundle_url ) ).status, 410 );
 	assert.equal( ( await fetch( screenshot_url ) ).status, 410 );
 	assert.equal( ( await send( 'PUT', `/api/remix/${ remix.id }`, { ticket: builder, body: first } ) ).status, 410 );
-	assert.equal( ( await fetch( `${ store.origin }/remix/zzzzzzzzzzzz` ) ).status, 404 );
+	assert.equal( ( await fetch( `${ store.origin }/api/remix/zzzzzzzzzzzz` ) ).status, 404 );
+	assert.equal( ( await fetch( `${ store.origin }/remix` ) ).status, 404 );
 } );
 
 test( 'the showcase lists featured and listed sites only', async () => {
@@ -189,17 +182,6 @@ test( 'the showcase lists featured and listed sites only', async () => {
 	assert.equal( ( await curate( starter.id, { featured: 1, description: 'A warm bakery with a menu' } ) ).status, 200 );
 	assert.equal( ( await curate( shared.id, { listed: true } ) ).status, 200 );
 
-	const showcase = await fetch( `${ store.origin }/remix?utm_source=x` );
-	const html = await showcase.text();
-	assert.match( html, /<meta name="robots" content="index, follow">/ );
-	assert.match( html, /<h1 class="display">WordPress Remix<br>/ );
-	assert.ok( html.indexOf( 'Bakery starter' ) < html.indexOf( 'Lente Magazine' ) );
-	assert.match( html, /<h2 class="section-title">Featured<\/h2>.*Bakery starter.*<h2 class="section-title">From the community<\/h2>.*Lente Magazine/s );
-	assert.ok( html.includes( `href="/remix/${ starter.id }?utm_source=x"` ) );
-	assert.ok( ! html.includes( 'Not listed' ) );
-	assert.match( await ( await fetch( shared.url ) ).text(), /content="index, follow"/ );
-	assert.match( await ( await fetch( hidden.url ) ).text(), /content="noindex, follow"/ );
-
 	const { remixes } = await ( await fetch( `${ store.origin }/api/remix` ) ).json();
 	assert.deepEqual(
 		remixes.map( ( remix ) => [ remix.title, remix.featured ] ),
@@ -208,18 +190,8 @@ test( 'the showcase lists featured and listed sites only', async () => {
 	assert.equal( remixes[ 0 ].description, 'A warm bakery with a menu' );
 
 	assert.equal( ( await send( 'DELETE', `/api/remix/${ shared.id }`, { ticket: admin() } ) ).status, 204 );
-	assert.equal( ( await fetch( shared.url ) ).status, 410 );
-	assert.ok( ! ( await ( await fetch( `${ store.origin }/remix` ) ).text() ).includes( 'Lente Magazine' ) );
-} );
-
-test( 'the page assets are served', async () => {
-	for ( const [ file, type ] of [
-		[ 'inter.woff2', 'font/woff2' ],
-		[ 'site.css', 'text/css; charset=utf-8' ],
-		[ 'wordpress-mark.svg', 'image/svg+xml' ],
-	] ) {
-		const response = await fetch( `${ store.origin }/remix/${ file }` );
-		assert.equal( response.status, 200 );
-		assert.equal( response.headers.get( 'content-type' ), type );
-	}
+	assert.equal( ( await fetch( `${ store.origin }/api/remix/${ shared.id }` ) ).status, 410 );
+	const after = await ( await fetch( `${ store.origin }/api/remix` ) ).json();
+	assert.deepEqual( after.remixes.map( ( remix ) => remix.title ), [ 'Bakery starter' ] );
+	assert.equal( ( await fetch( `${ store.origin }/api/remix/${ hidden.id }` ) ).status, 200 );
 } );

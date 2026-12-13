@@ -1,5 +1,4 @@
 import { findRemix, insertRemix, listRemixes, updateRemix } from './lib/db.js';
-import { remixPage, showcasePage, unavailablePage } from './lib/pages.js';
 import { deleteParts, putParts, readParts } from './lib/storage.js';
 import { verifyTicket } from './lib/ticket.js';
 import { checkBundle } from './lib/zip.js';
@@ -12,7 +11,7 @@ const ID_ALPHABET = 'abcdefghijkmnpqrstuvwxyz23456789';
 const TEAM = '0';
 
 function json( body, status = 200, cache = 'no-store' ) {
-	return Response.json( body, { status, headers: { 'Cache-Control': cache } } );
+	return Response.json( body, { status, headers: { 'Cache-Control': cache, 'Access-Control-Allow-Origin': '*' } } );
 }
 
 function error( status, code, message ) {
@@ -27,13 +26,14 @@ function origin( env ) {
 	return ( env.PUBLIC_ORIGIN || 'https://wordpress.studio' ).replace( /\/$/, '' );
 }
 
+// The site's page is on the website; its files are served here, next to the API.
 function links( env, remix ) {
-	const url = `${ origin( env ) }/remix/${ remix.id }`;
+	const files = `${ origin( env ) }/api/remix/${ remix.id }`;
 	return {
 		id: remix.id,
-		url,
-		bundle_url: `${ url }.zip?v=${ remix.updated }`,
-		...( remix.screenshot && { screenshot_url: `${ url }/screenshot?v=${ remix.updated }` } ),
+		url: `${ origin( env ) }/remix/${ remix.id }`,
+		bundle_url: `${ files }.zip?v=${ remix.updated }`,
+		...( remix.screenshot && { screenshot_url: `${ files }/screenshot?v=${ remix.updated }` } ),
 	};
 }
 
@@ -231,7 +231,7 @@ async function remove( request, env, id ) {
 async function file( request, env, id, url, kind ) {
 	const remix = await findRemix( env.DB, id );
 	if ( ! remix || remix.removed || ( kind === 'screenshot' && ! remix.screenshot ) ) {
-		return new Response( 'This site is no longer available.', { status: remix?.removed ? 410 : 404 } );
+		return remix?.removed ? gone() : error( 404, 'not_found', 'There is no site with this id.' );
 	}
 	const pinned = url.searchParams.get( 'v' ) === String( remix.updated );
 	const zip = kind === 'zip';
@@ -246,6 +246,8 @@ async function file( request, env, id, url, kind ) {
 		},
 	} );
 }
+
+const gone = () => error( 410, 'removed', 'This site was removed.' );
 
 function listing( env, remix ) {
 	return {
@@ -262,40 +264,30 @@ export default {
 	async fetch( request, env ) {
 		const url = new URL( request.url );
 		const read = request.method === 'GET' || request.method === 'HEAD';
-		const api = url.pathname.match( /^\/api\/remix(?:\/([a-z2-9]{12})(\/screenshot)?)?\/?$/ );
-		if ( api ) {
-			const [ , id, screenshot ] = api;
-			if ( ! id && read ) {
+		const match = url.pathname.match( /^\/api\/remix(?:\/([a-z2-9]{12})(\.zip|\/screenshot)?)?\/?$/ );
+		if ( ! match ) {
+			return error( 404, 'not_found', 'There is no such endpoint.' );
+		}
+		const [ , id, part ] = match;
+		if ( ! id ) {
+			if ( read ) {
 				const remixes = await listRemixes( env.DB );
 				return json( { remixes: remixes.map( ( remix ) => listing( env, remix ) ) }, 200, 'public, max-age=60' );
 			}
-			if ( ! id && request.method === 'POST' ) return upload( request, env );
-			if ( screenshot && request.method === 'PUT' ) return uploadScreenshot( request, env, id );
-			if ( id && ! screenshot && request.method === 'PUT' ) return upload( request, env, id );
-			if ( id && ! screenshot && request.method === 'PATCH' ) return curate( request, env, id );
-			if ( id && ! screenshot && request.method === 'DELETE' ) return remove( request, env, id );
-			return error( 405, 'method_not_allowed', 'See the WordPress Remix API in remix-store/README.md.' );
+			if ( request.method === 'POST' ) return upload( request, env );
+		} else if ( part ) {
+			if ( read ) return file( request, env, id, url, part === '.zip' ? 'zip' : 'screenshot' );
+			if ( part === '/screenshot' && request.method === 'PUT' ) return uploadScreenshot( request, env, id );
+		} else {
+			if ( read ) {
+				const remix = await findRemix( env.DB, id );
+				if ( ! remix ) return error( 404, 'not_found', 'There is no site with this id.' );
+				return remix.removed ? gone() : json( listing( env, remix ), 200, 'public, max-age=60' );
+			}
+			if ( request.method === 'PUT' ) return upload( request, env, id );
+			if ( request.method === 'PATCH' ) return curate( request, env, id );
+			if ( request.method === 'DELETE' ) return remove( request, env, id );
 		}
-		if ( url.pathname.startsWith( '/api/' ) ) {
-			return error( 404, 'not_found', 'There is no such endpoint.' );
-		}
-		if ( ! read ) {
-			return new Response( 'Method not allowed', { status: 405 } );
-		}
-		if ( /^\/remix\/?$/.test( url.pathname ) ) {
-			const remixes = await listRemixes( env.DB );
-			return showcasePage( remixes, { origin: origin( env ), links: ( remix ) => links( env, remix ), url } );
-		}
-		const match = url.pathname.match( /^\/remix\/([a-z2-9]{12})(\.zip|\/screenshot)?\/?$/ );
-		if ( match?.[ 2 ] ) {
-			return file( request, env, match[ 1 ], url, match[ 2 ] === '.zip' ? 'zip' : 'screenshot' );
-		}
-		if ( match ) {
-			const remix = await findRemix( env.DB, match[ 1 ] );
-			return ! remix || remix.removed
-				? unavailablePage( remix ? 410 : 404, url )
-				: remixPage( remix, { links: links( env, remix ), url } );
-		}
-		return unavailablePage( 404, url );
+		return error( 405, 'method_not_allowed', 'See the WordPress Remix API in remix-store/README.md.' );
 	},
 };
