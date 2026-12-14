@@ -286,7 +286,7 @@
 	}
 
 	function present( remix, ref ) {
-		headline( remix.title, 'Made with WordPress Studio. Remix it into a site of your own.' );
+		headline( remix.title, 'Remix it into a site of your own.' );
 		open.href = 'wp-studio://add-site?blueprint_url=' + encodeURIComponent( remix.bundle_url ) + '&ref=' + ref;
 		copyPrompt.dataset.remixTitle = remix.title;
 		copyPrompt.dataset.remixPage = remix.url;
