@@ -8,7 +8,7 @@ The WordPress Studio website and its documentation.
 
 ## Load the site in Studio
 
-You need [WordPress Studio](https://developer.wordpress.com/studio/), either the app or the CLI (`npm install -g wp-studio`).
+You need [WordPress Studio](https://wordpress.studio/), either the app or the CLI (`npm install -g wp-studio`).
 
 Studio only adds a folder that is empty or already holds a full WordPress install, so you first create a blank site, then check this repository out into its folder.
 
