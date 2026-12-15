@@ -1872,27 +1872,21 @@ body.mono .code pre { font-size: var(--wp--preset--font-size--label); line-heigh
   height: 12px; border-inline-start: 1.5px solid;
 }
 .home-examples details[open] > summary::before { scale: 1 0; }
-/* Share rows so the longest description determines the link and demo positions. */
-@supports selector(details::details-content) and (grid-template-rows: subgrid) {
-  .home-examples { display: grid; grid-template: repeat(6, max-content) / 40%; align-content: start; }
-  .home-examples details { display: contents; }
-  .home-examples details::details-content {
-    grid-area: 5 / 1 / 7; display: grid; grid-template-rows: subgrid; content-visibility: visible;
-  }
-  .home-examples details:not([open])::details-content { visibility: hidden; pointer-events: none; }
-  .home-examples details:not([open]) .shot { pointer-events: none; }
-  .home-examples details:not([open]) summary:not(:hover, :focus-visible) { color: var(--color-text-muted); }
-  .home-examples details:last-child > summary { border-bottom: 1px solid var(--line); }
-  .home-examples details > p:first-of-type { padding-top: 16px; }
-  @media (max-width: 720px) {
-    .home-examples { grid-template: repeat(7, max-content) / 100%; }
-    .home-examples details::details-content { grid-row-end: 8; }
-  }
-}
+.home-examples details:not([open]) summary:not(:hover, :focus-visible) { color: var(--color-text-muted); }
 @media (prefers-reduced-motion: no-preference) {
-  .home-examples details::details-content { transition: visibility 160ms; }
+  @supports (interpolate-size: allow-keywords) {
+    /* Only the inline copy changes height. The desktop artwork stays anchored to the group. */
+    .home-examples details::details-content {
+      interpolate-size: allow-keywords; content-visibility: visible;
+      height: 0; overflow: hidden;
+      transition: height 260ms ease, visibility 260ms;
+    }
+    .home-examples details:not([open])::details-content { visibility: hidden; }
+    .home-examples details[open]::details-content { height: auto; }
+  }
   .home-examples details > p, .home-art { transition: opacity 160ms ease; }
   .home-examples details:not([open]) > :is(p, .home-art) { opacity: 0; pointer-events: none; }
+  .home-examples details:not([open]) .shot { pointer-events: none; }
   .home-examples summary::before { transition: scale 160ms ease; }
   .design-sheet [role="tabpanel"] { transition: opacity 180ms ease, visibility 180ms; }
   .design-sheet [data-off] { opacity: 0; }
