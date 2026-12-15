@@ -1300,7 +1300,7 @@ section.closing { border-radius: var(--radius-card); overflow: hidden; color: va
 }
 .shot *, .shot *::before, .shot *::after { box-sizing: border-box; }
 /* Most card visuals are still pictures. One that plays is marked live. */
-.shot:not(.shot-live) *, .shot:not(.shot-live) *::before { animation: none !important; transition: none !important; }
+.shot:not(.shot-live, .design-sheet) *, .shot:not(.shot-live, .design-sheet) *::before { animation: none !important; transition: none !important; }
 .shot .app-composer { width: calc(280 * var(--u)); }
 /* The agent at work, from the Paper frame "Media placeholder" (448 by 560): a request from the person, then the window's own Working list under it.
    calc(15 * var(--u)) text and icons, calc(5 * var(--u)) between rows, inset by 40 of the card's 448. Long lines fade out at the right edge.
@@ -1853,11 +1853,11 @@ body.mono .code pre { font-size: var(--wp--preset--font-size--label); line-heigh
 .demo-dialog [hidden] { display: none; }
 /* Each disclosure owns its illustration so it follows the copy when the columns stack. */
 .home-examples {
-  position: relative; display: flex; flex-direction: column; justify-content: center;
+  position: relative;
   min-height: var(--card-h); margin-top: clamp(32px, 1.25rem + 1.4vw, 48px);
 }
 .home-examples details { width: 40%; }
-.home-examples details + details { border-top: 1px solid var(--line); }
+.home-examples details + details > summary { border-top: 1px solid var(--line); }
 .home-examples summary {
   position: relative; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-block: .88em;
   cursor: pointer; list-style: none; font-size: var(--wp--preset--font-size--studio-title); letter-spacing: -.02em;
@@ -1867,17 +1867,41 @@ body.mono .code pre { font-size: var(--wp--preset--font-size--label); line-heigh
 .home-examples details > p { color: var(--color-text-muted); }
 .home-examples details > p + p { padding-block: 12px 24px; color: var(--color-text); }
 .home-examples summary::after { content: ''; flex: 0 0 12px; margin-inline: 4px; border-top: 1.5px solid; }
-.home-examples details:not([open]) > summary::before {
+.home-examples details > summary::before {
   content: ''; position: absolute; inset-inline-end: 9px; top: 50%; translate: 0 -50%;
   height: 12px; border-inline-start: 1.5px solid;
+}
+.home-examples details[open] > summary::before { scale: 1 0; }
+.home-examples details:not([open]) summary:not(:hover, :focus-visible) { color: var(--color-text-muted); }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (interpolate-size: allow-keywords) {
+    /* Only the inline copy changes height. The desktop artwork stays anchored to the group. */
+    .home-examples details::details-content {
+      interpolate-size: allow-keywords; content-visibility: visible;
+      height: 0; overflow: hidden;
+      transition: height 260ms ease, visibility 260ms;
+    }
+    .home-examples details:not([open])::details-content { visibility: hidden; }
+    .home-examples details[open]::details-content { height: auto; }
+  }
+  .home-examples details > p, .home-art { transition: opacity 160ms ease; }
+  .home-examples details:not([open]) > :is(p, .home-art) { opacity: 0; pointer-events: none; }
+  .home-examples details:not([open]) .shot { pointer-events: none; }
+  .home-examples summary::before { transition: scale 160ms ease; }
+  .design-sheet [role="tabpanel"] { transition: opacity 180ms ease, visibility 180ms; }
+  .design-sheet [data-off] { opacity: 0; }
 }
 .home-art { position: absolute; top: 0; right: 0; width: 56%; }
 .home-art > .shot {
   --u: clamp(1px, 0.2cqw, 1.35px);
   --row-inset: calc(16 * var(--u));
   --action-size: calc(32 * var(--u));
-  display: block; pointer-events: auto;
+  min-height: calc(var(--card-h) - 2 * var(--card-pad));
+  display: flex; flex-direction: column; justify-content: flex-start; gap: 12px; pointer-events: auto;
 }
+.home-art > .connect-sheet { display: block; min-height: 0; }
+.demo-history, .publish-list { display: flex; flex-direction: column; flex: 1; }
+.demo-checkpoint, .publish-list label { flex: 1; }
 #choose-where-to-work, #design-system, #publish-just-the-theme { scroll-margin-top: clamp(140px, 24vh, 260px); }
 .connect-site, .connect-site > span, .connect-actions button, .connect-bar {
   display: flex; align-items: center; gap: calc(10 * var(--u));
@@ -1906,7 +1930,6 @@ body.mono .code pre { font-size: var(--wp--preset--font-size--label); line-heigh
 .design-sheet {
   --panel-height: calc(232 * var(--u));
   grid-template: auto minmax(var(--panel-height), 1fr) / minmax(0, 1fr);
-  gap: 12px; min-height: calc(var(--card-h) - 2 * var(--card-pad));
 }
 .home-art > .design-sheet { display: grid; }
 .design-sheet .view-switch { margin: 0; }
@@ -1959,11 +1982,11 @@ body.mono .code pre { font-size: var(--wp--preset--font-size--label); line-heigh
 
 .demo-transfer h3, .checkpoint-sheet h3 {
   display: flex; align-items: center; gap: calc(8 * var(--u)); font: inherit; font-weight: 500;
-  margin: 0 var(--row-inset) calc(12 * var(--u));
+  margin-inline: 16px; min-height: 36px; font-size: 15px;
 }
 .demo-transfer h3 svg, .checkpoint-sheet h3 svg { stroke-width: 2; }
 .checkpoint-auto, .demo-history { padding-inline: var(--row-inset); background: var(--a-raise); }
-.checkpoint-auto { margin-bottom: calc(12 * var(--u)); cursor: pointer; }
+.checkpoint-auto { cursor: pointer; }
 .checkpoint-auto input {
   appearance: none; flex: none; cursor: pointer; margin: 0; padding: calc(3 * var(--u)); border: 0;
   width: calc(36 * var(--u)); height: calc(22 * var(--u)); border-radius: var(--wp--custom--rounded--pill);
@@ -2036,10 +2059,11 @@ body.mono .code pre { font-size: var(--wp--preset--font-size--label); line-heigh
 }
 @container (max-width: 300px) {
   .design-sheet .view-switch button { padding-inline: 6px; }
+  .demo-transfer h3, .checkpoint-sheet h3 { margin-inline: 6px; }
   .demo-checkpoint, .checkpoint-auto { padding-block: 12px; }
 }
 @media (max-width: 720px) {
-  .home-examples { display: block; min-height: 0; }
+  .home-examples { min-height: 0; }
   .home-art > .shot { --u: clamp(1px, 0.2cqw, 1.16px); }
   .home-examples details { width: 100%; }
   .home-art { position: static; width: 100%; margin-bottom: var(--wp--preset--spacing--sm); }
