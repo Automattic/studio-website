@@ -1899,16 +1899,15 @@ body.mono .code pre { font-size: var(--wp--preset--font-size--label); line-heigh
   min-height: calc(var(--card-h) - 2 * var(--card-pad));
   display: flex; flex-direction: column; justify-content: flex-start; gap: 12px; pointer-events: auto;
 }
-.connect-choices, .connect-actions, .demo-history, .publish-list { display: flex; flex-direction: column; flex: 1; }
-.connect-choices { gap: 12px; }
-.connect-actions button, .demo-checkpoint, .publish-list label { flex: 1; }
+.home-art > .connect-sheet { display: block; min-height: 0; }
+.demo-history, .publish-list { display: flex; flex-direction: column; flex: 1; }
+.demo-checkpoint, .publish-list label { flex: 1; }
 #choose-where-to-work, #design-system, #publish-just-the-theme { scroll-margin-top: clamp(140px, 24vh, 260px); }
 .connect-site, .connect-site > span, .connect-actions button, .connect-bar {
   display: flex; align-items: center; gap: calc(10 * var(--u));
 }
-.connect-site { margin-inline: 16px; min-height: 36px; font-size: 15px; line-height: 18px; }
-.connect-site h3 small { margin-top: 0; font-size: 13px; line-height: 16px; }
-.connect-site img { width: 56px; height: 36px; object-fit: cover; border-radius: calc(6 * var(--u)); }
+.connect-site { margin: 0 var(--row-inset) var(--row-inset); }
+.connect-site img { width: calc(64 * var(--u)); height: calc(40 * var(--u)); border-radius: calc(6 * var(--u)); }
 .connect-site h3 { margin: 0; font: inherit; font-weight: 500; letter-spacing: normal; }
 .connect-site > span { margin-left: auto; gap: calc(5 * var(--u)); color: var(--a-dim); }
 .connect-sheet svg { stroke-width: 2; }
@@ -2060,8 +2059,7 @@ body.mono .code pre { font-size: var(--wp--preset--font-size--label); line-heigh
 }
 @container (max-width: 300px) {
   .design-sheet .view-switch button { padding-inline: 6px; }
-  .connect-site, .demo-transfer h3, .checkpoint-sheet h3 { margin-inline: 6px; }
-  .connect-site, .connect-site > span { gap: 5px; }
+  .demo-transfer h3, .checkpoint-sheet h3 { margin-inline: 6px; }
   .demo-checkpoint, .checkpoint-auto { padding-block: 12px; }
 }
 @media (max-width: 720px) {
