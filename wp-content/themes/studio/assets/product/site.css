@@ -1871,7 +1871,7 @@ body.mono .code pre { font-size: var(--wp--preset--font-size--label); line-heigh
   content: ''; position: absolute; inset-inline-end: 9px; top: 50%; translate: 0 -50%;
   height: 12px; border-inline-start: 1.5px solid;
 }
-.home-art { position: absolute; inset: 0 0 0 auto; margin-block: auto; width: 56%; }
+.home-art { position: absolute; top: 0; right: 0; width: 56%; }
 .home-art > .shot {
   --u: clamp(1px, 0.2cqw, 1.35px);
   --row-inset: calc(16 * var(--u));
