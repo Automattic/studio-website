@@ -443,6 +443,7 @@ body.mono .tiles li { font-family: var(--wp--preset--font-family--geist-mono); l
 .ref .command-table tr { display: grid; grid-template-columns: minmax(0, 17.5rem) minmax(0, 1fr); gap: var(--wp--preset--spacing--xs) var(--wp--preset--spacing--studio-24); padding-block: 14px; border-top: 1px solid var(--line); font-size: var(--wp--preset--font-size--studio-small); line-height: 24px; }
 .ref .command-table code { font-family: var(--wp--preset--font-family--geist-mono); color: var(--color-text); overflow-wrap: anywhere; }
 .ref .command-table td:last-child { color: var(--color-text-muted); }
+.ref .command-table td:last-child code, .split:has(> .ref) .lede code { white-space: nowrap; }
 @media (max-width: 640px) { .ref .command-table tr { grid-template-columns: 1fr; } }
 
 /* FAQ */
