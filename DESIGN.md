@@ -47,7 +47,7 @@ On narrow screens the homepage demo layers chat or the terminal in front of the 
 
 The page follows the visitor’s system color scheme. In light mode the ground is warm white with black text and controls. Dark mode uses off-white text, a near-black ground, light grain and white primary controls. The featured installer card uses the matching platform’s wallpaper or illustration. Keep every installer accessible when the device cannot be identified.
 
-Use self-hosted Inter for product copy, Geist Mono for code and Geist Pixel for the developer headings. The standard body size (`studio-body`) is 1rem (16px at the default browser setting) at every viewport width, with a line height of 1.55. Developers and CLI use the mono line-height settings. The type and art inside each illustrated product window belong to that demonstration. Keep captions and surrounding copy in the regular product faces. Browser tabs use the W from the WordPress Studio app icon with transparent corners. Home-screen shortcuts use the full light app icon.
+Use self-hosted Inter for product copy, Geist Mono for code and Geist Pixel for the developer headings. The standard body size (`studio-body`) is 1rem (16px at the default browser setting) at every viewport width, with a line height of 1.55. Developers and CLI use the mono line-height settings. The type and art inside each illustrated product window belong to that demonstration. Keep captions and surrounding copy in the regular product faces. Browser tabs use the full WordPress Studio app icon with transparent corners. Use the dark icon in light mode and the light icon in dark mode. Static fallbacks and home-screen shortcuts use the light icon.
 
 ## Editing and interaction
 
