@@ -1900,9 +1900,10 @@ body.mono .code pre { font-size: var(--wp--preset--font-size--label); line-heigh
   min-height: calc(var(--card-h) - 2 * var(--card-pad));
   display: flex; flex-direction: column; justify-content: flex-start; gap: 12px; pointer-events: auto;
 }
+.home-art > .checkpoint-sheet { justify-content: center; }
 .home-art > .connect-sheet { display: block; min-height: 0; }
-.demo-history, .publish-list { display: flex; flex-direction: column; flex: 1; }
-.demo-checkpoint, .publish-list label { flex: 1; }
+.publish-list { display: flex; flex-direction: column; flex: 1; }
+.publish-list label { flex: 1; }
 #choose-where-to-work, #design-system, #publish-just-the-theme { scroll-margin-top: clamp(140px, 24vh, 260px); }
 .connect-site, .connect-site > span, .connect-actions button, .connect-bar {
   display: flex; align-items: center; gap: calc(10 * var(--u));
