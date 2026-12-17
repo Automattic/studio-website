@@ -46,10 +46,10 @@
 		const canDownloadFromHero = ( isArm || isX86 ) && ( os === 'mac' || ( os === 'windows' && bitness === '64' ) );
 		for ( const link of document.querySelectorAll( '[data-dl="auto"], [data-dl="hero"]' ) ) {
 			const isHero = link.dataset.dl === 'hero';
-			if ( isHero && ! canDownloadFromHero ) continue;
+			const direct = isHero ? canDownloadFromHero : ! chooseMac;
 			// The hero uses the native attachment link and stays on the homepage.
-			if ( ! isHero && ! chooseMac ) link.dataset.build = build;
-			link.href = chooseMac ? downloads + '#installers' : studioInstallers[ build ];
+			if ( ! isHero && direct ) link.dataset.build = build;
+			link.href = direct ? studioInstallers[ build ] : downloads;
 			link.querySelector( '[data-download-label]' ).textContent = 'Download for ' + detected.name;
 			const icon = link.querySelector( 'img.os' );
 			icon.src = new URL( 'i-' + detected.icon + '.png', assets );
