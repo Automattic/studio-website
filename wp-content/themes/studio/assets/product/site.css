@@ -1,3 +1,7 @@
+/* Keep wrapping close to the loaded faces, especially the hero headings and chat demo. */
+@font-face { font-family: "Inter fallback: Arial"; src: local("Arial"); size-adjust: 107%; }
+@font-face { font-family: "Geist Pixel fallback"; src: local("Arial"); size-adjust: 105%; }
+
 :root, section.closing {
   /* Colours. Dark is the default, and light mode swaps these at the end of the file.
      The closing panel sits on dark artwork, so it keeps the dark set in both. */
@@ -124,6 +128,14 @@ body.studio-product .wp-site-blocks {
 .nav-download a:hover, .btn-lg.solid:hover, .btn-wide.solid:hover { background: var(--color-strong-hover); }
 /* On /developers the closing panel and the footer go back to the regular faces, as on every other page. */
 body.mono .closing, body.mono .footer { --font-sans: var(--wp--preset--font-family--inter); --font-display: var(--wp--preset--font-family--inter); --display-weight: 400; --display-tracking: var(--wp--custom--studio--typography--display-tracking); font-family: var(--wp--preset--font-family--inter); }
+
+/* The OS is known before paint. Without JS, keep the generic download and shell command. */
+.btn-lg[data-dl] > span { display: flex; align-items: center; }
+html:not([data-platform="mac"]) .for-mac,
+html:not([data-platform="windows"]) .for-windows,
+html:not([data-platform="linux"]) .for-linux,
+html[data-platform] .for-unknown,
+html[data-platform="windows"] .for-unix { display: none; }
 
 /* Hero */
 .hero {

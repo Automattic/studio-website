@@ -3,17 +3,6 @@
 
   var $ = function (sel, root) { return (root || document).querySelector(sel); };
   var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
-  var images = new URL('img/', document.currentScript.src);
-
-  /* ---------- Shared fragments ---------- */
-
-  var STACK = ['chatgpt', 'claude', 'cursor', 'grok-build', 'mcp'];
-  $$('[data-stack]').forEach(function (el) {
-    el.setAttribute('aria-hidden', 'true');
-    el.innerHTML = STACK.map(function (n) {
-      return '<i><img src="' + new URL('i-' + n + '.png', images).href + '" alt=""></i>';
-    }).join('');
-  });
 
   // The logo marquee fades out where the "From Automattic" label ends.
   function sizeLabels() {
@@ -76,7 +65,7 @@
   // Code blocks show the command for both platforms. Copy buttons give the one for the visitor's own.
   var INSTALL_UNIX = 'curl -fsSL https://wordpress.studio/install.sh | bash';
   var INSTALL_WIN = 'irm https://wordpress.studio/install.ps1 | iex';
-  var IS_WIN = /Win(dows|32|64)/i.test(((navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '') + ' ' + navigator.userAgent);
+  var IS_WIN = document.documentElement.dataset.platform === 'windows';
   // A block that shows both installers is copied without the other platform's part.
   function forPlatform(text) {
     if (text.indexOf(INSTALL_UNIX) === -1 || text.indexOf(INSTALL_WIN) === -1) return text;
@@ -192,8 +181,9 @@
     flash(btn, fallbackCopy(text));
   }
 
-  $$('[data-copy]').forEach(function (btn) {
-    btn.addEventListener('click', function () { copy(btn.dataset.copy, btn); });
+  $$('[data-copy], [data-install-command]').forEach(function (btn) {
+    var text = btn.dataset.copy || (IS_WIN ? INSTALL_WIN : INSTALL_UNIX);
+    btn.addEventListener('click', function () { copy(text, btn); });
   });
   $$('[data-copy-prompt]').forEach(function (btn) {
     btn.addEventListener('click', function () { copy(PROMPTS[btn.dataset.copyPrompt](btn), btn); });
@@ -1231,20 +1221,6 @@
 (function () {
   var lists = Array.prototype.slice.call(document.querySelectorAll('.view-switch'));
 
-  /* The install command is the standalone installer, which needs nothing else on the computer. Windows gets its PowerShell form. */
-  (function () {
-    var ua = ((navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '') + ' ' + navigator.userAgent;
-    if (!/Win(dows|32|64)/i.test(ua)) return;
-    var cmd = 'irm https://wordpress.studio/install.ps1 | iex';
-    Array.prototype.forEach.call(document.querySelectorAll('[data-install-cmd]'), function (text) {
-      var pill = text.closest('[data-copy]');
-      if (!pill) return;
-      pill.dataset.copy = cmd;
-      text.textContent = cmd;
-      var prompt = text && text.previousElementSibling;
-      if (prompt) prompt.textContent = '> ';
-    });
-  })();
   lists.forEach(function (list) {
     var tabs = Array.prototype.slice.call(list.querySelectorAll('[role="tab"]'));
     function show(tab) {

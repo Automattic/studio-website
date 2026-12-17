@@ -62,14 +62,28 @@ add_action( 'wp_head', function () {
  */
 add_action( 'wp_head', function () {
 	echo "<script>document.documentElement.classList.add('js');</script>\n";
+	if ( studio_is_product_page() ) {
+		// Pick the download label and install command before the first layout.
+		wp_print_inline_script_tag( file_get_contents( get_theme_file_path( 'assets/product/platform.js' ) ) );
+	}
 }, 0 );
 
 add_action( 'wp_head', function () {
 	if ( ! studio_is_product_page() && ! is_page( 'cloud' ) ) {
 		return;
 	}
-	$font = is_page( 'cloud' ) ? 'instrument-sans/instrument-sans-400-600-latin.woff2' : 'inter/inter-400-700-latin.woff2';
-	printf( '<link rel="preload" as="font" type="font/woff2" crossorigin href="%s">' . "\n", esc_url( get_theme_file_uri( 'assets/fonts/' . $font ) ) );
+	$fonts = is_page( 'cloud' )
+		? array( 'fonts/instrument-sans/instrument-sans-400-600-latin.woff2' )
+		: array( 'fonts/inter/inter-400-700-latin.woff2' );
+	if ( is_page( array( 'developers', 'cli' ) ) ) {
+		$fonts[] = 'product/fonts/GeistPixelVF.woff2';
+	}
+	if ( is_page( array( 'developers', 'cli', 'agents' ) ) ) {
+		$fonts[] = 'fonts/geist-mono/geist-mono-400-500-latin.woff2';
+	}
+	foreach ( $fonts as $font ) {
+		printf( '<link rel="preload" as="font" type="font/woff2" crossorigin href="%s">' . "\n", esc_url( get_theme_file_uri( 'assets/' . $font ) ) );
+	}
 	if ( is_front_page() ) {
 		printf( '<link rel="preload" as="image" fetchpriority="high" href="%s">' . "\n", esc_url( get_theme_file_uri( 'assets/product/img/lente-a.jpg' ) ) );
 	}

@@ -235,7 +235,7 @@
 				{
 					"slug": "geist-mono",
 					"name": "Geist Mono",
-					"fontFamily": "\"Geist Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+					"fontFamily": "\"Geist Mono\", \"Courier New\", monospace",
 					"fontFace": [
 						{
 							"fontFamily": "Geist Mono",
@@ -272,7 +272,7 @@
 				{
 					"slug": "geist-pixel",
 					"name": "Geist Pixel",
-					"fontFamily": "\"Geist Pixel\", \"Geist Mono\", ui-monospace, monospace",
+					"fontFamily": "\"Geist Pixel\", Inter, \"Geist Pixel fallback\", system-ui, sans-serif",
 					"fontFace": [
 						{
 							"fontFamily": "Geist Pixel",
@@ -281,7 +281,7 @@
 							"src": [
 								"file:./assets/product/fonts/GeistPixelVF.woff2"
 							],
-							"fontDisplay": "block"
+							"fontDisplay": "swap"
 						}
 					]
 				}
