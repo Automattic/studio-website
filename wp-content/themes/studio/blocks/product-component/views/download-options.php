@@ -36,3 +36,26 @@
 <p class="req">Requires Debian or Ubuntu, 64-bit</p>
 </article>
 </div>
+
+<script>
+// Run beside the cards so they do not reflow when the deferred scripts arrive.
+( function () {
+	const { os, ready } = studioPlatform;
+	if ( ! os ) return;
+	const cards = document.currentScript.previousElementSibling;
+	const card = cards.querySelector( '.platform[data-os="' + os + '"]' );
+	card.classList.add( 'detected' );
+	if ( card !== cards.firstElementChild ) cards.prepend( card );
+	const primary = card.querySelector( '.btn-wide' );
+	primary.classList.add( 'solid' );
+	ready.then( ( { index } ) => {
+		if ( index === 0 ) return;
+		// Both links are already in the page. Swap their destinations together.
+		const other = card.querySelector( '.others [data-build]' );
+		[ primary.href, other.href ] = [ other.href, primary.href ];
+		[ primary.dataset.build, other.dataset.build ] = [ other.dataset.build, primary.dataset.build ];
+		const alternatives = { mac: 'Mac with Apple silicon', windows: 'Windows on x64', linux: 'Linux on x64' };
+		other.querySelector( '[data-alternate-label]' ).textContent = alternatives[ os ];
+	} );
+} )();
+</script>

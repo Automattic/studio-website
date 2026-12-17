@@ -54,3 +54,32 @@ ${external}
 	assert.ok( ! read( 'index.html' ).includes( themePrefix ) );
 	assert.ok( read( 'index.html' ).includes( uploadsPrefix ) );
 } );
+
+test( 'preloads and inline font faces share a stable URL until the font changes', ( t ) => {
+	const dist = mkdtempSync( join( tmpdir(), 'studio-fonts-' ) );
+	t.after( () => rmSync( dist, { recursive: true, force: true } ) );
+	const root = '/wp-content/themes/studio/assets';
+	const font = root + '/fonts/heading.woff2';
+	const css = root + '/site.css';
+	mkdirSync( dirname( join( dist, font ) ), { recursive: true } );
+	const render = ( fontContent, color ) => {
+		writeFileSync( join( dist, font ), fontContent );
+		writeFileSync( join( dist, css ), `body { color: ${color}; }` );
+		const page = join( dist, 'index.html' );
+		writeFileSync( page, `<link rel="preload" as="font" href="${font}">
+<style>@font-face { src: url('${font}'); }</style>
+<link rel="stylesheet" href="${css}">` );
+		fingerprintAssets( dist );
+		const html = readFileSync( page, 'utf8' );
+		const url = html.match( /as="font" href="([^"]+)"/ )[1];
+		assert.ok( url.startsWith( '/site-assets/' ) );
+		assert.ok( html.includes( `url('${url}')` ) );
+		assert.equal( readFileSync( join( dist, url ), 'utf8' ), fontContent );
+		const stylesheet = html.match( /rel="stylesheet" href="([^"]+)"/ )[1];
+		assert.equal( readFileSync( join( dist, dirname( stylesheet ), 'fonts/heading.woff2' ), 'utf8' ), fontContent );
+		return url;
+	};
+	const original = render( 'first', 'red' );
+	assert.equal( render( 'first', 'blue' ), original );
+	assert.notEqual( render( 'second', 'blue' ), original );
+} );
