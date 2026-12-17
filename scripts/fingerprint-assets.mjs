@@ -34,18 +34,29 @@ export function fingerprintAssets( dist ) {
 		}
 		const files = filesUnder( directory ).filter( ( file ) => publicAssetTypes.has( extname( file ) ) );
 		const hash = createHash( 'sha256' );
+		const fontHashes = new Map();
 		for ( const file of files ) {
 			hash.update( relative( dist, file ) + '\0' );
-			hash.update( createHash( 'sha256' ).update( readFileSync( file ) ).digest() );
+			const digest = createHash( 'sha256' ).update( readFileSync( file ) ).digest();
+			hash.update( digest );
+			if ( extname( file ) === '.woff2' ) {
+				fontHashes.set( file, digest.toString( 'hex' ).slice( 0, 16 ) );
+			}
 		}
 		const fingerprint = hash.digest( 'hex' ).slice( 0, 16 );
 		for ( const file of files ) {
 			const path = relative( dist, file ).replaceAll( '\\', '/' );
-			const versioned = `/site-assets/${fingerprint}/${path.slice( 'wp-content/'.length )}`;
-			const copy = join( dist, versioned.slice( 1 ) );
-			mkdirSync( dirname( copy ), { recursive: true } );
-			copyFileSync( file, copy );
-			assetUrls.set( '/' + path, versioned );
+			const writeAsset = ( version ) => {
+				const url = `/site-assets/${version}/${path.slice( 'wp-content/'.length )}`;
+				const copy = join( dist, url.slice( 1 ) );
+				mkdirSync( dirname( copy ), { recursive: true } );
+				copyFileSync( file, copy );
+				return url;
+			};
+			// Keep relative CSS references working in the tree. HTML preloads and inline
+			// @font-face rules can reuse the same font even when other theme files change.
+			const versioned = writeAsset( fingerprint );
+			assetUrls.set( '/' + path, fontHashes.has( file ) ? writeAsset( fontHashes.get( file ) ) : versioned );
 		}
 	}
 	for ( const file of pages ) {
