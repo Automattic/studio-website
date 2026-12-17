@@ -1,7 +1,7 @@
 <div class="platforms" id="installers">
 <article class="platform" data-os="mac">
 <h2><img alt="" class="os" src="<?php echo esc_url( get_theme_file_uri( 'assets/product/' ) ); ?>img/i-apple.png"/>macOS</h2>
-<a class="btn-wide" data-build="mac-silicon" href="<?php echo esc_url( studio_installer_url( 'mac-silicon' ) ); ?>"><img alt="" class="os" src="<?php echo esc_url( get_theme_file_uri( 'assets/product/' ) ); ?>img/i-apple.png"/><span data-primary-label>Download for Apple silicon</span></a>
+<a class="btn-wide" data-build="mac-silicon" href="<?php echo esc_url( studio_installer_url( 'mac-silicon' ) ); ?>"><img alt="" class="os" src="<?php echo esc_url( get_theme_file_uri( 'assets/product/' ) ); ?>img/i-apple.png"/>Download for macOS</a>
 <div class="others">
 <h3>Other downloads</h3>
 <ul>

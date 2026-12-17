@@ -64,8 +64,6 @@
 		primary.classList.add( 'solid' );
 		primary.href = studioInstallers[ build ];
 		primary.dataset.build = build;
-		const primaryLabel = primary.querySelector( '[data-primary-label]' );
-		if ( primaryLabel ) primaryLabel.textContent = chooseMac ? 'Download for Apple silicon' : 'Download for macOS';
 		const other = card.querySelector( '.others [data-build]' );
 		other.dataset.build = detected.builds[ 1 - index ];
 		other.href = studioInstallers[ other.dataset.build ];
