@@ -419,15 +419,17 @@ body.mono .rows .meta .icon { width: 16px; height: 16px; }
    so nothing cuts across its rounded corners: its own right and bottom lines, the right line of the tile before it,
    and the bottom line of the tile above it, which is three or four tiles back depending on the columns. */
 .tiles li > a:hover { z-index: 1; }
-.tiles li > a::after { content: ""; position: absolute; inset: -1px; z-index: -1; border-radius: var(--radius-app); background: var(--color-surface); opacity: 0; transition: opacity 150ms ease; }
-.tiles li > a:hover::after { opacity: 1; }
+.tiles li > a::after { content: ""; position: absolute; inset: -1px; z-index: -1; border-radius: var(--radius-app); }
+.tiles li > a:hover::after { background-color: var(--color-surface); }
 .tiles li:has(> a:hover) { border-color: transparent; }
 .tiles li:has(+ li > a:hover) { border-right-color: transparent; }
 .tiles:not(.four) li:has(+ li + li + li > a:hover), .tiles.four li:has(+ li + li + li + li > a:hover) { border-bottom-color: transparent; }
 .tiles li > a:focus-visible { outline-offset: -2px; }
 /* Every hover fill fades in over the same 150ms as the outline buttons, and the grid lines and dividers it hides fade with it. */
-.rows li > a, .rows > a, .steps li > a, .faq-list > *, .platform .others li > a, .platform .others li > button { transition: background-color 150ms ease; }
-.rows li, .tiles li { transition: border-color 150ms ease; }
+@media (prefers-reduced-motion: no-preference) {
+  .rows li > a, .rows > a, .steps li > a, .faq-list > *, .tiles li > a::after, .platform .others li > a, .platform .others li > button { transition: background-color 150ms ease; }
+  .rows li, .tiles li, .platform .others li { transition: border-color 150ms ease; }
+}
 .tiles .brand { width: 35px; height: 35px; }
 .tiles .more { color: var(--color-text-muted); }
 .tiles .plus { font-size: 28px; font-weight: 300; line-height: 32px; }
@@ -558,7 +560,6 @@ section.closing { border-radius: var(--radius-card); overflow: hidden; color: va
 .platform .others li > a, .platform .others li > button { flex-shrink: 0; align-self: stretch; width: calc(100% + var(--row-bleed) * 2); min-height: 44px; margin-inline: calc(var(--row-bleed) * -1); padding-inline: var(--row-bleed); border-radius: var(--radius-app); }
 .platform .others li:has(> :is(a, button):hover), .platform .others li:has(+ li > :is(a, button):hover) { border-bottom-color: transparent; }
 .platform .others li:first-child:has(> :is(a, button):hover) { border-top-color: transparent; }
-.platform .others li { transition: border-color 150ms ease; }
 .platform .others li > a:hover, .platform .others li > button:hover { background: var(--color-surface); }
 /* The card for the visitor's own system is on the surface colour already, so its rows use a tint of the line colour. */
 .platform.detected .others li > a:hover, .platform.detected .others li > button:hover { background: var(--line); }
