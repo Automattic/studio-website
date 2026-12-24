@@ -4,7 +4,6 @@ The WordPress Studio website and its documentation.
 
 - The repository root is the site's folder: the `studio` block theme, the `studio-docs` plugin, the uploads, the SQLite database and `DESIGN.md`. WordPress core is not tracked, because Studio installs it when it creates a site.
 - `video/` is the Remotion project for the original product video.
-- WordPress Remix, the showcase of WordPress sites to start from, has its pages here: `/remix`, `/remix/propose` and `/remix/<id>` are WordPress pages. The API behind them and the team's admin are in [Automattic/studio-remix](https://github.a8c.com/Automattic/studio-remix), in their own Space at `https://studio-remix.space.fast/api/remix`.
 
 ## Load the site in Studio
 

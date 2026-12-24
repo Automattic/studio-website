@@ -378,21 +378,15 @@ add_action( 'wp_head', function () {
 	echo '<script type="application/ld+json">' . wp_json_encode( $graph, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG ) . "</script>\n";
 }, 1 );
 
-// The app entry, download confirmation, Cloud plans, the "Build one like this" page and the page every
-// WordPress Remix site is shown on are available by direct link.
-const STUDIO_HIDDEN_PAGES = array( 'start', 'download/thanks', 'cloud', 'new', 'remix/site' );
-
-// The WordPress Remix API (Automattic/studio-remix), at its Space's own address, which lets any site read it.
-if ( ! defined( 'STUDIO_REMIX_API' ) ) {
-	define( 'STUDIO_REMIX_API', 'https://studio-remix.space.fast/api/remix' );
-}
+// The app entry, download confirmation and Cloud plans are available by direct link.
+const STUDIO_HIDDEN_PAGES = array( 'start', 'download/thanks', 'cloud' );
 
 add_filter( 'wp_robots', function ( $robots ) {
 	return is_page() && in_array( get_page_uri(), STUDIO_HIDDEN_PAGES, true ) ? array_merge( $robots, array( 'noindex' => true, 'follow' => true ) ) : $robots;
 } );
 
 add_action( 'wp_enqueue_scripts', function () {
-	if ( ! is_page( array( 'start', 'new' ) ) ) {
+	if ( ! is_page( 'start' ) ) {
 		return;
 	}
 	wp_enqueue_script(
@@ -400,19 +394,6 @@ add_action( 'wp_enqueue_scripts', function () {
 		get_parent_theme_file_uri( 'assets/js/start.js' ),
 		array(),
 		filemtime( get_parent_theme_file_path( 'assets/js/start.js' ) ),
-		array( 'strategy' => 'defer', 'in_footer' => true )
-	);
-} );
-
-add_action( 'wp_enqueue_scripts', function () {
-	if ( ! is_page() || ! in_array( get_page_uri(), array( 'remix', 'remix/site', 'remix/propose' ), true ) ) {
-		return;
-	}
-	wp_enqueue_script(
-		'studio-remix',
-		get_parent_theme_file_uri( 'assets/js/remix.js' ),
-		array(),
-		filemtime( get_parent_theme_file_path( 'assets/js/remix.js' ) ),
 		array( 'strategy' => 'defer', 'in_footer' => true )
 	);
 } );

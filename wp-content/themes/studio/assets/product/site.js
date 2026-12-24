@@ -104,31 +104,8 @@
     '',
     'Docs: https://wordpress.studio/docs/mcp-on-studio/'
   ]).join('\n');
-  /* A WordPress Remix site's prompt: the site's page gives its title, page and bundle (remix.js). It works in WordPress
-     Studio's own agent and in one with its plugin or MCP server; any other agent gets the plugin, which loads in its next
-     session, or else the CLI, which works at once and makes the site with studio create. */
-  function remixPrompt(site) {
-    var slug = site.remixTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'remix';
-    return [
-      'Create a local WordPress site from "' + site.remixTitle + '" on WordPress Remix (' + site.remixPage + '), with WordPress Studio.',
-      '',
-      '1. If you are the agent in WordPress Studio, or WordPress Studio\'s tools (its plugin or MCP server) are connected to you, go to step 3.',
-      '',
-      '2. Connect WordPress Studio to this agent with its plugin. Follow the one line that matches the agent you are.'
-    ].concat(PLUGIN_INSTALLS, [
-      '   The plugin needs Node.js 22 or later, and its tools load in a new session. Once it is installed, tell me to start a new session and paste this prompt again, and stop here.',
-      '   If there is no plugin for you (as in Cursor), or it will not install, install the WordPress Studio CLI instead. On macOS or Linux, run ' + INSTALL_UNIX + '. In Windows PowerShell, run ' + INSTALL_WIN + '. The studio command is found in a new terminal, so open a new shell, then go on to step 3.',
-      '',
-      '3. Create the site with WordPress Studio\'s site_create tool, with the name "' + site.remixTitle + '" and the Blueprint ' + site.remixBundle + '. If you installed the CLI in step 2 instead of the plugin, run: studio create --name "' + site.remixTitle + '" --path ~/Studio/' + slug + ' --blueprint "' + site.remixBundle + '" --skip-browser. If that folder is taken, add a number to its name.',
-      '',
-      '4. Tell me the site URL and how to log in.',
-      '',
-      '5. Ask me what I would like to change first. If you installed the CLI in step 2, offer to connect WordPress Studio\'s tools to you as well, so we can keep working on the site together: https://wordpress.studio/docs/mcp-on-studio/'
-    ]).join('\n');
-  }
 
   var PROMPTS = {
-    remix: function (btn) { return remixPrompt(btn.dataset); },
     setup: function () { return SETUP; },
     cli: function () { return SETUP; },
     plugin: function () { return SETUP; }
