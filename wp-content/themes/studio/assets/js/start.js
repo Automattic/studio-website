@@ -1,5 +1,5 @@
 /*
- * Start and /new pages: try once to open WordPress Studio's new-site flow, then point at the other ways in.
+ * Start page: try once to open WordPress Studio's new-site flow, then point at the other ways in.
  * Progressive enhancement only: without this script the page is a plain link and two cards.
  *
  * A browser can't tell whether an app handles a link scheme. When the app opens, the page loses
@@ -12,29 +12,10 @@
 ( function () {
 	'use strict';
 
-	var page = document.querySelector( '#page-start, #page-new' );
+	var page = document.querySelector( '#page-start' );
 	var button = page && page.querySelector( 'a[href^="wp-studio:"]' );
 	if ( ! button ) {
 		return;
-	}
-
-	// /new?prompt=… (a "Build one like this" card) opens Add site with the prompt in the composer.
-	// WordPress Studio refuses a blank prompt or one over 2,000 characters, and never sends it itself.
-	if ( page.id === 'page-new' ) {
-		var params = new URLSearchParams( window.location.search );
-		var prompt = ( params.get( 'prompt' ) || '' ).trim().slice( 0, 2000 );
-		var ref = params.get( 'ref' );
-		var query = new URLSearchParams();
-		if ( prompt ) {
-			query.set( 'prompt', prompt );
-			var shown = page.querySelector( '.new-prompt' );
-			if ( shown ) {
-				shown.querySelector( '.new-prompt-text' ).textContent = prompt;
-				shown.classList.add( 'has-prompt' );
-			}
-		}
-		query.set( 'ref', /^[a-z0-9_-]{1,32}$/.test( ref || '' ) ? ref : 'build-card' );
-		button.href = 'wp-studio://app/v1/new-site?' + query;
 	}
 
 	var status = document.createElement( 'p' );

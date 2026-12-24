@@ -37,13 +37,7 @@
 				"carousel-arrows",
 				"copy-code",
 				"copy-setup",
-				"copy-commands",
-				"remix-filters",
-				"remix-featured",
-				"remix-community",
-				"remix-site",
-				"remix-shot",
-				"remix-propose"
+				"copy-commands"
 			],
 			"default": "home-preview"
 		}
