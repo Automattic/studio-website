@@ -21,6 +21,8 @@ test( 'fingerprints public asset trees without changing article text or the orig
 	const prose = `<p>Example: <code>${css}</code></p>`;
 	const external = `<img src="https://example.com${photo}">`;
 	const html = `
+<meta property="og:image" content="https://wordpress.studio${photo}">
+<meta name="twitter:image" content="${photo}">
 <link rel="stylesheet" href="${css}?ver=1">
 <style>body { background-image: url('${photo}'); }</style>
 <img src="${photo}" srcset="${photo} 1x, ${screenshot} 2x">
@@ -39,6 +41,8 @@ ${external}
 	const uploadsPrefix = rendered.match( /, (\/site-assets\/[0-9a-f]+)\/uploads/ )[1];
 	const versionedCss = themePrefix + css.replace( '/wp-content/', '/' );
 	const versionedPhoto = themePrefix + photo.replace( '/wp-content/', '/' );
+	assert.ok( rendered.includes( `<meta property="og:image" content="https://wordpress.studio${versionedPhoto}">` ) );
+	assert.ok( rendered.includes( `<meta name="twitter:image" content="https://wordpress.studio${versionedPhoto}">` ) );
 	assert.ok( rendered.includes( `href="${versionedCss}?ver=1"` ) );
 	assert.ok( rendered.includes( `url('${versionedPhoto}')` ) );
 	assert.ok( rendered.includes( `srcset="${versionedPhoto} 1x, ${uploadsPrefix}/uploads/docs/screenshot.webp 2x"` ) );
