@@ -521,6 +521,11 @@ section.closing { border-radius: var(--radius-card); overflow: hidden; color: va
 .footer ul { display: flex; flex-wrap: wrap; gap: var(--wp--preset--spacing--sm) var(--wp--preset--spacing--md); }
 
 /* /download */
+html:not([data-mobile-download]) :is(.mobile-download, .direct-downloads),
+html[data-mobile-download] #page-download .meta-row,
+html[data-mobile-download="share"] .mobile-download [data-copy],
+html[data-mobile-download="copy"] .mobile-download [data-share-download] { display: none; }
+.direct-downloads { font-size: var(--wp--preset--font-size--studio-body); margin-bottom: var(--wp--preset--spacing--sm); }
 .meta-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--wp--preset--spacing--sm) var(--wp--preset--spacing--md); width: 100%; }
 .install-line { min-width: 0; max-width: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .toggle { display: flex; align-items: center; gap: 12px; font-size: var(--wp--preset--font-size--studio-small); line-height: 20px; }

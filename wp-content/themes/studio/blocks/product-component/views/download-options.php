@@ -1,3 +1,4 @@
+<h2 class="direct-downloads">Direct downloads</h2>
 <div class="platforms" id="installers">
 <article class="platform" data-os="mac">
 <h2><img alt="" class="os" src="<?php echo esc_url( get_theme_file_uri( 'assets/product/' ) ); ?>img/i-apple.png"/>macOS</h2>

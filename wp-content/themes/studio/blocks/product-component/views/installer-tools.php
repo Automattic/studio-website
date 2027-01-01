@@ -1,3 +1,7 @@
+<div class="ctas mobile-download">
+<button type="button" class="btn-lg solid" data-share-download>Send to my computer</button>
+<button type="button" class="btn-lg solid" data-copy="https://wordpress.studio/download/?utm_source=mobile-share" data-copied="Link copied"><span data-label>Copy link</span></button>
+</div>
 <div class="meta-row">
 <div class="install-line">
 <div aria-label="Install for" class="toggle" role="group">
