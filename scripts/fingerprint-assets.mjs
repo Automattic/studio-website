@@ -61,9 +61,16 @@ export function fingerprintAssets( dist ) {
 	}
 	for ( const file of pages ) {
 		const html = readFileSync( file, 'utf8' );
-		const output = html.replace( htmlMediaTags, ( tag ) =>
-			tag.replace( publicAssetUrl, ( url, pathname ) => assetUrls.get( pathname ) ?? url )
-		);
+		const output = html.replace( htmlMediaTags, ( tag ) => {
+			// Social crawlers need a fully qualified image URL. Page assets
+			// stay root-relative so previews use their own copy of the files.
+			const shareImage = /^<meta\s/i.test( tag ) && /(?:property|name)=["'](?:og|twitter):image["']/i.test( tag );
+			return tag.replace( publicAssetUrl, ( url, pathname ) => {
+				const versioned = assetUrls.get( pathname );
+				if ( ! versioned ) return url;
+				return shareImage ? 'https://wordpress.studio' + versioned : versioned;
+			} );
+		} );
 		if ( output !== html ) {
 			writeFileSync( file, output );
 		}
