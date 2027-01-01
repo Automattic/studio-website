@@ -404,6 +404,7 @@ add_filter( 'wp_sitemaps_posts_query_args', function ( $args, $post_type ) {
 	if ( 'page' !== $post_type ) {
 		return $args;
 	}
+	$args['has_password'] = false;
 	foreach ( STUDIO_HIDDEN_PAGES as $slug ) {
 		$page = get_page_by_path( $slug );
 		if ( $page ) {
@@ -413,10 +414,17 @@ add_filter( 'wp_sitemaps_posts_query_args', function ( $args, $post_type ) {
 	return $args;
 }, 10, 2 );
 
-// The static export follows links from the home page and the sitemap, and nothing links here.
+// The sitemap points to production. Give the local exporter each published page's
+// permalink so it also crawls unlinked pages and the direct-link pages above.
 add_filter( 'ss_additional_urls', function ( $urls ) {
-	foreach ( STUDIO_HIDDEN_PAGES as $slug ) {
-		$urls[] = home_url( "/$slug/" );
+	$pages = get_posts( array(
+		'post_type'    => 'page',
+		'post_status'  => 'publish',
+		'has_password' => false,
+		'numberposts'  => -1,
+	) );
+	foreach ( $pages as $page ) {
+		$urls[] = get_permalink( $page );
 	}
 	return $urls;
 } );

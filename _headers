@@ -6,7 +6,7 @@
 /wp-includes/*
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 
-# Search engines see these redirects even when they cannot crawl the destination.
+# Match the installer API's noindex policy on both public URLs.
 /install.sh
   X-Robots-Tag: noindex
 /install.ps1

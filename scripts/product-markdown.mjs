@@ -22,15 +22,16 @@ export function productMarkdown(html, canonical) {
 	for (const link of main.querySelectorAll("a[href]")) {
 		link.setAttribute("href", new URL(link.getAttribute("href"), canonical).href);
 	}
-	for (const hint of main.querySelectorAll(".platform a .hint")) {
-		hint.textContent = " · " + hint.textContent;
+	// Keep labels and descriptions distinct when CSS spacing is gone.
+	for (const detail of main.querySelectorAll(".platform a .hint, .rows .label + .meta, .release .divider")) {
+		detail.before(" · ");
 	}
 
 	// Each testimonial includes its own attribution. Keep those together.
 	const blocks = main.querySelectorAll([
-		".wp-block-heading", ".wp-block-paragraph", ".wp-block-list", ".wp-block-quote",
+		"h1.wp-block-post-title", ".wp-block-heading", ".wp-block-paragraph", ".wp-block-list", ".wp-block-quote",
 		".wp-block-code", ".wp-block-table", ".wp-block-details > summary",
-		".platform", "[data-dl=hero]", ".ctas [data-install-command]",
+		".platform", ".release", "[data-dl=hero]", ".ctas [data-install-command]",
 	].join(","));
 	const sections = [];
 	for (const block of blocks) {
