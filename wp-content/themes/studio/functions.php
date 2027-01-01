@@ -182,8 +182,10 @@ function studio_public_url( $url ) {
 }
 
 add_action( 'wp_head', static function () {
+	echo '<meta name="is-agentic-site-type" content="content">' . "\n";
 	if ( is_front_page() ) {
 		echo '<link rel="describedby" type="text/plain" href="/llms.txt">' . "\n";
+		echo '<link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">' . "\n";
 	}
 } );
 
