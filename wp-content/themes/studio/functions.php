@@ -296,10 +296,25 @@ add_action( 'wp_head', function () {
 		'@context' => 'https://schema.org',
 		'@graph'   => array(
 			array(
-				'@type' => 'Organization',
-				'@id'   => $publisher['@id'],
-				'name'  => 'Automattic',
-				'url'   => 'https://automattic.com/',
+				'@type'        => 'Organization',
+				'@id'          => $publisher['@id'],
+				'name'         => 'Automattic',
+				'url'          => 'https://automattic.com/',
+				'sameAs'       => array( 'https://github.com/Automattic', 'https://x.com/automattic' ),
+				'contactPoint' => array(
+					array(
+						'@type'            => 'ContactPoint',
+						'contactType'      => 'product feedback',
+						'productSupported' => 'WordPress Studio',
+						'url'              => studio_public_url( home_url( '/docs/feedback/' ) ),
+					),
+					array(
+						'@type'            => 'ContactPoint',
+						'contactType'      => 'customer support',
+						'productSupported' => 'WordPress.com accounts and hosting',
+						'url'              => 'https://wordpress.com/support/contact/',
+					),
+				),
 			),
 			array(
 				'@type'               => 'SoftwareApplication',

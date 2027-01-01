@@ -49,7 +49,7 @@ Ask Studio Code (in the app, or `studio code` in the site's folder) for changes,
 
 The content lives in one SQLite file, `wp-content/database/.ht.sqlite`. Git can version it but not merge it: stop the site before you pull or commit, and when two people change content, the last commit wins.
 
-The public marketing pages are Home, Agents, Developers, CLI and Download. The app links directly to `/start/` and the installer flow uses `/download/thanks/`. The existing Cloud plans and checkout stay at `/cloud/`. All three direct-link pages are excluded from search. Edit page copy and SEO descriptions in Pages (the excerpt supplies the description). The interactive product previews and platform downloads are theme blocks. Retired URLs and their destinations are listed in `wp-content/themes/studio/marketing-redirects.json`.
+The public marketing pages are Home, Agents, Developers, CLI, Download and About. The app links directly to `/start/` and the installer flow uses `/download/thanks/`. The existing Cloud plans and checkout stay at `/cloud/`. All three direct-link pages are excluded from search. Edit page copy and SEO descriptions in Pages (the excerpt supplies the description). The interactive product previews and platform downloads are theme blocks. Retired URLs and their destinations are listed in `wp-content/themes/studio/marketing-redirects.json`.
 
 ## The docs
 
