@@ -55,7 +55,7 @@ Marketing page headings, copy, FAQs, links and command reference tables are Word
 
 The primary navigation links to Agents, Developers, CLI and Docs. Keep navigation and platform-specific download actions usable with a keyboard. Give tabs selected state, use native disclosure controls for FAQs, announce clipboard feedback briefly, and honor reduced motion for animated demos. The homepage hero downloads the detected installer. When the installer is uncertain, including on mobile, the hero links to the installer choices.
 
-On phones, place the installer cards directly after the Download heading and its description. The agent setup and release links sit above the cards on wider screens. The wordmark and Download share the first header row, with navigation in the second row. Add the 8px spacing preset above the hero on phones.
+On phones and tablets, follow the Download heading with “Share download link”. If sharing is unavailable or canceled, offer “Copy link” in the same spot. Keep every installer under “Direct downloads”. On wider desktop screens, the agent setup and release links sit above the cards. The wordmark and Download share the first header row on phones, with navigation in the second row. Add the 8px spacing preset above the hero on phones.
 
 ## Documentation
 

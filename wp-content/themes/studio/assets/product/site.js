@@ -132,8 +132,9 @@
     var label = btn.querySelector('[data-label]');
     if (label && !btn.dataset.originalLabel) btn.dataset.originalLabel = label.textContent;
     if (ok && use) { use.setAttribute('href', '#i-check'); use.setAttribute('data-swapped', ''); }
-    if (label) label.textContent = ok ? 'Copied' : 'Copy failed';
-    statusEl.textContent = ok ? 'Copied' : 'Copy failed';
+    var message = ok ? (btn.dataset.copied || 'Copied') : 'Copy failed';
+    if (label) label.textContent = message;
+    statusEl.textContent = message;
     clearTimeout(btn._t);
     btn._t = setTimeout(function () {
       if (use) {
@@ -162,6 +163,19 @@
     var text = btn.dataset.copy || (IS_WIN ? INSTALL_WIN : INSTALL_UNIX);
     btn.addEventListener('click', function () { copy(text, btn); });
   });
+  var shareDownload = $('[data-share-download]');
+  if (shareDownload) {
+    var copyDownload = $('.mobile-download [data-copy]');
+    shareDownload.addEventListener('click', async function () {
+      try {
+        await navigator.share({ title: 'Download WordPress Studio', url: copyDownload.dataset.copy });
+      } catch {
+        // If sharing was cancelled or blocked, leave copying up to the visitor.
+        document.documentElement.dataset.mobileDownload = 'copy';
+        copyDownload.focus({ preventScroll: true });
+      }
+    });
+  }
   $$('[data-copy-prompt]').forEach(function (btn) {
     btn.addEventListener('click', function () { copy(PROMPTS[btn.dataset.copyPrompt](btn), btn); });
   });

@@ -3,11 +3,14 @@ const studioPlatform = ( function () {
 	const hints = navigator.userAgentData;
 	const ua = navigator.userAgent || '';
 	const platform = hints?.platform || navigator.platform || ua;
-	const isMobile = hints?.mobile || /Android|iPhone|iPod|iPad|CrOS|Chrome OS/i.test( platform + ' ' + ua ) ||
+	const isMobile = hints?.mobile || /Android|iPhone|iPod|iPad|\bMobile\b/i.test( platform + ' ' + ua ) ||
 		( /Mac/i.test( platform ) && navigator.maxTouchPoints > 1 );
+	if ( isMobile ) {
+		document.documentElement.dataset.mobileDownload = typeof navigator.share === 'function' ? 'share' : 'copy';
+	}
 
 	function operatingSystem() {
-		if ( isMobile ) return null;
+		if ( isMobile || /CrOS|Chrome OS/i.test( platform + ' ' + ua ) ) return null;
 		if ( /Mac/i.test( platform ) ) return 'mac';
 		if ( /Win/i.test( platform ) || /Windows NT/i.test( ua ) ) return 'windows';
 		if ( /Linux/i.test( platform ) || /Linux/i.test( ua ) ) return 'linux';
