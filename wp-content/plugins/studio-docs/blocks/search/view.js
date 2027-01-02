@@ -36,6 +36,10 @@
 			const open = el.querySelector( '[data-docs-search-open]' );
 			if ( open && ! mac ) {
 				open.title = open.title.replace( '⌘K', 'Ctrl K' );
+				const shortcut = open.querySelector( '[data-docs-search-key]' );
+				if ( shortcut ) {
+					shortcut.textContent = 'Ctrl K';
+				}
 			}
 			const key = el.querySelector( '[data-docs-search-preview-key]' );
 			if ( key ) {

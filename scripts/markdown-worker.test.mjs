@@ -10,7 +10,11 @@ import { pathToFileURL } from "node:url";
 const site = "https://wordpress.studio";
 const copyCacheControl = "public, s-maxage=82800, max-age=0, must-revalidate, stale-while-revalidate=3600";
 const productHtml = (title) => `<head></head><main><h1 class="wp-block-heading">${title}</h1><p class="wp-block-paragraph">Hello</p></main>`;
-const missing = '<main><h1 class="wp-block-heading">Page not found</h1><p class="wp-block-paragraph"><a href="/docs/">Docs</a></p></main>';
+const missing = `<main>
+	<h1 class="wp-block-heading">Page not found</h1>
+	<p class="wp-block-paragraph"><a href="/docs/">Docs</a></p>
+	<div data-docs-search><button>Search documentation…</button><dialog>Popular</dialog></div>
+</main>`;
 
 const dist = mkdtempSync(join(import.meta.dirname, ".test-export-"));
 after(() => rmSync(dist, { recursive: true, force: true }));
@@ -170,5 +174,11 @@ test("preserves the HTML 404 and offers recovery links to Markdown clients", asy
 	assert.equal(agent.headers.get("Vary"), "Accept");
 	assert.equal(agent.headers.get("Link"), null);
 	const message = await agent.text();
-	for (const path of ["/docs/", "/llms.txt", "/wp-sitemap.xml"]) assert.ok(message.includes(site + path));
+	assert.doesNotMatch(message, /Search documentation|Popular/);
+	for (const path of [
+		"/docs/", "/docs/llms.txt", "/llms.txt", "/docs/mcp-on-studio/",
+		"/docs/agent-skills-wordpress-studio/", "/docs/cli/", "/wp-sitemap.xml",
+	]) {
+		assert.ok(message.includes(`](${site}${path})`), `Missing recovery link to ${path}`);
+	}
 });

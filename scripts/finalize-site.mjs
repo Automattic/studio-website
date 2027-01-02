@@ -74,8 +74,14 @@ appendFileSync(join(dist, "_headers"), `\n# Markdown copies of public pages and 
 appendFileSync(join(dist, "_redirects"), `\n# Markdown copies of public pages and docs (Spacefast would render a .md file as a page)\n${rewrites.join("\n")}\n`);
 
 const routes = Array.from(canonicalByMarkdownRoute);
-const notFound = productMarkdown(readFileSync(join(dist, "404.html"), "utf8"), "https://wordpress.studio/")
-	+ "\n- [llms.txt](https://wordpress.studio/llms.txt)\n- [Sitemap](https://wordpress.studio/wp-sitemap.xml)\n";
+const notFound = productMarkdown(readFileSync(join(dist, "404.html"), "utf8"), "https://wordpress.studio/") + `
+Check the [documentation index](https://wordpress.studio/docs/llms.txt) or [site index](https://wordpress.studio/llms.txt) for the right URL before guessing another path.
+
+- [Connect an agent](https://wordpress.studio/docs/mcp-on-studio/) — set up MCP or an agent plugin
+- [Agent skills](https://wordpress.studio/docs/agent-skills-wordpress-studio/) — find available skills
+- [CLI reference](https://wordpress.studio/docs/cli/) — look up commands and options
+- [Sitemap](https://wordpress.studio/wp-sitemap.xml)
+`;
 copyFileSync(new URL("./markdown-worker.mjs", import.meta.url), join(dist, "markdown-worker.mjs"));
 writeFileSync(join(dist, "worker.mjs"), `import { markdownWorker } from "./markdown-worker.mjs";
 export default markdownWorker(${JSON.stringify(routes)}, ${JSON.stringify(notFound)});

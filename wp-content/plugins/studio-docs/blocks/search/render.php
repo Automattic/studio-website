@@ -19,7 +19,8 @@ $wp_docs_placeholder = trim( (string) ( $attributes['placeholder'] ?? '' ) );
 if ( '' === $wp_docs_placeholder ) {
 	$wp_docs_placeholder = __( 'Search documentation…', 'studio-docs' );
 }
-$wp_docs_wrapper = get_block_wrapper_attributes(
+$wp_docs_show_label = ! empty( $attributes['showLabel'] );
+$wp_docs_wrapper    = get_block_wrapper_attributes(
 	array(
 		'data-docs-search' => '',
 		'data-index'       => wp_make_link_relative( wp_docs_path_url( '' ) ) . 'search-index.json',
@@ -27,7 +28,23 @@ $wp_docs_wrapper = get_block_wrapper_attributes(
 );
 ?>
 <div <?php echo $wp_docs_wrapper; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
-	<button type="button" class="studio-docs-icon-button" aria-label="<?php esc_attr_e( 'Search', 'studio-docs' ); ?>" aria-keyshortcuts="Meta+K Control+K" title="<?php esc_attr_e( 'Search (⌘K)', 'studio-docs' ); ?>" data-docs-search-open><?php echo icon( 'search', 18 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></button>
+	<button
+		type="button"
+		class="<?php echo $wp_docs_show_label ? 'studio-docs-search__trigger' : 'studio-docs-icon-button'; ?>"
+		<?php if ( ! $wp_docs_show_label ) : ?>
+			aria-label="<?php esc_attr_e( 'Search', 'studio-docs' ); ?>"
+		<?php endif; ?>
+		aria-haspopup="dialog"
+		aria-keyshortcuts="Meta+K Control+K"
+		title="<?php esc_attr_e( 'Search (⌘K)', 'studio-docs' ); ?>"
+		data-docs-search-open
+	>
+		<?php echo icon( 'search', 18 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+		<?php if ( $wp_docs_show_label ) : ?>
+			<?php echo esc_html( $wp_docs_placeholder ); ?>
+			<kbd aria-hidden="true" data-docs-search-key>⌘K</kbd>
+		<?php endif; ?>
+	</button>
 	<dialog class="studio-docs-search__dialog" aria-label="<?php esc_attr_e( 'Search docs', 'studio-docs' ); ?>" data-docs-search-dialog>
 		<div class="studio-docs-search__field">
 			<?php echo icon( 'search', 18 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
