@@ -4,7 +4,7 @@
 ( function ( wp ) {
 	const { createElement: el, Fragment } = wp.element;
 	const { InspectorControls, useBlockProps } = wp.blockEditor;
-	const { PanelBody, TextControl } = wp.components;
+	const { PanelBody, TextControl, ToggleControl } = wp.components;
 	const { __ } = wp.i18n;
 
 	wp.blocks.registerBlockType( 'studio-docs/search', {
@@ -24,6 +24,12 @@
 							placeholder: __( 'Search documentation…', 'studio-docs' ),
 							onChange: ( placeholder ) => setAttributes( { placeholder } ),
 							__next40pxDefaultSize: true,
+							__nextHasNoMarginBottom: true,
+						} ),
+						el( ToggleControl, {
+							label: __( 'Show search label', 'studio-docs' ),
+							checked: attributes.showLabel,
+							onChange: ( showLabel ) => setAttributes( { showLabel } ),
 							__nextHasNoMarginBottom: true,
 						} )
 					)

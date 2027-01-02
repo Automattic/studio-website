@@ -1,6 +1,52 @@
-/* Search: the header button, and the modal dialog with the results list and the preview pane. */
+/* The header uses an icon. A standalone search button also shows the label and shortcut. */
 .wp-block-studio-docs-search {
 	display: contents;
+}
+.studio-docs-search__trigger {
+	display: flex;
+	align-items: center;
+	gap: 0.625rem;
+	width: min(100%, 29rem);
+	min-height: 3rem;
+	padding: 0.625rem 1rem;
+	border: 1px solid var(--docs-input);
+	border-radius: var(--docs-radius);
+	background: var(--docs-popover);
+	color: var(--docs-muted-foreground);
+	font: inherit;
+	cursor: pointer;
+}
+.studio-docs-search__trigger:hover {
+	border-color: var(--docs-ring);
+	color: var(--docs-foreground);
+}
+.studio-docs-search__trigger kbd {
+	margin-inline-start: auto;
+	font: 0.8125rem var(--docs-font-mono);
+	white-space: nowrap;
+}
+@media (pointer: coarse), (max-width: 24rem) {
+	.studio-docs-search__trigger kbd {
+		display: none;
+	}
+}
+@media (scripting: none) {
+	.studio-docs-search__trigger {
+		display: none;
+	}
+}
+
+/* Search also works outside the docs layout, where the header's icon styles aren't loaded. */
+.studio-docs-search__close {
+	display: grid;
+	place-items: center;
+	width: 2.25rem;
+	height: 2.25rem;
+	border-radius: 50%;
+}
+.studio-docs-search__close:hover {
+	background: var(--docs-muted);
+	color: var(--docs-foreground);
 }
 .studio-docs-search__dialog {
 	box-sizing: border-box;
@@ -84,6 +130,7 @@
 .studio-docs-search__list {
 	display: flex;
 	flex-direction: column;
+	min-width: 0;
 	min-height: 0;
 }
 .studio-docs-search__filters {
@@ -246,7 +293,7 @@
 	.studio-docs-search__field input {
 		font-size: 1rem;
 	}
-	.studio-docs .studio-docs-search__field .studio-docs-search__close {
+	.wp-block-studio-docs-search .studio-docs-search__field .studio-docs-search__close {
 		width: 2.75rem;
 		height: 2.75rem;
 	}

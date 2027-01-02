@@ -1782,7 +1782,7 @@ body.mono .code pre { font-size: var(--wp--preset--font-size--label); line-heigh
 .steps strong { display: inline; font-weight: 400; color: var(--color-text); }
 .steps li > a { color: var(--color-text-muted); }
 .download-terms { margin-top: var(--wp--preset--spacing--studio-24); color: var(--color-text-muted); font-size: var(--wp--preset--font-size--label); }
-.download-terms a, .missing-page a { text-decoration: underline; }
+.download-terms a, .missing-page .lede a { text-decoration: underline; }
 .missing-page { padding-block: var(--section-top); }
 .studio-product .screen-reader-shortcut { position: absolute; clip-path: inset(50%); }
 .studio-product .screen-reader-shortcut:focus { clip-path: none; z-index: 10; padding: 8px 16px; background: var(--color-bg); color: var(--color-text); }

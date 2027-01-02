@@ -2,7 +2,7 @@
 	"$schema": "https://schemas.wp.org/trunk/block.json",
 	"apiVersion": 3,
 	"name": "studio-docs/search",
-	"version": "1.0.1",
+	"version": "1.1.0",
 	"title": "Docs Search",
 	"category": "studio-docs",
 	"icon": "search",
@@ -12,6 +12,10 @@
 		"placeholder": {
 			"type": "string",
 			"default": ""
+		},
+		"showLabel": {
+			"type": "boolean",
+			"default": false
 		}
 	},
 	"supports": {
@@ -19,7 +23,7 @@
 		"multiple": false
 	},
 	"editorScript": "file:./index.js",
-	"style": "file:./style.css",
+	"style": [ "studio-docs-tokens", "file:./style.css" ],
 	"viewScript": "file:./view.js",
 	"render": "file:./render.php"
 }

@@ -57,12 +57,12 @@
 	/* The next design's code face, for code blocks, inline code and key names. The theme bundles it. */
 	--docs-font-mono: var(--wp--preset--font-family--geist-mono, "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace);
 }
-:root:has(body.studio-docs) {
+:root:has(body.studio-docs, .wp-block-studio-docs-search) {
 	color-scheme: light dark;
 }
 /* Screen only: print always uses the light palette. */
 @media screen and (prefers-color-scheme: dark) {
-	:root:has(body.studio-docs) {
+	:root:has(body.studio-docs, .wp-block-studio-docs-search) {
 		--docs-background: var(--wp--preset--color--studio-dark-background, #0e0e0e);
 		--docs-foreground: var(--wp--preset--color--studio-dark-text, #ebebeb);
 		--docs-popover: var(--docs-secondary);
