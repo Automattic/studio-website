@@ -31,6 +31,12 @@
     });
   }
   $$('.cards').forEach(function (cards) {
+    var heading = $('.carousel-head h2[id]', cards.parentNode);
+    if (heading) {
+      cards.setAttribute('role', 'region');
+      cards.setAttribute('aria-roledescription', 'carousel');
+      cards.setAttribute('aria-labelledby', heading.id);
+    }
     arrowsFor(cards).forEach(function (b) {
       b.addEventListener('click', function () {
         var card = $('.card', cards);
