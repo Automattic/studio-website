@@ -2,13 +2,14 @@
 //
 // Spacefast renders every uploaded .md file as an HTML page and stops serving the file itself,
 // which would take the Markdown copies of the docs pages (and llms.txt's links to them) offline.
-// Each .md under /docs becomes .md.txt and a rewrite keeps the .md URL, served as text/markdown.
+// Each .md becomes .md.txt and a rewrite keeps the .md URL, served as text/markdown.
 //
 // Usage: node scripts/finalize-site.mjs dist
 
-import { appendFileSync, existsSync, readdirSync, readFileSync, renameSync } from "node:fs";
+import { appendFileSync, existsSync, readdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import { fingerprintAssets } from "./fingerprint-assets.mjs";
+import { productMarkdown } from "./product-markdown.mjs";
 
 const dist = resolve(process.argv[2] ?? "dist");
 const docs = join(dist, "docs");
@@ -40,6 +41,22 @@ for (const route of canonicalByMarkdownRoute.keys()) {
 	}
 }
 
+// Only public WordPress pages get copies. The page sitemap excludes the
+// unlisted start, checkout and confirmation pages, and all retired URLs.
+const sitemap = readFileSync(join(dist, "wp-sitemap-posts-page-1.xml"), "utf8");
+for (const [, canonical] of sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)) {
+	const { pathname } = new URL(canonical);
+	const page = join(dist, pathname, "index.html");
+	const html = readFileSync(page, "utf8");
+	const route = pathname === "/" ? "/index.md" : pathname.replace(/\/$/, "") + ".md";
+	const file = join(dist, route);
+	const alternate = `<link rel="alternate" type="text/markdown" href="${route}">`;
+	writeFileSync(file, productMarkdown(html, canonical));
+	writeFileSync(page, html.replace("</head>", alternate + "\n</head>"));
+	markdownFiles.set(route, file);
+	canonicalByMarkdownRoute.set(route, canonical);
+}
+
 const rewrites = [];
 const headers = [];
 for (const [route, file] of markdownFiles) {
@@ -53,10 +70,10 @@ for (const [route, file] of markdownFiles) {
 	}
 	headers.push(fields.join("\n"));
 }
-appendFileSync(join(dist, "_headers"), `\n# Markdown copies of the docs pages\n${headers.join("\n")}\n`);
-appendFileSync(join(dist, "_redirects"), `\n# Markdown copies of the docs pages (Spacefast would render a .md file as a page)\n${rewrites.join("\n")}\n`);
+appendFileSync(join(dist, "_headers"), `\n# Markdown copies of public pages and docs\n${headers.join("\n")}\n`);
+appendFileSync(join(dist, "_redirects"), `\n# Markdown copies of public pages and docs (Spacefast would render a .md file as a page)\n${rewrites.join("\n")}\n`);
 
-console.log(`Finalized dist/docs: ${rewrites.length} Markdown copies behind rewrites.`);
+console.log(`Finalized dist: ${rewrites.length} Markdown copies behind rewrites.`);
 
 // The theme uses the same redirects in a local WordPress Studio preview.
 const retired = JSON.parse(readFileSync(new URL("../wp-content/themes/studio/marketing-redirects.json", import.meta.url), "utf8"));

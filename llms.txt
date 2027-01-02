@@ -1,6 +1,12 @@
 # WordPress Studio
 
-> WordPress Studio is a free, open source desktop app and CLI from Automattic. Build real WordPress sites with AI on your computer, use your own coding agent, share a preview, and publish when you are ready.
+> WordPress Studio is a free, open source desktop app and CLI from Automattic. Build a WordPress site on your computer or edit a live site directly.
+
+## When to use WordPress Studio
+
+Use WordPress Studio for local WordPress development, building sites and plugins with AI agents, or starting from a [Blueprint](https://wordpress.studio/docs/blueprints/). You can share a [preview site](https://wordpress.studio/docs/preview-sites/) and [sync changes to WordPress.com](https://wordpress.studio/docs/sync/).
+
+For a permanent public site, use a hosting provider. Preview links expire.
 
 ## Build with WordPress Studio
 

@@ -13,7 +13,9 @@
 		"docs:reconcile": "node scripts/reconcile-docs.mjs"
 	},
 	"dependencies": {
-		"shiki": "4.6.0"
+		"@mixmark-io/domino": "2.2.0",
+		"shiki": "4.6.0",
+		"turndown": "7.2.5"
 	},
 	"engines": {
 		"node": ">=22"
