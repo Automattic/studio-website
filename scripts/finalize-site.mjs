@@ -6,7 +6,7 @@
 //
 // Usage: node scripts/finalize-site.mjs dist
 
-import { appendFileSync, existsSync, readdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { appendFileSync, copyFileSync, existsSync, readdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import { fingerprintAssets } from "./fingerprint-assets.mjs";
 import { productMarkdown } from "./product-markdown.mjs";
@@ -73,7 +73,25 @@ for (const [route, file] of markdownFiles) {
 appendFileSync(join(dist, "_headers"), `\n# Markdown copies of public pages and docs\n${headers.join("\n")}\n`);
 appendFileSync(join(dist, "_redirects"), `\n# Markdown copies of public pages and docs (Spacefast would render a .md file as a page)\n${rewrites.join("\n")}\n`);
 
-console.log(`Finalized dist: ${rewrites.length} Markdown copies behind rewrites.`);
+const routes = Array.from(canonicalByMarkdownRoute);
+const notFound = productMarkdown(readFileSync(join(dist, "404.html"), "utf8"), "https://wordpress.studio/")
+	+ "\n- [llms.txt](https://wordpress.studio/llms.txt)\n- [Sitemap](https://wordpress.studio/wp-sitemap.xml)\n";
+copyFileSync(new URL("./markdown-worker.mjs", import.meta.url), join(dist, "markdown-worker.mjs"));
+writeFileSync(join(dist, "worker.mjs"), `import { markdownWorker } from "./markdown-worker.mjs";
+export default markdownWorker(${JSON.stringify(routes)}, ${JSON.stringify(notFound)});
+`);
+writeFileSync(join(dist, "wrangler.jsonc"), JSON.stringify({
+	main: "worker.mjs",
+	compatibility_date: "2026-07-01",
+	assets: {
+		directory: ".",
+		binding: "ASSETS",
+		// Leave product HTML on the static cache path. Match both sides of each .md rewrite.
+		run_worker_first: ["/docs/", "/docs/*/", "/*.md", "/*.md.txt"],
+	},
+}, null, 2) + "\n");
+
+console.log(`Finalized dist: ${routes.length} Markdown copies, ${pages.length} docs pages with content negotiation.`);
 
 // The theme uses the same redirects in a local WordPress Studio preview.
 const retired = JSON.parse(readFileSync(new URL("../wp-content/themes/studio/marketing-redirects.json", import.meta.url), "utf8"));

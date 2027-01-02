@@ -79,7 +79,7 @@ npm run docs:drift -- --reset           # discard the edits (asks first): re-imp
 
 ## Publishing
 
-The site is published as static files to a [Spacefast](https://spacefast.com) Space, which serves wordpress.studio.
+The site is published as static files. A [Spacefast Worker](https://spacefast.com/docs/functions/) selects HTML or Markdown for documentation pages.
 
 ### Automatic deploys
 
@@ -117,7 +117,10 @@ sf publish dist --root-directory . --publish-mode snapshot --immutable-asset-pre
 - The export gives public assets content-addressed URLs under `/site-assets/`. The immutable prefix keeps assets from the previous version available to pages that are already open.
 - `--space` is only needed the first time on a machine; the CLI remembers the Space in `dist/.spacefast/`. You need to be a member of the Spacefast team that owns the Space.
 - `_redirects`, `_headers`, `robots.txt` and `llms.txt` at the site root are published with the export. Spacefast proxies `/install.sh` and `/install.ps1` to the WordPress.com API so each URL serves the current script as plain text with `X-Robots-Tag: noindex`. Check both URLs with `curl -I` on a preview. Each should return `200` without a redirect.
-- `scripts/finalize-site.mjs` generates Markdown from the exported HTML for each public page in the WordPress page sitemap. The homepage links to `/index.md` and other pages link to their own copies, such as `/download.md`. The docs keep their upstream Markdown. Spacefast renders uploaded `.md` files as HTML, so the build serves both sets of copies as `.md.txt` behind rewrites. Use the explicit URLs because the static host does not select an alternate by the HTTP `Accept` header.
+- `scripts/finalize-site.mjs` generates Markdown from the HTML of each page in the WordPress page sitemap. The docs keep their upstream Markdown. Spacefast renders uploaded `.md` files as HTML, so the build stores both sets of copies as `.md.txt` behind rewrites.
+- The homepage and other product pages serve static HTML and link to Markdown copies such as `/index.md` and `/download.md`.
+- The Worker serves HTML by default on every page in the docs index, including `/docs/`. A request that prefers `text/markdown` gets the same content as the explicit URL, such as `/docs/cli.md`. Both direct and negotiated Markdown responses link to the canonical HTML page. Missing pages keep their 404 status in either format.
+- Docs pages and 404 responses send `Vary: Accept` and `Cache-Control: no-store` because [Spacefast's shared cache](https://spacefast.com/docs/caching/) uses the same key for both formats. The Worker restores the static file cache policy on explicit Markdown URLs for full responses and revalidation. Partial responses and errors stay out of the cache.
 - The theme writes `https://wordpress.studio` into canonicals, social tags and the sitemap, so the copy on the Space's own address is never indexed in its place.
 - `STUDIO_SITE=<path> scripts/build-site.sh` builds from another Studio site that runs this checkout (a development site whose theme and plugin folders are symlinks into it, with `WP_DOCS_MANIFEST` pointing at this checkout's `build/docs/manifest.json`).
 
