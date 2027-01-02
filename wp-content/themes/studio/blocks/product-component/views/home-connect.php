@@ -9,7 +9,7 @@
 	<div class="connect-actions" role="group" aria-label="Choose where to work on Lente Magazine">
 		<button type="button" data-mode="Local" data-address="localhost:8881" data-note="Your live site stays the same until you publish.">
 			<svg class="s16" aria-hidden="true"><use href="#ai-globe"></use></svg>
-			<span>Work locally<small>Edit on your computer. Publish when you’re ready.</small></span>
+			<span>Work locally<small>Edit on your computer.<?php if ( empty( $attributes['compact'] ) ) : ?> Publish when you’re ready.<?php endif; ?></small></span>
 			<svg class="s16 dim" aria-hidden="true"><use href="#ai-chev-right"></use></svg>
 		</button>
 		<button type="button" data-mode="Live" data-address="lente.example" data-note="Visitors see your changes right away.">

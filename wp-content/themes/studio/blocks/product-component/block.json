@@ -7,6 +7,7 @@
 	"icon": "desktop",
 	"description": "Product illustrations, installer cards and setup controls used on WordPress.studio.",
 	"attributes": {
+		"compact": { "type": "boolean", "default": false },
 		"component": {
 			"type": "string",
 			"enum": [

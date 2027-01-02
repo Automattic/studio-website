@@ -1851,6 +1851,16 @@ body.mono .code pre { font-size: var(--wp--preset--font-size--label); line-heigh
 }
 .home-art > .checkpoint-sheet { justify-content: center; }
 .home-art > .connect-sheet { display: block; min-height: 0; }
+/* The connection example also fits inside an About carousel card. */
+.cards .home-art {
+  position: relative; width: 100%; height: var(--card-h); margin: 0;
+  padding: clamp(16px, 1.75vw, 26px);
+}
+.cards .connect-sheet { --u: clamp(.95px, .307cqw, 1.1px); }
+.cards .connect-site { margin-inline: 0; }
+.cards .connect-preview p { font: inherit; color: inherit; padding: 0; }
+.cards .connect-preview p[role="status"] { padding: 10px 8px 4px; color: var(--a-dim); }
+#page-about .cards:focus-visible { outline: 2px solid var(--color-strong); outline-offset: 4px; }
 .publish-list { display: flex; flex-direction: column; flex: 1; }
 .publish-list label { flex: 1; }
 #choose-where-to-work, #design-system, #publish-just-the-theme { scroll-margin-top: clamp(140px, 24vh, 260px); }

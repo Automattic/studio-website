@@ -33,7 +33,7 @@ The theme’s `theme.json` defines the Studio light and dark color palettes, fon
 
 ## Product pages
 
-The homepage introduces the app with a two-line headline, a download action, a copyable setup prompt and a working illustration of the desktop and terminal experiences. The Agents page demonstrates what an external coding agent can do. Developers and CLI pair a pixel display face with monospaced commands. Download gives each supported desktop platform a card. Start and the download confirmation link people into the app and the documentation. About uses the same split layout for a short introduction and links to in-app feedback, GitHub issues and WordPress.com support.
+The homepage introduces the app with a two-line headline, a download action, a copyable setup prompt and a working illustration of the desktop and terminal experiences. The Agents page demonstrates what an external coding agent can do. Developers and CLI pair a pixel display face with monospaced commands. Download gives each supported desktop platform a card. Start and the download confirmation link people into the app and the documentation. About uses the same split layout for a short introduction and links to in-app feedback, GitHub issues and WordPress.com support. Its six-card carousel starts with the interactive local and live site choices, followed by the “Works with your agents” section from the download confirmation page.
 
 The unlisted Cloud plans at `/cloud/` use their own header, footer, Instrument Sans typography and billing controls.
 
