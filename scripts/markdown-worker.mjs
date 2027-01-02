@@ -2,6 +2,8 @@ import Negotiator from "negotiator";
 
 const htmlType = "text/html; charset=utf-8";
 const markdownType = "text/markdown; charset=utf-8";
+// Match the static files' policy on wordpress.studio. Spacefast's internal asset relay sends private, no-store.
+const copyCacheControl = "public, s-maxage=82800, max-age=0, must-revalidate, stale-while-revalidate=3600";
 
 function prefersMarkdown(accept) {
 	// Wildcards alone should never opt a browser into Markdown.
@@ -53,6 +55,9 @@ export function markdownWorker(routes, notFound) {
 				// Spacefast's shared cache keys on the URL and ignores Vary.
 				headers.append("Vary", "Accept");
 				headers.set("Cache-Control", "no-store");
+			} else if (copy) {
+				// A 304 refreshes the complete copy. A range or error must never replace it.
+				headers.set("Cache-Control", status === 200 || status === 304 ? copyCacheControl : "no-store");
 			}
 			if (markdown && (status === 200 || status === 206 || status === 304)) {
 				headers.set("Content-Type", markdownType);

@@ -8,6 +8,7 @@ import { pathToFileURL } from "node:url";
 // Build real product and docs routes. The preview host must never
 // appear in a canonical URL, even if the request includes a query string.
 const site = "https://wordpress.studio";
+const copyCacheControl = "public, s-maxage=82800, max-age=0, must-revalidate, stale-while-revalidate=3600";
 const productHtml = (title) => `<head></head><main><h1 class="wp-block-heading">${title}</h1><p class="wp-block-paragraph">Hello</p></main>`;
 const missing = '<main><h1 class="wp-block-heading">Page not found</h1><p class="wp-block-paragraph"><a href="/docs/">Docs</a></p></main>';
 
@@ -45,31 +46,33 @@ async function fetchAsset(request) {
 	const file = pathname.endsWith("/") ? pathname + "index.html" : pathname;
 	const headers = {
 		"Content-Type": file.endsWith(".txt") ? "text/plain" : "text/html",
-		"Cache-Control": "public, max-age=60",
+		// Spacefast reads assets through a private relay, including public files.
+		"Cache-Control": "private, no-store",
 		Vary: "Accept-Encoding",
 	};
 	if (pathname === "/missing") return new Response(missing, { status: 404, headers });
 	return new Response(request.method === "HEAD" ? null : readFileSync(join(dist, file)), { headers });
 }
 
-function fetchPage(path, accept, method = "GET") {
+function fetchPage(path, accept, method = "GET", fetch = fetchAsset) {
 	const request = new Request("https://preview.example" + path, { method, headers: accept ? { accept } : {} });
-	return worker.fetch(request, { [config.assets.binding]: { fetch: fetchAsset } });
+	return worker.fetch(request, { [config.assets.binding]: { fetch } });
 }
 
 test("runs the Worker first only for docs pages and explicit Markdown copies", () => {
 	assert.deepEqual(config.assets.run_worker_first.toSorted(), ["/*.md", "/*.md.txt", "/docs/", "/docs/*/"]);
 });
 
-test("keeps product HTML cacheable even when a client asks for Markdown", async () => {
+test("passes product HTML through unchanged and caches its explicit Markdown copies", async () => {
 	for (const [page, copy, title] of [["/", "/index.md", "Home"], ["/download/", "/download.md", "Download"]]) {
 		const html = readFileSync(join(dist, page, "index.html"), "utf8");
 		assert.ok(html.includes(`<link rel="alternate" type="text/markdown" href="${copy}">`));
 		for (const [method, accept] of [["GET", "text/markdown"], ["GET", "text/html"], ["HEAD", "text/markdown"]]) {
-			const response = await fetchPage(page + "?source=test", accept, method);
-			assert.equal(response.status, 200);
+			// Product HTML normally bypasses the Worker. Even on fallback, return the original asset.
+			const asset = await fetchAsset(new Request(site + page, { method }));
+			const response = await fetchPage(page + "?source=test", accept, method, () => asset);
+			assert.equal(response, asset);
 			assert.equal(response.headers.get("Content-Type"), "text/html");
-			assert.equal(response.headers.get("Cache-Control"), "public, max-age=60");
 			assert.equal(response.headers.get("Vary"), "Accept-Encoding");
 			assert.equal(await response.text(), method === "GET" ? html : "");
 		}
@@ -77,7 +80,7 @@ test("keeps product HTML cacheable even when a client asks for Markdown", async 
 			const response = await fetchPage(path, "*/*");
 			assert.equal(response.headers.get("Content-Type"), "text/markdown; charset=utf-8");
 			assert.equal(response.headers.get("Link"), `<${site}${page}>; rel="canonical"`);
-			assert.equal(response.headers.get("Cache-Control"), "public, max-age=60");
+			assert.equal(response.headers.get("Cache-Control"), copyCacheControl);
 			assert.equal(await response.text(), `# ${title}\n\nHello\n`);
 		}
 	}
@@ -111,12 +114,39 @@ test("serves identical Markdown and a production canonical for direct and negoti
 				assert.equal(response.headers.get("Vary"), "Accept-Encoding, Accept");
 				assert.equal(response.headers.get("Cache-Control"), "no-store");
 			} else {
-				assert.equal(response.headers.get("Cache-Control"), "public, max-age=60");
+				assert.equal(response.headers.get("Cache-Control"), copyCacheControl);
+				assert.equal(response.headers.get("Vary"), "Accept-Encoding");
 			}
 		}
 		const head = await fetchPage(page, "text/markdown", "HEAD");
 		assert.equal(head.body, null);
+		assert.equal(head.headers.get("Cache-Control"), "no-store");
 		assert.equal(head.headers.get("Link"), `<${site}${page}>; rel="canonical"`);
+	}
+});
+
+test("uses the direct copy's cache policy for HEAD and revalidation only on explicit URLs", async () => {
+	for (const path of ["/index.md", "/docs/cli.md", "/docs/cli.md.txt", "/docs/cli/"]) {
+		const expected = path === "/docs/cli/" ? "no-store" : copyCacheControl;
+		const head = await fetchPage(path, "text/markdown", "HEAD");
+		assert.equal(head.body, null);
+		assert.equal(head.headers.get("Cache-Control"), expected);
+		const validated = await fetchPage(path, "text/markdown", "GET", () => new Response(null, {
+			status: 304, headers: { "Cache-Control": "private, no-store", ETag: '"v1"' },
+		}));
+		assert.equal(validated.status, 304);
+		assert.equal(validated.headers.get("Cache-Control"), expected);
+		assert.equal(validated.headers.get("ETag"), '"v1"');
+	}
+});
+
+test("never caches partial or failed Markdown responses as complete copies", async () => {
+	for (const status of [206, 404, 416, 500]) {
+		const response = await fetchPage("/docs/cli.md", "text/markdown", "GET", () => new Response("Partial or missing", {
+			status, headers: { "Cache-Control": "public, max-age=60" },
+		}));
+		assert.equal(response.status, status);
+		assert.equal(response.headers.get("Cache-Control"), "no-store");
 	}
 });
 
