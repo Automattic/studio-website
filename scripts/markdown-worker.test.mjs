@@ -5,10 +5,10 @@ import { join } from "node:path";
 import { after, before, test } from "node:test";
 import { pathToFileURL } from "node:url";
 
-// Build a real pair of product and docs routes. The preview host must never
+// Build real product and docs routes. The preview host must never
 // appear in a canonical URL, even if the request includes a query string.
 const site = "https://wordpress.studio";
-const html = '<main><h1 class="wp-block-heading">Home</h1><p class="wp-block-paragraph">Hello</p></main>';
+const productHtml = (title) => `<head></head><main><h1 class="wp-block-heading">${title}</h1><p class="wp-block-paragraph">Hello</p></main>`;
 const missing = '<main><h1 class="wp-block-heading">Page not found</h1><p class="wp-block-paragraph"><a href="/docs/">Docs</a></p></main>';
 
 const dist = mkdtempSync(join(import.meta.dirname, ".test-export-"));
@@ -18,12 +18,19 @@ let config, worker;
 before(async () => {
 	mkdirSync(join(dist, "docs/cli"), { recursive: true });
 	writeFileSync(join(dist, "docs/index.json"), JSON.stringify({
-		pages: [{ url: site + "/docs/cli/", md_url: site + "/docs/cli.md" }],
+		pages: [
+			{ url: site + "/docs/", md_url: site + "/docs/index.md" },
+			{ url: site + "/docs/cli/", md_url: site + "/docs/cli.md" },
+		],
 	}));
+	writeFileSync(join(dist, "docs/index.md"), "# Docs\n");
+	writeFileSync(join(dist, "docs/index.html"), "<main>Docs</main>");
 	writeFileSync(join(dist, "docs/cli.md"), "# CLI\n\nFrom upstream\n");
 	writeFileSync(join(dist, "docs/cli/index.html"), "<main>CLI</main>");
-	writeFileSync(join(dist, "wp-sitemap-posts-page-1.xml"), `<url><loc>${site}/</loc></url>`);
-	writeFileSync(join(dist, "index.html"), `<head></head>${html}`);
+	writeFileSync(join(dist, "wp-sitemap-posts-page-1.xml"), `<url><loc>${site}/</loc></url><url><loc>${site}/download/</loc></url>`);
+	writeFileSync(join(dist, "index.html"), productHtml("Home"));
+	mkdirSync(join(dist, "download"));
+	writeFileSync(join(dist, "download/index.html"), productHtml("Download"));
 	writeFileSync(join(dist, "404.html"), missing);
 	execFileSync(process.execPath, [join(import.meta.dirname, "finalize-site.mjs"), dist]);
 
@@ -36,9 +43,13 @@ async function fetchAsset(request) {
 	if (pathname === "/empty-miss") return new Response(null, { status: 404 });
 	if (pathname === "/404") return new Response(missing);
 	const file = pathname.endsWith("/") ? pathname + "index.html" : pathname;
-	const headers = { "Content-Type": file.endsWith(".txt") ? "text/plain" : "text/html", Vary: "Accept-Encoding" };
+	const headers = {
+		"Content-Type": file.endsWith(".txt") ? "text/plain" : "text/html",
+		"Cache-Control": "public, max-age=60",
+		Vary: "Accept-Encoding",
+	};
 	if (pathname === "/missing") return new Response(missing, { status: 404, headers });
-	return new Response(readFileSync(join(dist, file)), { headers });
+	return new Response(request.method === "HEAD" ? null : readFileSync(join(dist, file)), { headers });
 }
 
 function fetchPage(path, accept, method = "GET") {
@@ -46,14 +57,36 @@ function fetchPage(path, accept, method = "GET") {
 	return worker.fetch(request, { [config.assets.binding]: { fetch: fetchAsset } });
 }
 
-test("routes page URLs and rewritten copies through the Worker before static assets", () => {
-	assert.deepEqual(config.assets.run_worker_first.toSorted(), ["/", "/*.md", "/*.md.txt", "/docs/*/"]);
+test("runs the Worker first only for docs pages and explicit Markdown copies", () => {
+	assert.deepEqual(config.assets.run_worker_first.toSorted(), ["/*.md", "/*.md.txt", "/docs/", "/docs/*/"]);
 });
 
-test("preserves HTML for browsers, wildcards and lower Markdown quality", async () => {
+test("keeps product HTML cacheable even when a client asks for Markdown", async () => {
+	for (const [page, copy, title] of [["/", "/index.md", "Home"], ["/download/", "/download.md", "Download"]]) {
+		const html = readFileSync(join(dist, page, "index.html"), "utf8");
+		assert.ok(html.includes(`<link rel="alternate" type="text/markdown" href="${copy}">`));
+		for (const [method, accept] of [["GET", "text/markdown"], ["GET", "text/html"], ["HEAD", "text/markdown"]]) {
+			const response = await fetchPage(page + "?source=test", accept, method);
+			assert.equal(response.status, 200);
+			assert.equal(response.headers.get("Content-Type"), "text/html");
+			assert.equal(response.headers.get("Cache-Control"), "public, max-age=60");
+			assert.equal(response.headers.get("Vary"), "Accept-Encoding");
+			assert.equal(await response.text(), method === "GET" ? html : "");
+		}
+		for (const path of [copy, copy + ".txt"]) {
+			const response = await fetchPage(path, "*/*");
+			assert.equal(response.headers.get("Content-Type"), "text/markdown; charset=utf-8");
+			assert.equal(response.headers.get("Link"), `<${site}${page}>; rel="canonical"`);
+			assert.equal(response.headers.get("Cache-Control"), "public, max-age=60");
+			assert.equal(await response.text(), `# ${title}\n\nHello\n`);
+		}
+	}
+});
+
+test("preserves docs HTML for browsers, wildcards and lower Markdown quality", async () => {
 	for (const accept of [undefined, "*/*", "text/*", "text/html", "text/markdown;q=0", "text/html, text/markdown;q=0.5"]) {
-		const response = await fetchPage("/", accept);
-		assert.equal(await response.text(), readFileSync(join(dist, "index.html"), "utf8"));
+		const response = await fetchPage("/docs/", accept);
+		assert.equal(await response.text(), "<main>Docs</main>");
 		assert.equal(response.headers.get("Content-Type"), "text/html");
 		assert.equal(response.headers.get("Vary"), "Accept-Encoding, Accept");
 		assert.equal(response.headers.get("Cache-Control"), "no-store");
@@ -62,7 +95,7 @@ test("preserves HTML for browsers, wildcards and lower Markdown quality", async 
 
 test("serves identical Markdown and a production canonical for direct and negotiated requests", async () => {
 	for (const [page, copy, body] of [
-		["/", "/index.md", "# Home\n\nHello\n"],
+		["/docs/", "/docs/index.md", "# Docs\n"],
 		["/docs/cli/", "/docs/cli.md", "# CLI\n\nFrom upstream\n"],
 	]) {
 		for (const [path, accept] of [
@@ -77,6 +110,8 @@ test("serves identical Markdown and a production canonical for direct and negoti
 			if (path === page) {
 				assert.equal(response.headers.get("Vary"), "Accept-Encoding, Accept");
 				assert.equal(response.headers.get("Cache-Control"), "no-store");
+			} else {
+				assert.equal(response.headers.get("Cache-Control"), "public, max-age=60");
 			}
 		}
 		const head = await fetchPage(page, "text/markdown", "HEAD");
@@ -85,10 +120,12 @@ test("serves identical Markdown and a production canonical for direct and negoti
 	}
 });
 
-test("rejects writes to exported pages", async () => {
-	const post = await fetchPage("/", "text/markdown", "POST");
-	assert.equal(post.status, 405);
-	assert.equal(post.headers.get("Allow"), "GET, HEAD");
+test("rejects writes to docs pages and Markdown copies", async () => {
+	for (const path of ["/docs/", "/docs/cli/", "/index.md", "/docs/cli.md"]) {
+		const post = await fetchPage(path, "text/markdown", "POST");
+		assert.equal(post.status, 405);
+		assert.equal(post.headers.get("Allow"), "GET, HEAD");
+	}
 });
 
 test("preserves the HTML 404 and offers recovery links to Markdown clients", async () => {

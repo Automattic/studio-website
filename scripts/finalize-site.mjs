@@ -73,13 +73,7 @@ for (const [route, file] of markdownFiles) {
 appendFileSync(join(dist, "_headers"), `\n# Markdown copies of public pages and docs\n${headers.join("\n")}\n`);
 appendFileSync(join(dist, "_redirects"), `\n# Markdown copies of public pages and docs (Spacefast would render a .md file as a page)\n${rewrites.join("\n")}\n`);
 
-// Match both sides of a Markdown rewrite. Group nested docs under one
-// pattern to stay within Spacefast's limit of 100 Worker-first paths.
 const routes = Array.from(canonicalByMarkdownRoute);
-const pagePaths = new Set(routes.map(([, canonical]) => {
-	const { pathname } = new URL(canonical);
-	return pathname.startsWith("/docs/") && pathname !== "/docs/" ? "/docs/*/" : pathname;
-}));
 const notFound = productMarkdown(readFileSync(join(dist, "404.html"), "utf8"), "https://wordpress.studio/")
 	+ "\n- [llms.txt](https://wordpress.studio/llms.txt)\n- [Sitemap](https://wordpress.studio/wp-sitemap.xml)\n";
 copyFileSync(new URL("./markdown-worker.mjs", import.meta.url), join(dist, "markdown-worker.mjs"));
@@ -92,11 +86,12 @@ writeFileSync(join(dist, "wrangler.jsonc"), JSON.stringify({
 	assets: {
 		directory: ".",
 		binding: "ASSETS",
-		run_worker_first: [...pagePaths, "/*.md", "/*.md.txt"],
+		// Leave product HTML on the static cache path. Match both sides of each .md rewrite.
+		run_worker_first: ["/docs/", "/docs/*/", "/*.md", "/*.md.txt"],
 	},
 }, null, 2) + "\n");
 
-console.log(`Finalized dist: ${routes.length} pages with Markdown content negotiation.`);
+console.log(`Finalized dist: ${routes.length} Markdown copies, ${pages.length} docs pages with content negotiation.`);
 
 // The theme uses the same redirects in a local WordPress Studio preview.
 const retired = JSON.parse(readFileSync(new URL("../wp-content/themes/studio/marketing-redirects.json", import.meta.url), "utf8"));
