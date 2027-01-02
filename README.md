@@ -56,7 +56,7 @@ The public marketing pages are Home, Agents, Developers, CLI, Download and About
 The Studio documentation at wordpress.studio/docs is WordPress too: the `docs` post type of the `studio-docs` plugin (`wp-content/plugins/studio-docs`), rendered by the theme's `single-docs` template and its docs header and footer parts, built from core blocks and the plugin's blocks (code, callout, navigation, table of contents, search, …), so the pages and the templates open in the block editor and the Site Editor like the rest of the site. The markdown is not edited here. Its source of truth is `docs/user/docs/` in the [Studio repository](https://github.com/Automattic/studio/tree/trunk/docs/user), so the docs evolve with the code and ship with each release; the site imports it at build time and the posts are build output (the database is not committed).
 
 ```bash
-npm install                            # once: Shiki, for the code highlighting
+npm install                            # install the build dependencies
 node scripts/build-docs-manifest.mjs   # stage the markdown and screenshots into build/docs/
 studio wp wp-docs import --force       # import them into the docs post type
 ```
@@ -115,6 +115,7 @@ sf publish dist --root-directory . --publish-mode snapshot --immutable-asset-pre
 
 - `--root-directory .` makes the CLI publish `dist/` as it is; without it, it picks a folder inside the docs.
 - The export gives public assets content-addressed URLs under `/site-assets/`. The immutable prefix keeps assets from the previous version available to pages that are already open.
+- For documentation, `scripts/finalize-site.mjs` renders a 1200×630 PNG from each article title in `/docs/index.json`. The generated image has its own content hash. Featured images take precedence, and the homepage artwork remains the fallback if the title is missing or cannot fit.
 - `--space` is only needed the first time on a machine; the CLI remembers the Space in `dist/.spacefast/`. You need to be a member of the Spacefast team that owns the Space.
 - `_redirects`, `_headers`, `robots.txt` and `llms.txt` at the site root are published with the export. Spacefast proxies `/install.sh` and `/install.ps1` to the WordPress.com API so each URL serves the current script as plain text with `X-Robots-Tag: noindex`. Check both URLs with `curl -I` on a preview. Each should return `200` without a redirect.
 - `scripts/finalize-site.mjs` generates Markdown from the HTML of each page in the WordPress page sitemap. The docs keep their upstream Markdown. Spacefast renders uploaded `.md` files as HTML, so the build stores both sets of copies as `.md.txt` behind rewrites.

@@ -8,6 +8,7 @@
 
 import { appendFileSync, copyFileSync, existsSync, readdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
+import { writeDocsShareImages } from "./docs-share-images.mjs";
 import { fingerprintAssets } from "./fingerprint-assets.mjs";
 import { productMarkdown } from "./product-markdown.mjs";
 
@@ -97,4 +98,5 @@ console.log(`Finalized dist: ${routes.length} Markdown copies, ${pages.length} d
 const retired = JSON.parse(readFileSync(new URL("../wp-content/themes/studio/marketing-redirects.json", import.meta.url), "utf8"));
 const marketing = Object.entries(retired).flatMap(([from, to]) => [from, from + "/"].map(path => path + "  " + to + "  301"));
 appendFileSync(join(dist, "_redirects"), "\n# Retired marketing pages\n" + marketing.join("\n") + "\n");
+console.log(`Generated ${writeDocsShareImages(dist, pages)} documentation share images.`);
 console.log(`Fingerprinted ${fingerprintAssets(dist)} public assets.`);
